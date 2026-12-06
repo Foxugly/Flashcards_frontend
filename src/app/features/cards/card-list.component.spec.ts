@@ -53,6 +53,20 @@ async function flush(fixture: ComponentFixture<unknown>, req: TestRequest, resul
   fixture.detectChanges();
 }
 
+/** Opens the status multiselect; returns its options (the overlay may sit in <body>). */
+async function openStatuses(fixture: ComponentFixture<unknown>, selector = 'p-multiselect.status-filter'): Promise<HTMLElement[]> {
+  // jsdom has no matchMedia; the Optimus overlay asks it for the viewport.
+  window.matchMedia ??= ((query: string) =>
+    ({ matches: false, media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) as unknown as MediaQueryList);
+  document.querySelectorAll('.p-multiselect-overlay').forEach((o) => o.remove());
+  const host = (fixture.nativeElement as HTMLElement).querySelector(selector) as HTMLElement;
+  (host.querySelector('.p-multiselect-label-container, .p-multiselect') ?? host).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  return [...document.querySelectorAll('.p-multiselect-option')] as HTMLElement[];
+}
+
 describe('CardListComponent', () => {
   it('lists cards with the title fallback, status, level and language badges', async () => {
     const { fixture, http } = await setup();
@@ -73,15 +87,16 @@ describe('CardListComponent', () => {
     expect(bar.tagName).not.toBe('ASIDE');
     expect(el.querySelector('.cards-layout')).toBeNull();
     expect(bar.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(bar.querySelector('#status-validated')).not.toBeNull();
+    expect(bar.querySelector('p-multiselect.status-filter')).not.toBeNull();
+    expect(bar.querySelector('fieldset')).toBeNull();
   });
 
   it('checking two statuses filters on both (status repeated in the URL and the API call)', async () => {
     const { fixture, http, router } = await setup();
     await flush(fixture, http.expectOne(isList));
-    const boxes = fixture.nativeElement.querySelectorAll('.status-filter input[type=checkbox]') as NodeListOf<HTMLInputElement>;
-    boxes[0].click();
-    boxes[2].click();
+    const options = await openStatuses(fixture);
+    options[0].click();
+    options[2].click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(router.url).toBe('/c/wp?status=draft&status=validated');
@@ -89,12 +104,26 @@ describe('CardListComponent', () => {
     expect(calls.at(-1)!.request.params.getAll('status')).toEqual(['draft', 'validated']);
   });
 
+  it('levels are a multi-select too: two levels give level=1&level=3', async () => {
+    const { fixture, http, router } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    const host = fixture.nativeElement.querySelector('#f-level')?.closest('p-multiselect') as HTMLElement;
+    expect(host).not.toBeNull();
+    host.id = 'level-ms';
+    const options = await openStatuses(fixture, '#level-ms');
+    options[2].click();
+    options[0].click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/c/wp?level=1&level=3');
+    expect(http.match(isList).at(-1)!.request.params.getAll('level')).toEqual(['1', '3']);
+  });
+
   it('with every status unchecked the API gets no status filter', async () => {
     const { fixture, http } = await setup('/c/wp?status=draft');
     const req = http.expectOne(isList);
     expect(req.request.params.getAll('status')).toEqual(['draft']);
     await flush(fixture, req);
-    (fixture.nativeElement.querySelector('.status-filter input[type=checkbox]') as HTMLInputElement).click();
+    (await openStatuses(fixture))[0].click();
     await fixture.whenStable();
     fixture.detectChanges();
     expect(http.match(isList).at(-1)!.request.params.has('status')).toBe(false);
