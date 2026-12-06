@@ -129,7 +129,7 @@ jobs:
     runs-on: ubuntu-latest
     # SSM executionTimeout 600 s + checks.
     timeout-minutes: 20
-    # OIDC sub = repo:Foxugly@3275928/Flashcards_frontend@1467008189:environment:production
+    # OIDC sub = repo:Foxugly@3275928/Flashcards_frontend@1485791719:environment:production
     # (or the legacy repo:Foxugly/Flashcards_frontend:environment:production); the role
     # trust pins both. No checkout, no npm here: only the built bundle.
     environment: production

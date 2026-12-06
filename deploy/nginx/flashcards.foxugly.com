@@ -57,6 +57,7 @@ server {
     set $flashcards_api_base       "";
     set $flashcards_sentry_dsn     "";
     set $flashcards_sentry_env     "production";
+    set $flashcards_turnstile_site_key "";   # empty = captcha off until SSM has it
     set $flashcards_csp_report     "";   # "; report-uri <sentry>" written by the fetch script
     set $flashcards_version        "";
     set $flashcards_release        "";

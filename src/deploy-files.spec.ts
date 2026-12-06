@@ -1259,3 +1259,12 @@ describe('publish-bundle.sh behaviour', () => {
     SLOW,
   );
 });
+
+describe('vhost defaults (review C1)', () => {
+  it('gives every $flashcards_* variable it uses a default, so nginx -t passes before the runtime snippet exists', () => {
+    const conf = read('deploy/nginx/flashcards.foxugly.com');
+    const used = new Set([...conf.matchAll(/\$(flashcards_[a-z_]+)/g)].map((m) => m[1]));
+    const defined = new Set([...conf.matchAll(/set \$(flashcards_[a-z_]+)\s/g)].map((m) => m[1]));
+    for (const name of used) expect(defined.has(name), name).toBe(true);
+  });
+});
