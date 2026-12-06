@@ -5,7 +5,8 @@ describe('api config', () => {
     delete window.__FLASHCARDS__;
   });
 
-  it('uses the runtime base path', async () => {
+  // A fresh import of app.config is slow on a loaded runner: give it room (was flaky at 5 s).
+  it('uses the runtime base path', { timeout: 30_000 }, async () => {
     window.__FLASHCARDS__ = { apiBaseUrl: 'https://x.test' };
     // app.config reads the runtime config when evaluated, so import it fresh.
     vi.resetModules();

@@ -70,6 +70,22 @@ describe('RegisterComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Consultez votre boîte mail');
   });
 
+  it('explains the password rules when the server refuses the password', async () => {
+    const { fixture, http } = await setup(RegisterComponent, '/register');
+    type(fixture, '#reg-email', 'ann@x.be');
+    type(fixture, '#reg-password', 'short-pwd12');
+    type(fixture, '#reg-password2', 'short-pwd12');
+    submit(fixture);
+    http
+      .expectOne(`${API}/api/v1/auth/register/`)
+      .flush({ code: 'invalid_password', detail: 'x' }, { status: 400, statusText: 'Bad Request' });
+    await settle(fixture);
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('12 caractères minimum');
+    expect(text).toContain('adresse e-mail');
+    expect(text).not.toContain('Une erreur est survenue');
+  });
+
   it('refuses two different passwords without calling the API', async () => {
     const { fixture, http } = await setup(RegisterComponent, '/register');
     type(fixture, '#reg-email', 'ann@x.be');
