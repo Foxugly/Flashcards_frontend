@@ -175,6 +175,23 @@
   },
   "cards": {
     "lang_ok": "Vertaald",
-    "lang_missing": "Vertaling ontbreekt"
+    "lang_missing": "Vertaling ontbreekt",
+    "add": "Nieuwe kaart",
+    "search": "Zoeken (code of titel)",
+    "filters": "Filters",
+    "status": "Status",
+    "category": "Categorie",
+    "level": "Niveau",
+    "active": "Actief",
+    "missing_translation": "Ontbrekende vertaling",
+    "image": "Afbeelding",
+    "with_image": "Met afbeelding",
+    "without_image": "Zonder afbeelding",
+    "archived": "Gearchiveerde kaarten",
+    "clear_filters": "Filters wissen",
+    "empty": "Geen kaarten",
+    "code": "Code",
+    "title": "Titel",
+    "translations": "Vertalingen"
   }
 }

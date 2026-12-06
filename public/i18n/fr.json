@@ -175,6 +175,23 @@
   },
   "cards": {
     "lang_ok": "Traduit",
-    "lang_missing": "Traduction manquante"
+    "lang_missing": "Traduction manquante",
+    "add": "Nouvelle carte",
+    "search": "Rechercher (code ou titre)",
+    "filters": "Filtres",
+    "status": "Statut",
+    "category": "Catégorie",
+    "level": "Niveau",
+    "active": "Active",
+    "missing_translation": "Traduction manquante",
+    "image": "Image",
+    "with_image": "Avec image",
+    "without_image": "Sans image",
+    "archived": "Cartes archivées",
+    "clear_filters": "Effacer les filtres",
+    "empty": "Aucune carte",
+    "code": "Code",
+    "title": "Titre",
+    "translations": "Traductions"
   }
 }

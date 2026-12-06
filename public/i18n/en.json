@@ -175,6 +175,23 @@
   },
   "cards": {
     "lang_ok": "Translated",
-    "lang_missing": "Translation missing"
+    "lang_missing": "Translation missing",
+    "add": "New card",
+    "search": "Search (code or title)",
+    "filters": "Filters",
+    "status": "Status",
+    "category": "Category",
+    "level": "Level",
+    "active": "Active",
+    "missing_translation": "Missing translation",
+    "image": "Image",
+    "with_image": "With image",
+    "without_image": "Without image",
+    "archived": "Archived cards",
+    "clear_filters": "Clear the filters",
+    "empty": "No cards",
+    "code": "Code",
+    "title": "Title",
+    "translations": "Translations"
   }
 }

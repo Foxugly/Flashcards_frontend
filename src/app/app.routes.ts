@@ -27,6 +27,19 @@ export const routes: Routes = [
           import('./features/collections/collection-create.component').then((m) => m.CollectionCreateComponent),
         data: { titleKey: 'collections.add' },
       },
+      {
+        path: 'c/:slug',
+        loadComponent: () =>
+          import('./features/collections/collection-shell.component').then((m) => m.CollectionShellComponent),
+        children: [
+          {
+            path: '',
+            pathMatch: 'full',
+            loadComponent: () => import('./features/cards/card-list.component').then((m) => m.CardListComponent),
+            data: { titleKey: 'collection.tab_cards' },
+          },
+        ],
+      },
     ],
   },
 
