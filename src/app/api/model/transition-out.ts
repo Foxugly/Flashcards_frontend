@@ -11,9 +11,9 @@
 
 export interface TransitionOut { 
     id: number;
-    from_: string;
     to: string;
     allowed_roles: string;
     readonly label: { [key: string]: string; };
+    from: string;
 }
 

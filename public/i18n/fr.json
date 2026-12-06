@@ -247,5 +247,32 @@
       "member": "membre",
       "status": "workflow"
     }
+  },
+  "settings": {
+    "saved": "Enregistré",
+    "tab_general": "Général",
+    "tab_members": "Membres",
+    "tab_categories": "Catégories",
+    "tab_statuses": "Statuts",
+    "tab_transitions": "Transitions",
+    "description": "Description",
+    "reference_language": "Langue de référence",
+    "languages_hint": "Retirer une langue garde ses textes : ils reviennent si vous la rajoutez.",
+    "add_moderator": "Ajouter un modérateur (adresse e-mail)",
+    "add_moderator_hint": "La personne doit avoir un compte confirmé. Elle devra se reconnecter avec un code de vérification.",
+    "remove_member_confirm": "Retirer ce membre de la collection ?",
+    "name": "Nom",
+    "delete_confirm": "Supprimer définitivement ?",
+    "key": "Clé",
+    "color": "Couleur",
+    "allows_active": "Activation permise",
+    "initial": "Initial",
+    "disallow_active_confirm": "Les cartes actives de ce statut seront désactivées. Continuer ?",
+    "from": "De",
+    "to": "Vers",
+    "roles": "Qui peut le faire",
+    "button": "Bouton",
+    "roles_owner_moderator": "Propriétaire et modérateurs",
+    "roles_owner": "Propriétaire seul"
   }
 }

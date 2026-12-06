@@ -247,5 +247,32 @@
       "member": "member",
       "status": "workflow"
     }
+  },
+  "settings": {
+    "saved": "Saved",
+    "tab_general": "General",
+    "tab_members": "Members",
+    "tab_categories": "Categories",
+    "tab_statuses": "Statuses",
+    "tab_transitions": "Transitions",
+    "description": "Description",
+    "reference_language": "Reference language",
+    "languages_hint": "Removing a language keeps its texts: they come back if you add it again.",
+    "add_moderator": "Add a moderator (email address)",
+    "add_moderator_hint": "The person needs a confirmed account. They will have to sign in again with a verification code.",
+    "remove_member_confirm": "Remove this member from the collection?",
+    "name": "Name",
+    "delete_confirm": "Delete for good?",
+    "key": "Key",
+    "color": "Colour",
+    "allows_active": "Activation allowed",
+    "initial": "Initial",
+    "disallow_active_confirm": "Active cards in this status will be deactivated. Continue?",
+    "from": "From",
+    "to": "To",
+    "roles": "Who may do it",
+    "button": "Button",
+    "roles_owner_moderator": "Owner and moderators",
+    "roles_owner": "Owner only"
   }
 }

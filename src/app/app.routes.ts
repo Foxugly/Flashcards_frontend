@@ -56,6 +56,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/log/change-log.component').then((m) => m.ChangeLogComponent),
             data: { titleKey: 'collection.tab_log' },
           },
+          {
+            path: 'settings',
+            loadComponent: () => import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+            data: { titleKey: 'collection.tab_settings' },
+          },
         ],
       },
     ],

@@ -1,0 +1,78 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MessageModule } from '@openng/optimus-ui/message';
+
+import { CategoryOut } from '../../api';
+import { SettingsTab } from './settings-base';
+
+@Component({
+  selector: 'app-categories-settings',
+  standalone: true,
+  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule],
+  template: `
+    @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    <table class="settings-table">
+      <tbody>
+        @for (c of ctx.categories(); track c.id; let first = $first, last = $last, i = $index) {
+          <tr>
+            @for (l of ctx.languages(); track l) {
+              <td>
+                <input pInputText [attr.aria-label]="('settings.name' | transloco) + ' ' + l.toUpperCase()" [ngModel]="c.name[l] ?? ''" (change)="rename(c, l, $any($event.target).value)" />
+              </td>
+            }
+            <td class="settings-row-actions">
+              <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first" (onClick)="move(i, -1)" />
+              <p-button icon="pi pi-arrow-down" [text]="true" [ariaLabel]="'cards.move_down' | transloco" [disabled]="last" (onClick)="move(i, 1)" />
+              <p-button class="category-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(c)" />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <form class="settings-inline" (ngSubmit)="add()">
+      @for (l of ctx.languages(); track l) {
+        <label [for]="'cat-new-' + l">{{ l.toUpperCase() }}</label>
+        <input pInputText [id]="'cat-new-' + l" [name]="'new-' + l" [(ngModel)]="draft[l]" />
+      }
+      <p-button type="submit" class="category-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" />
+    </form>
+  `,
+  changeDetection: ChangeDetectionStrategy.Default,
+})
+export class CategoriesSettingsComponent extends SettingsTab {
+  protected draft: Record<string, string> = {};
+
+  protected add(): void {
+    const translations: Record<string, { name: string }> = {};
+    for (const [lang, name] of Object.entries(this.draft)) if (name.trim()) translations[lang] = { name: name.trim() };
+    if (!Object.keys(translations).length) return;
+    const sort_order = this.ctx.categories().length;
+    this.run(this.api.categoriesCreate({ slug: this.ctx.slug(), categoryIn: { translations, sort_order } }), () => (this.draft = {}));
+  }
+
+  protected rename(c: CategoryOut, lang: string, name: string): void {
+    this.run(
+      this.api.categoriesUpdate({ slug: this.ctx.slug(), categoryId: c.id, patchedCategoryIn: { translations: { [lang]: { name } } } }),
+    );
+  }
+
+  protected move(index: number, delta: -1 | 1): void {
+    const list = [...this.ctx.categories()];
+    const [row] = list.splice(index, 1);
+    list.splice(index + delta, 0, row);
+    list.forEach((c, i) => {
+      if (c.sort_order !== i) {
+        this.run(this.api.categoriesUpdate({ slug: this.ctx.slug(), categoryId: c.id, patchedCategoryIn: { sort_order: i } }));
+      }
+    });
+  }
+
+  protected remove(c: CategoryOut): void {
+    this.ask('settings.delete_confirm', () =>
+      this.run(this.api.categoriesDestroy({ slug: this.ctx.slug(), categoryId: c.id })),
+    );
+  }
+}

@@ -247,5 +247,32 @@
       "member": "lid",
       "status": "workflow"
     }
+  },
+  "settings": {
+    "saved": "Opgeslagen",
+    "tab_general": "Algemeen",
+    "tab_members": "Leden",
+    "tab_categories": "Categorieën",
+    "tab_statuses": "Statussen",
+    "tab_transitions": "Overgangen",
+    "description": "Beschrijving",
+    "reference_language": "Referentietaal",
+    "languages_hint": "Een taal weghalen bewaart haar teksten: ze komen terug als u de taal opnieuw toevoegt.",
+    "add_moderator": "Een moderator toevoegen (e-mailadres)",
+    "add_moderator_hint": "De persoon moet een bevestigd account hebben. Hij of zij moet zich opnieuw aanmelden met een verificatiecode.",
+    "remove_member_confirm": "Dit lid uit de collectie verwijderen?",
+    "name": "Naam",
+    "delete_confirm": "Definitief verwijderen?",
+    "key": "Sleutel",
+    "color": "Kleur",
+    "allows_active": "Activeren toegestaan",
+    "initial": "Begin",
+    "disallow_active_confirm": "De actieve kaarten in deze status worden gedeactiveerd. Doorgaan?",
+    "from": "Van",
+    "to": "Naar",
+    "roles": "Wie mag het",
+    "button": "Knop",
+    "roles_owner_moderator": "Eigenaar en moderators",
+    "roles_owner": "Alleen de eigenaar"
   }
 }

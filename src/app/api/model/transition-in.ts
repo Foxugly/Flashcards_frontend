@@ -14,6 +14,8 @@ import { TransitionText } from './transition-text';
 export interface TransitionIn { 
     allowed_roles?: AllowedRolesEnum;
     translations?: { [key: string]: TransitionText; };
+    from?: string;
+    to?: string;
 }
 
 
