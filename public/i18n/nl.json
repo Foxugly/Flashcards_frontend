@@ -191,7 +191,7 @@
     "tabs_aria": "Onderdelen van de collectie",
     "tab_cards": "Kaarten",
     "tab_log": "Logboek",
-    "tab_settings": "Instellingen"
+    "tab_settings": "Configuratie"
   },
   "cards": {
     "lang_ok": "Vertaald",
@@ -240,7 +240,14 @@
     "saved": "Kaart opgeslagen",
     "leave_unsaved": "U hebt niet-opgeslagen wijzigingen. Toch verlaten?",
     "rule_reference": "Verwijzing naar het reglement",
-    "sanction": "Sanctie"
+    "sanction": "Sanctie",
+    "preview": "Voorbeeld van de kaart",
+    "preview_live": "Live kaart rechts",
+    "preview_no_title": "(geen vraag)",
+    "preview_right": "Juist antwoord!",
+    "preview_wrong": "Fout antwoord",
+    "preview_answer": "Antwoord",
+    "preview_again": "Opnieuw"
   },
   "log": {
     "at": "Datum",

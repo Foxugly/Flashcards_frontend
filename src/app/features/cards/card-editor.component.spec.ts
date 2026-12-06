@@ -89,6 +89,38 @@ describe('CardEditorComponent', () => {
     expect(labels).toEqual(['Valider', 'Brouillon']);
   });
 
+  it('the eye button opens the card in a demo modal', async () => {
+    const { fixture } = await loaded();
+    expect(document.querySelector('.p-dialog app-card-preview')).toBeNull();
+    button(fixture, '.preview-open').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const dialog = document.querySelector('.p-dialog') as HTMLElement;
+    expect(dialog.querySelector('app-card-preview')?.textContent).toContain('Faute');
+    (dialog.querySelector('.preview-option') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(dialog.querySelector('.preview-verdict')?.textContent).toBeTruthy();
+  });
+
+  it('the live button shows the card on the right, following every edit', async () => {
+    localStorage.removeItem('flashcards.editor.live');
+    const { fixture } = await loaded();
+    expect(el(fixture).querySelector('.card-live app-card-preview')).toBeNull();
+    button(fixture, '.preview-live').click();
+    fixture.detectChanges();
+    const live = () => el(fixture).querySelector('.card-live app-card-preview') as HTMLElement;
+    expect(live().textContent).toContain('Faute');
+    type(fixture, '#card-title-fr', 'Faute grave');
+    expect(live().textContent).toContain('Faute grave');
+    type(fixture, '#answer-0-fr', 'Toujours');
+    expect(live().textContent).toContain('Toujours');
+    button(fixture, '.preview-live').click();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('.card-live')).toBeNull();
+    localStorage.removeItem('flashcards.editor.live');
+  });
+
   it('saves only the changed language and reloads from the answer', async () => {
     const { fixture, http, editor } = await loaded();
     (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();

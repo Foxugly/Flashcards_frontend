@@ -5,12 +5,14 @@ import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { DialogModule } from '@openng/optimus-ui/dialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { Observable } from 'rxjs';
 
 import { CardDetail, CollectionsService } from '../../api';
@@ -18,11 +20,13 @@ import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { StatusTagComponent } from '../../shared/cards/card-badges';
+import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
 import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, modelFromDetail, newCardPayload } from './card-editor.model';
 
 type TextMode = 'tabs' | 'side';
 const MODE_KEY = 'flashcards.editor.mode';
+const LIVE_KEY = 'flashcards.editor.live';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 
@@ -43,7 +47,7 @@ interface Transition {
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent,
+    CardHistoryComponent, CardPreviewComponent, DialogModule, TooltipModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -68,6 +72,10 @@ export class CardEditorComponent {
   protected readonly view = signal<'content' | 'history'>('content');
   protected readonly mode = signal<TextMode>(readMode());
   protected readonly lang = signal<string>('');
+  /** Demo modal (eye button). */
+  protected readonly previewOpen = signal(false);
+  /** Live card on the right, re-rendered on every edit; remembered per browser. */
+  protected readonly live = signal(readLive());
   /** Bumped on every edit so OnPush views and computeds re-read the model. */
   private readonly revision = signal(0);
 
@@ -85,6 +93,17 @@ export class CardEditorComponent {
   protected readonly levelOptions = computed(() =>
     Array.from({ length: this.ctx.collection()?.max_level ?? 3 }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
   );
+  /** The card as a player sees it in the language being edited. */
+  protected readonly preview = computed(() => {
+    this.revision();
+    return previewOf(
+      cloneModel(this.model),
+      this.targetLang(),
+      this.reference(),
+      this.ctx.categoryName(this.model.category),
+      this.card()?.image_url ?? null,
+    );
+  });
   protected readonly categoryOptions = computed(() =>
     this.ctx.categories().map((c) => ({ value: c.id, label: this.ctx.text(c.name) })),
   );
@@ -111,6 +130,16 @@ export class CardEditorComponent {
 
   protected touched(): void {
     this.revision.update((n) => n + 1);
+  }
+
+  protected toggleLive(): void {
+    const on = !this.live();
+    this.live.set(on);
+    try {
+      localStorage.setItem(LIVE_KEY, on ? '1' : '0');
+    } catch {
+      /* storage unavailable: the choice lasts for this page only */
+    }
   }
 
   protected setMode(mode: TextMode): void {
@@ -262,6 +291,14 @@ export class CardEditorComponent {
 
   private notify(key: string): void {
     this.toast.add({ severity: 'success', summary: this.i18n.translate(key), life: 2500 });
+  }
+}
+
+function readLive(): boolean {
+  try {
+    return localStorage.getItem(LIVE_KEY) === '1';
+  } catch {
+    return false;
   }
 }
 

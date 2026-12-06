@@ -33,17 +33,20 @@ async function setup(role: string | null) {
 }
 
 describe('CollectionShellComponent', () => {
-  it('shows the collection name and tabs; settings only for the owner', async () => {
+  it('shows the collection name (link to the cards) and a Journal button; no tabs', async () => {
     const el = await setup('moderator');
-    expect(el.textContent).toContain('Règlement WP');
-    const links = [...el.querySelectorAll('nav.collection-tabs a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/c/wp', '/c/wp/log']);
+    expect(el.querySelector('.collection-head__name')?.getAttribute('href')).toBe('/c/wp');
+    expect(el.querySelector('nav.collection-tabs')).toBeNull();
+    const buttons = [...el.querySelectorAll('.collection-actions a')].map((a) => a.getAttribute('href'));
+    expect(buttons).toEqual(['/c/wp/log']);
+    expect(el.querySelector('.collection-actions')?.textContent).toContain('Journal');
   });
 
-  it('owner also gets the settings tab', async () => {
+  it('the owner also gets the Configuration button, before Journal', async () => {
     const el = await setup('owner');
-    const links = [...el.querySelectorAll('nav.collection-tabs a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/c/wp', '/c/wp/log', '/c/wp/settings']);
+    const buttons = [...el.querySelectorAll('.collection-actions a')].map((a) => a.getAttribute('href'));
+    expect(buttons).toEqual(['/c/wp/settings', '/c/wp/log']);
+    expect(el.querySelector('.collection-actions')?.textContent).toContain('Configuration');
   });
 
   it('shows « Collection introuvable » on 404', async () => {
