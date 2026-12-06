@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, input, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { filter, map } from 'rxjs';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
@@ -20,6 +22,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
     } @else if (failed()) {
       <p-message severity="error" [text]="'errors.network' | transloco" role="alert" />
     } @else if (ctx.collection()) {
+      @if (!onCard()) {
       <div class="collection-head">
         <div class="collection-head__path">
           <a routerLink="/collections" class="collection-head__back">{{ 'collections.title' | transloco }}</a>
@@ -39,6 +42,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
           </a>
         </div>
       </div>
+      }
       <router-outlet />
     } @else {
       <p-skeleton height="2rem" />
@@ -59,6 +63,15 @@ export class CollectionShellComponent {
   protected readonly ctx = inject(CollectionContext);
   readonly slug = input.required<string>();
   protected readonly failed = signal(false);
+  private readonly router = inject(Router);
+  /** A card page (`…/cards/<code>` or `…/cards/new`) has its own header: no collection line there. */
+  protected readonly onCard = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map(() => isCardUrl(this.router.url)),
+    ),
+    { initialValue: isCardUrl(this.router.url) },
+  );
 
   constructor() {
     effect(() => {
@@ -67,4 +80,8 @@ export class CollectionShellComponent {
       this.ctx.load(slug).catch(() => this.failed.set(true));
     });
   }
+}
+
+function isCardUrl(url: string): boolean {
+  return /^\/c\/[^/?#]+\/cards\//.test(url);
 }
