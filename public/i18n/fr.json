@@ -221,12 +221,8 @@
     "archive_confirm": "Archiver cette carte ? Elle disparaît de la liste (le propriétaire peut la restaurer).",
     "active_needs_status": "Activable seulement dans un statut qui l'autorise.",
     "save_first": "Enregistrez d'abord vos modifications.",
-    "content_tab": "Contenu",
     "history_tab": "Historique",
     "language": "Langue",
-    "display": "Affichage",
-    "mode_tabs": "Onglets",
-    "mode_side": "Côte à côte",
     "reference": "Référence",
     "content": "Contenu",
     "explanation": "Explication",
@@ -253,7 +249,11 @@
     "preview_live_button": "Édition + aperçu",
     "preview_front": "Recto",
     "preview_back": "Verso",
-    "no_category": "Sans catégorie"
+    "no_category": "Sans catégorie",
+    "change_status": "Changer de statut",
+    "more_actions": "Autres actions",
+    "unsaved": "Modifications non enregistrées",
+    "ref_hint_explained": "En gris : le texte de référence ({{lang}})"
   },
   "log": {
     "at": "Date",

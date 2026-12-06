@@ -23,8 +23,6 @@ import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview
 import { CardHistoryComponent } from './card-history.component';
 import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, modelFromDetail, newCardPayload } from './card-editor.model';
 
-type TextMode = 'tabs' | 'side';
-const MODE_KEY = 'flashcards.editor.mode';
 const LIVE_KEY = 'flashcards.editor.live';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
@@ -69,7 +67,8 @@ export class CardEditorComponent {
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
   protected readonly view = signal<'content' | 'history'>('content');
-  protected readonly mode = signal<TextMode>(readMode());
+  protected readonly statusMenuOpen = signal(false);
+  protected readonly moreOpen = signal(false);
   protected readonly lang = signal<string>('');
   /** Demo modal (eye button). */
   protected readonly previewOpen = signal(false);
@@ -141,17 +140,17 @@ export class CardEditorComponent {
     }
   }
 
-  protected setMode(mode: TextMode): void {
-    this.mode.set(mode);
-    try {
-      localStorage.setItem(MODE_KEY, mode);
-    } catch {
-      /* storage unavailable: the choice lasts for this page only */
-    }
-    if (mode === 'side' && this.targetLang() === this.reference()) {
-      this.lang.set(this.languages().find((l) => l !== this.reference()) ?? this.reference());
-    }
+  protected toggleHistory(): void {
+    this.view.set(this.view() === 'history' ? 'content' : 'history');
   }
+
+  /** The reference-language text, shown under a field while editing another language. */
+  protected refText(field: 'title' | 'content' | 'explanation' | 'sanction'): string {
+    this.revision();
+    const ref = this.reference();
+    return this.targetLang() === ref ? '' : (this.model.texts[ref]?.[field] ?? '');
+  }
+
 
   /** Languages whose title is still empty (completion dots). */
   protected missing(lang: string): boolean {
@@ -207,6 +206,7 @@ export class CardEditorComponent {
   }
 
   protected takeTransition(t: Transition): void {
+    this.statusMenuOpen.set(false);
     this.run(
       this.api.cardsTransition({ slug: this.ctx.slug(), code: this.code()!, transitionRequest: { to: t.to } }),
       (card) => this.show(card),
@@ -298,13 +298,5 @@ function readLive(): boolean {
     return localStorage.getItem(LIVE_KEY) === '1';
   } catch {
     return false;
-  }
-}
-
-function readMode(): TextMode {
-  try {
-    return localStorage.getItem(MODE_KEY) === 'side' ? 'side' : 'tabs';
-  } catch {
-    return 'tabs';
   }
 }
