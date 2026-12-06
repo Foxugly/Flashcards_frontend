@@ -11,5 +11,6 @@
 
 export interface PatchedAccountLimit { 
     max_collections?: number;
+    is_active?: boolean;
 }
 

@@ -153,7 +153,9 @@
     "collection_limit_reached": "Vous avez atteint votre limite de collections.",
     "transfer_pending": "Un transfert attend déjà une réponse.",
     "not_a_moderator": "La collection ne peut être transférée qu'à un modérateur.",
-    "no_pending_transfer": "Aucun transfert en attente."
+    "no_pending_transfer": "Aucun transfert en attente.",
+    "owner_must_transfer": "Transférez d'abord vos collections à un modérateur.",
+    "invalid_password": "Mot de passe incorrect."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -297,7 +299,10 @@
     "transfer_cancel": "Annuler le transfert"
   },
   "profile": {
-    "change_password": "Changer de mot de passe"
+    "change_password": "Changer de mot de passe",
+    "deactivate_title": "Désactiver mon compte",
+    "deactivate_intro": "Vous ne pourrez plus vous connecter et vous quitterez vos collections. Votre adresse e-mail et votre nom restent enregistrés (dans le journal notamment) ; l'administrateur peut réactiver le compte.",
+    "deactivate_confirm": "Désactiver définitivement"
   },
   "admin": {
     "accounts_title": "Comptes",
@@ -307,6 +312,8 @@
     "confirmed": "Confirmé",
     "collections": "Collections (possédées / limite)",
     "limit": "Limite",
-    "none": "Aucun compte trouvé"
+    "none": "Aucun compte trouvé",
+    "inactive": "Désactivé",
+    "reactivate": "Réactiver"
   }
 }

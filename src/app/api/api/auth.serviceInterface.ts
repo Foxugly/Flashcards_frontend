@@ -12,6 +12,7 @@ import { HttpHeaders }                                       from '@angular/comm
 import { Observable }                                        from 'rxjs';
 
 import { Confirm } from '../model/models';
+import { Deactivate } from '../model/models';
 import { Detail } from '../model/models';
 import { Email } from '../model/models';
 import { Login } from '../model/models';
@@ -41,6 +42,10 @@ export interface AuthLoginRequestParams {
 
 export interface AuthLogoutRequestParams {
     refreshRequest?: RefreshRequest;
+}
+
+export interface AuthMeDeactivateRequestParams {
+    deactivate: Deactivate;
 }
 
 export interface AuthMeUpdateRequestParams {
@@ -114,6 +119,14 @@ export interface AuthServiceInterface {
      * @endpoint get /api/v1/auth/me/
 */
     authMe(extraHttpRequestParams?: any): Observable<MeResponse>;
+
+    /**
+     * 
+     * The signed-in account deactivates itself (email and name are kept).
+     * @endpoint post /api/v1/auth/me/deactivate/
+* @param requestParameters
+     */
+    authMeDeactivate(requestParameters: AuthMeDeactivateRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * 

@@ -30,6 +30,7 @@ model/change-log-out.ts
 model/collection-create.ts
 model/collection-out.ts
 model/confirm.ts
+model/deactivate.ts
 model/detail.ts
 model/email-in.ts
 model/email.ts

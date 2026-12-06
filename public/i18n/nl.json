@@ -153,7 +153,9 @@
     "collection_limit_reached": "U hebt uw limiet aan collecties bereikt.",
     "transfer_pending": "Een overdracht wacht al op een antwoord.",
     "not_a_moderator": "De collectie kan alleen aan een moderator worden overgedragen.",
-    "no_pending_transfer": "Geen overdracht in afwachting."
+    "no_pending_transfer": "Geen overdracht in afwachting.",
+    "owner_must_transfer": "Draag eerst uw collecties over aan een moderator.",
+    "invalid_password": "Onjuist wachtwoord."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -297,7 +299,10 @@
     "transfer_cancel": "Overdracht annuleren"
   },
   "profile": {
-    "change_password": "Wachtwoord wijzigen"
+    "change_password": "Wachtwoord wijzigen",
+    "deactivate_title": "Mijn account deactiveren",
+    "deactivate_intro": "U kunt zich niet meer aanmelden en u verlaat uw collecties. Uw e-mailadres en naam blijven bewaard (onder meer in het logboek); de beheerder kan het account opnieuw activeren.",
+    "deactivate_confirm": "Definitief deactiveren"
   },
   "admin": {
     "accounts_title": "Accounts",
@@ -307,6 +312,8 @@
     "confirmed": "Bevestigd",
     "collections": "Collecties (in bezit / limiet)",
     "limit": "Limiet",
-    "none": "Geen account gevonden"
+    "none": "Geen account gevonden",
+    "inactive": "Gedeactiveerd",
+    "reactivate": "Heractiveren"
   }
 }

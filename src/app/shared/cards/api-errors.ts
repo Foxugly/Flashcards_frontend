@@ -35,6 +35,8 @@ export const API_ERROR_CODES = [
   'transfer_pending',
   'not_a_moderator',
   'no_pending_transfer',
+  'owner_must_transfer',
+  'invalid_password',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

@@ -15,6 +15,7 @@ export interface AccountOut {
     first_name: string;
     last_name: string;
     email_confirmed: boolean;
+    is_active: boolean;
     is_superuser: boolean;
     max_collections: number;
     owned_collections: number;
