@@ -233,6 +233,19 @@
       "archive": "Archivering",
       "restore": "Herstel",
       "delete": "Verwijdering"
+    },
+    "card": "Kaart",
+    "field": "Veld",
+    "since": "Vanaf",
+    "until": "Tot",
+    "apply": "Filteren",
+    "object": {
+      "flashcard": "kaart",
+      "answer": "antwoord",
+      "category": "categorie",
+      "collection": "collectie",
+      "member": "lid",
+      "status": "workflow"
     }
   }
 }

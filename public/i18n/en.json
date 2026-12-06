@@ -233,6 +233,19 @@
       "archive": "Archiving",
       "restore": "Restore",
       "delete": "Deletion"
+    },
+    "card": "Card",
+    "field": "Field",
+    "since": "Since",
+    "until": "Until",
+    "apply": "Filter",
+    "object": {
+      "flashcard": "card",
+      "answer": "answer",
+      "category": "category",
+      "collection": "collection",
+      "member": "member",
+      "status": "workflow"
     }
   }
 }

@@ -233,6 +233,19 @@
       "archive": "Archivage",
       "restore": "Restauration",
       "delete": "Suppression"
+    },
+    "card": "Carte",
+    "field": "Champ",
+    "since": "Depuis",
+    "until": "Jusqu'au",
+    "apply": "Filtrer",
+    "object": {
+      "flashcard": "carte",
+      "answer": "réponse",
+      "category": "catégorie",
+      "collection": "collection",
+      "member": "membre",
+      "status": "workflow"
     }
   }
 }

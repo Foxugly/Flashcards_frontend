@@ -1,0 +1,55 @@
+<form class="log-filters" (ngSubmit)="apply()">
+  <label for="log-card">{{ 'log.card' | transloco }}<input pInputText id="log-card" name="card" [(ngModel)]="draft.card" /></label>
+  <label for="log-actor">{{ 'log.actor' | transloco }}<input pInputText id="log-actor" name="actor" type="email" [(ngModel)]="draft.actor" /></label>
+  <label for="log-field">{{ 'log.field' | transloco }}<input pInputText id="log-field" name="field" [(ngModel)]="draft.field" /></label>
+  <label for="log-since">{{ 'log.since' | transloco }}<input pInputText id="log-since" name="since" type="date" [(ngModel)]="draft.since" /></label>
+  <label for="log-until">{{ 'log.until' | transloco }}<input pInputText id="log-until" name="until" type="date" [(ngModel)]="draft.until" /></label>
+  <p-button type="submit" icon="pi pi-filter" [label]="'log.apply' | transloco" />
+</form>
+
+@switch (state().kind) {
+  @case ('loading') { <p-skeleton height="8rem" /> }
+  @case ('error') { <p-message severity="error" [text]="'errors.network' | transloco" role="alert" /> }
+  @default {
+    @if (state(); as s) {
+      @if (s.kind === 'ok') {
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>{{ 'log.at' | transloco }}</th>
+              <th>{{ 'log.actor' | transloco }}</th>
+              <th>{{ 'log.card' | transloco }}</th>
+              <th>{{ 'log.change' | transloco }}</th>
+              <th>{{ 'log.before' | transloco }}</th>
+              <th>{{ 'log.after' | transloco }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of s.rows; track r.id) {
+              <tr>
+                <td>{{ r.at | date: 'short' }}</td>
+                <td>{{ r.actor_email }}</td>
+                <td>
+                  @if (r.flashcard_code) {
+                    <a [routerLink]="['/c', ctx.slug(), 'cards', r.flashcard_code]">{{ r.flashcard_code }}</a>
+                  }
+                </td>
+                <td>
+                  {{ ('log.action.' + r.action) | transloco }} · {{ ('log.object.' + r.object_type) | transloco }}
+                  {{ r.field }}{{ r.language ? ' (' + r.language.toUpperCase() + ')' : '' }}
+                </td>
+                <td class="log-value">{{ r.before | changeValue }}</td>
+                <td class="log-value">{{ r.after | changeValue }}</td>
+              </tr>
+            } @empty {
+              <tr><td colspan="6">{{ 'log.empty' | transloco }}</td></tr>
+            }
+          </tbody>
+        </table>
+        @if (s.count > pageSize) {
+          <p-paginator [rows]="pageSize" [totalRecords]="s.count" [first]="(filters().page - 1) * pageSize" (onPageChange)="pageChange($event)" />
+        }
+      }
+    }
+  }
+}

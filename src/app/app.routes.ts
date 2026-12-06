@@ -51,6 +51,11 @@ export const routes: Routes = [
             loadComponent: () => import('./features/cards/card-editor.component').then((m) => m.CardEditorComponent),
             data: { titleKey: 'collection.tab_cards', titleParam: 'code' },
           },
+          {
+            path: 'log',
+            loadComponent: () => import('./features/log/change-log.component').then((m) => m.ChangeLogComponent),
+            data: { titleKey: 'collection.tab_log' },
+          },
         ],
       },
     ],
