@@ -20,6 +20,7 @@ import { runtimeConfig } from './core/runtime-config';
 import { routes } from './app.routes';
 import { OptimusI18n } from './core/i18n/optimus-i18n';
 import { authInterceptor } from './core/auth/auth.interceptor';
+import { mfaRequiredInterceptor } from './core/api/mfa-required.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { AppTitleStrategy } from './core/title/app-title.strategy';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
@@ -54,7 +55,7 @@ export const appConfig: ApplicationConfig = {
     // Reports unhandled Angular errors; no-op when Sentry.init wasn't called (see main.ts).
     { provide: ErrorHandler, useValue: Sentry.createErrorHandler() },
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withXhr(), withInterceptors([authInterceptor])),
+    provideHttpClient(withXhr(), withInterceptors([authInterceptor, mfaRequiredInterceptor])),
     // One cookie refresh before the first navigation: a remembered session
     // survives a reload and the guard then decides. Never rejects.
     provideAppInitializer(() => inject(AuthService).restoreSession()),

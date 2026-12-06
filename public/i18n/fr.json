@@ -104,7 +104,32 @@
   "errors": {
     "network": "Service indisponible, réessayez plus tard.",
     "generic": "Une erreur est survenue.",
-    "throttled": "Trop de requêtes, réessayez dans un instant."
+    "throttled": "Trop de requêtes, réessayez dans un instant.",
+    "transition_not_allowed": "Vous ne pouvez pas faire passer cette carte à ce statut.",
+    "status_needs_correct_answer": "Dans ce statut, la carte doit avoir au moins une bonne réponse.",
+    "card_not_publishable": "Le statut de cette carte ne permet pas de l'activer.",
+    "invalid_image": "Image refusée : JPEG, PNG ou WebP, 5 Mo au plus.",
+    "language_not_in_collection": "Cette langue n'est pas utilisée par la collection.",
+    "category_not_in_collection": "Cette catégorie n'appartient pas à la collection.",
+    "level_out_of_range": "Ce niveau est hors limites.",
+    "level_in_use": "Des cartes utilisent un niveau plus élevé.",
+    "code_taken": "Ce code est déjà utilisé.",
+    "invalid_code": "Code invalide : 1 à 20 lettres, chiffres, « . », « _ » ou « - ».",
+    "card_archived": "Cette carte est archivée.",
+    "answer_not_found": "Une réponse n'existe plus : rechargez la carte.",
+    "category_in_use": "Des cartes utilisent encore cette catégorie.",
+    "status_in_use_or_initial": "Ce statut est le statut initial ou est encore utilisé par des cartes.",
+    "status_key_taken": "Ce statut existe déjà.",
+    "transition_exists": "Cette transition existe déjà.",
+    "invalid_transition": "Une transition relie deux statuts différents.",
+    "invalid_languages": "Choisissez au moins une langue.",
+    "user_not_found": "Aucun compte confirmé avec cette adresse.",
+    "already_member": "Cette personne est déjà membre.",
+    "cannot_remove_owner": "Le propriétaire ne peut pas être retiré.",
+    "slug_taken": "Cet identifiant est déjà utilisé.",
+    "name_required": "La collection doit avoir un nom.",
+    "invalid_collection": "Collection invalide : vérifiez les champs.",
+    "forbidden": "Vous n'avez pas le droit de faire cela."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -132,5 +157,16 @@
     "new_password": "Nouveau mot de passe",
     "reset_submit": "Enregistrer le mot de passe",
     "reset_done": "Votre mot de passe a été changé."
+  },
+  "collection": {
+    "not_found": "Collection introuvable",
+    "tabs_aria": "Sections de la collection",
+    "tab_cards": "Cartes",
+    "tab_log": "Journal",
+    "tab_settings": "Réglages"
+  },
+  "cards": {
+    "lang_ok": "Traduit",
+    "lang_missing": "Traduction manquante"
   }
 }

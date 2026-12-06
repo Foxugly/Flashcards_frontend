@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { Routes, provideRouter } from '@angular/router';
+import { Routes, provideRouter, withComponentInputBinding } from '@angular/router';
 import { Translation, TranslocoLoader, provideTransloco } from '@jsverse/transloco';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +16,7 @@ class FrLoader implements TranslocoLoader {
 
 export function authTestProviders(routes: Routes = []): (Provider | EnvironmentProviders)[] {
   return [
-    provideRouter(routes),
+    provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(),
     provideHttpClientTesting(),
     provideTransloco({ config: { availableLangs: ['fr', 'nl', 'en'], defaultLang: 'fr' }, loader: FrLoader }),

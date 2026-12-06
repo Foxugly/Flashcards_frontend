@@ -104,7 +104,32 @@
   "errors": {
     "network": "Dienst niet beschikbaar, probeer het later opnieuw.",
     "generic": "Er is een fout opgetreden.",
-    "throttled": "Te veel verzoeken, probeer het zo opnieuw."
+    "throttled": "Te veel verzoeken, probeer het zo opnieuw.",
+    "transition_not_allowed": "U kunt deze kaart niet naar die status brengen.",
+    "status_needs_correct_answer": "In deze status moet de kaart minstens één juist antwoord hebben.",
+    "card_not_publishable": "De status van deze kaart laat activeren niet toe.",
+    "invalid_image": "Afbeelding geweigerd: JPEG, PNG of WebP, hoogstens 5 MB.",
+    "language_not_in_collection": "Deze taal wordt niet door de collectie gebruikt.",
+    "category_not_in_collection": "Deze categorie hoort niet bij de collectie.",
+    "level_out_of_range": "Dit niveau valt buiten de grenzen.",
+    "level_in_use": "Sommige kaarten gebruiken een hoger niveau.",
+    "code_taken": "Deze code is al in gebruik.",
+    "invalid_code": "Ongeldige code: 1 tot 20 letters, cijfers, « . », « _ » of « - ».",
+    "card_archived": "Deze kaart is gearchiveerd.",
+    "answer_not_found": "Een antwoord bestaat niet meer: herlaad de kaart.",
+    "category_in_use": "Kaarten gebruiken deze categorie nog.",
+    "status_in_use_or_initial": "Deze status is de beginstatus of wordt nog door kaarten gebruikt.",
+    "status_key_taken": "Deze status bestaat al.",
+    "transition_exists": "Deze overgang bestaat al.",
+    "invalid_transition": "Een overgang verbindt twee verschillende statussen.",
+    "invalid_languages": "Kies minstens één taal.",
+    "user_not_found": "Geen bevestigd account met dit adres.",
+    "already_member": "Deze persoon is al lid.",
+    "cannot_remove_owner": "De eigenaar kan niet worden verwijderd.",
+    "slug_taken": "Deze identificatie is al in gebruik.",
+    "name_required": "De collectie moet een naam hebben.",
+    "invalid_collection": "Ongeldige collectie: controleer de velden.",
+    "forbidden": "U hebt niet het recht om dit te doen."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -132,5 +157,16 @@
     "new_password": "Nieuw wachtwoord",
     "reset_submit": "Wachtwoord opslaan",
     "reset_done": "Uw wachtwoord is gewijzigd."
+  },
+  "collection": {
+    "not_found": "Collectie niet gevonden",
+    "tabs_aria": "Onderdelen van de collectie",
+    "tab_cards": "Kaarten",
+    "tab_log": "Logboek",
+    "tab_settings": "Instellingen"
+  },
+  "cards": {
+    "lang_ok": "Vertaald",
+    "lang_missing": "Vertaling ontbreekt"
   }
 }

@@ -104,7 +104,32 @@
   "errors": {
     "network": "Service unavailable, try again later.",
     "generic": "Something went wrong.",
-    "throttled": "Too many requests, try again in a moment."
+    "throttled": "Too many requests, try again in a moment.",
+    "transition_not_allowed": "You cannot move this card to that status.",
+    "status_needs_correct_answer": "In this status the card needs at least one correct answer.",
+    "card_not_publishable": "This card's status does not allow activating it.",
+    "invalid_image": "Image refused: JPEG, PNG or WebP, 5 MB at most.",
+    "language_not_in_collection": "The collection does not use this language.",
+    "category_not_in_collection": "This category does not belong to the collection.",
+    "level_out_of_range": "This level is out of range.",
+    "level_in_use": "Some cards use a higher level.",
+    "code_taken": "This code is already used.",
+    "invalid_code": "Invalid code: 1 to 20 letters, digits, '.', '_' or '-'.",
+    "card_archived": "This card is archived.",
+    "answer_not_found": "An answer no longer exists: reload the card.",
+    "category_in_use": "Cards still use this category.",
+    "status_in_use_or_initial": "This status is the initial one or is still used by cards.",
+    "status_key_taken": "This status already exists.",
+    "transition_exists": "This transition already exists.",
+    "invalid_transition": "A transition joins two different statuses.",
+    "invalid_languages": "Choose at least one language.",
+    "user_not_found": "No confirmed account with this address.",
+    "already_member": "This person is already a member.",
+    "cannot_remove_owner": "The owner cannot be removed.",
+    "slug_taken": "This identifier is already used.",
+    "name_required": "The collection needs a name.",
+    "invalid_collection": "Invalid collection: check the fields.",
+    "forbidden": "You are not allowed to do this."
   },
   "account": {
     "register_title": "Create an account",
@@ -132,5 +157,16 @@
     "new_password": "New password",
     "reset_submit": "Save the password",
     "reset_done": "Your password has been changed."
+  },
+  "collection": {
+    "not_found": "Collection not found",
+    "tabs_aria": "Collection sections",
+    "tab_cards": "Cards",
+    "tab_log": "Log",
+    "tab_settings": "Settings"
+  },
+  "cards": {
+    "lang_ok": "Translated",
+    "lang_missing": "Translation missing"
   }
 }
