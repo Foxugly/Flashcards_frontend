@@ -27,7 +27,11 @@
 
 .card-lock { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-4, 1rem); min-width: 0; }
 
-.preview-buttons { display: flex; gap: var(--space-2, .5rem); justify-content: flex-end; }
+.preview-buttons {
+  display: flex; gap: var(--space-2, .5rem); justify-content: flex-end;
+  /* Phones: icons only (the aria-label keeps the name). */
+  @media (max-width: 640px) { ::ng-deep .p-button-label { display: none; } }
+}
 .editor-layout { display: grid; gap: var(--space-4, 1rem); }
 .editor-layout.is-live {
   grid-template-columns: minmax(0, 1fr) minmax(18rem, 26rem);

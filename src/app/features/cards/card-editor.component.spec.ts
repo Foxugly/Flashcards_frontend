@@ -91,6 +91,8 @@ describe('CardEditorComponent', () => {
 
   it('the eye button opens the card in a demo modal', async () => {
     const { fixture } = await loaded();
+    expect(button(fixture, '.preview-open').textContent).toContain('Aperçu');
+    expect(button(fixture, '.preview-live').textContent).toContain('Édition + aperçu');
     expect(document.querySelector('.p-dialog app-card-preview')).toBeNull();
     button(fixture, '.preview-open').click();
     fixture.detectChanges();
@@ -115,6 +117,8 @@ describe('CardEditorComponent', () => {
     expect(live().textContent).toContain('Faute grave');
     type(fixture, '#answer-0-fr', 'Toujours');
     expect(live().textContent).toContain('Toujours');
+    expect(el(fixture).querySelector('.card-live .preview-sides')).not.toBeNull();
+    expect(button(fixture, '.preview-live').getAttribute('aria-pressed')).toBe('true');
     button(fixture, '.preview-live').click();
     fixture.detectChanges();
     expect(el(fixture).querySelector('.card-live')).toBeNull();
