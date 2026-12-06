@@ -80,12 +80,20 @@ function button(fixture: ComponentFixture<unknown>, selector: string): HTMLButto
   return el(fixture).querySelector(`${selector} button, button${selector}`) as HTMLButtonElement;
 }
 
+/** Opens the « Changer de statut » menu, returns its transition buttons. */
+function statusMenu(fixture: ComponentFixture<unknown>): HTMLButtonElement[] {
+  button(fixture, '.status-change').click();
+  fixture.detectChanges();
+  return [...el(fixture).querySelectorAll('.card-transitions button')] as HTMLButtonElement[];
+}
+
 describe('CardEditorComponent', () => {
   it('shows the card, its status and the transitions the user may take', async () => {
     const { fixture } = await loaded();
     expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Faute');
     expect(el(fixture).textContent).toContain('À valider');
-    const labels = [...el(fixture).querySelectorAll('.card-transitions button')].map((b) => b.textContent!.trim());
+    expect(el(fixture).querySelector('.card-transitions')).toBeNull();
+    const labels = statusMenu(fixture).map((b) => b.textContent!.trim());
     expect(labels).toEqual(['Valider', 'Brouillon']);
   });
 
@@ -143,9 +151,9 @@ describe('CardEditorComponent', () => {
   it('a transition posts {to}; immediate actions are disabled while the form is dirty', async () => {
     const { fixture, http } = await loaded();
     type(fixture, '#card-title-fr', 'Faute modifiée');
-    expect((el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).disabled).toBe(true);
+    expect(button(fixture, '.status-change').disabled).toBe(true);
     type(fixture, '#card-title-fr', 'Faute');
-    (el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).click();
+    statusMenu(fixture)[0].click();
     const req = http.expectOne(`${CARD_URL}transition/`);
     expect(req.request.body).toEqual({ to: 'validated' });
     req.flush({ ...CARD, status: { key: 'validated', name: { fr: 'Validé' }, color: '#059669', allows_active: true }, available_transitions: [] });
@@ -156,13 +164,69 @@ describe('CardEditorComponent', () => {
 
   it('shows the translated API error', async () => {
     const { fixture, http } = await loaded();
-    (el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).click();
+    statusMenu(fixture)[0].click();
     http
       .expectOne(`${CARD_URL}transition/`)
       .flush({ code: 'status_needs_correct_answer', detail: 'x' }, { status: 400, statusText: 'Bad Request' });
     await fixture.whenStable();
     fixture.detectChanges();
     expect(el(fixture).textContent).toContain('au moins une bonne réponse');
+  });
+
+  it('follows the card: a Recto section (question, answers) then a Verso section (explanation, sanction, reference)', async () => {
+    const { fixture } = await loaded();
+    const recto = el(fixture).querySelector('.card-recto') as HTMLElement;
+    const verso = el(fixture).querySelector('.card-verso') as HTMLElement;
+    expect(recto.querySelector('#card-title-fr')).not.toBeNull();
+    expect(recto.querySelector('#answer-0-fr')).not.toBeNull();
+    expect(recto.querySelector('.card-image')).not.toBeNull();
+    expect(verso.querySelector('#card-explanation-fr')).not.toBeNull();
+    expect(verso.querySelector('#card-sanction-fr')).not.toBeNull();
+    expect(verso.querySelector('#card-rule-reference')).not.toBeNull();
+    expect(recto.compareDocumentPosition(verso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('archive sits in the « ⋯ » menu', async () => {
+    const { fixture } = await loaded();
+    expect(el(fixture).querySelector('.card-archive')).toBeNull();
+    button(fixture, '.more-actions').click();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('.card-archive')).not.toBeNull();
+  });
+
+  it('History is a button top right; no content/history tabs', async () => {
+    const { fixture, http } = await loaded();
+    expect(el(fixture).querySelector('.card-views')).toBeNull();
+    button(fixture, '.history-toggle').click();
+    fixture.detectChanges();
+    http.expectOne((r) => r.url.endsWith('/cards/WP-001/changelog/')).flush({ count: 0, next: null, previous: null, results: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('app-card-history')).not.toBeNull();
+    expect(el(fixture).querySelector('.card-form')).toBeNull();
+    button(fixture, '.history-toggle').click();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('.card-form')).not.toBeNull();
+  });
+
+  it('editing another language shows the reference text under each field (no side-by-side mode)', async () => {
+    const { fixture } = await loaded();
+    expect(el(fixture).querySelector('.mode-pick')).toBeNull();
+    (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    const field = (el(fixture).querySelector('#card-title-nl') as HTMLElement).closest('.form-field') as HTMLElement;
+    expect(field.querySelector('.ref-hint')?.textContent).toContain('Faute');
+    const answer = (el(fixture).querySelector('#answer-0-nl') as HTMLElement).closest('.answer-text') as HTMLElement;
+    expect(answer.querySelector('.ref-hint')?.textContent).toContain('Oui');
+  });
+
+  it('a save bar stays at the bottom and says when there are unsaved changes', async () => {
+    const { fixture } = await loaded();
+    const bar = el(fixture).querySelector('.card-save-bar') as HTMLElement;
+    expect(bar.querySelector('.card-save')).not.toBeNull();
+    expect(bar.textContent).not.toContain('Modifications non enregistrées');
+    type(fixture, '#card-title-fr', 'Faute modifiée');
+    expect(bar.textContent).toContain('Modifications non enregistrées');
   });
 
   it('only the owner sees the code field', async () => {
