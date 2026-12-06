@@ -165,7 +165,7 @@
     "last_name": "Achternaam",
     "password_again": "Wachtwoord bevestigen",
     "passwords_differ": "De wachtwoorden komen niet overeen.",
-    "password_invalid": "Dit wachtwoord is te zwak (minstens 12 tekens, niet te gangbaar).",
+    "password_invalid": "Wachtwoord geweigerd: minstens 12 tekens, geen gangbaar wachtwoord, niet alleen cijfers, en niet te gelijkend op uw naam of e-mailadres.",
     "captcha_failed": "De anti-robotcontrole is mislukt, probeer opnieuw.",
     "have_account": "Al een account?",
     "forgot_title": "Wachtwoord vergeten",

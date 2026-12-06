@@ -165,7 +165,7 @@
     "last_name": "Last name",
     "password_again": "Confirm the password",
     "passwords_differ": "The passwords do not match.",
-    "password_invalid": "This password is too weak (at least 12 characters, not too common).",
+    "password_invalid": "Password refused: at least 12 characters, not a common password, not only digits, and not too close to your name or email address.",
     "captcha_failed": "The anti-robot check failed, try again.",
     "have_account": "Already have an account?",
     "forgot_title": "Forgot your password",

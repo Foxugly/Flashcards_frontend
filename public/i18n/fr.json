@@ -165,7 +165,7 @@
     "last_name": "Nom",
     "password_again": "Confirmer le mot de passe",
     "passwords_differ": "Les mots de passe ne correspondent pas.",
-    "password_invalid": "Ce mot de passe est trop faible (12 caractères minimum, pas trop courant).",
+    "password_invalid": "Mot de passe refusé : 12 caractères minimum, pas un mot de passe courant, pas uniquement des chiffres, et pas trop proche de votre nom ou de votre adresse e-mail.",
     "captcha_failed": "La vérification anti-robot a échoué, réessayez.",
     "have_account": "Déjà un compte ?",
     "forgot_title": "Mot de passe oublié",
