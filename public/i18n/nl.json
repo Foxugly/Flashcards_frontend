@@ -105,5 +105,32 @@
     "network": "Dienst niet beschikbaar, probeer het later opnieuw.",
     "generic": "Er is een fout opgetreden.",
     "throttled": "Te veel verzoeken, probeer het zo opnieuw."
+  },
+  "account": {
+    "register_title": "Account aanmaken",
+    "register_submit": "Mijn account aanmaken",
+    "register_sent": "Kijk in uw mailbox: we hebben u een bevestigingslink gestuurd.",
+    "first_name": "Voornaam",
+    "last_name": "Achternaam",
+    "password_again": "Wachtwoord bevestigen",
+    "passwords_differ": "De wachtwoorden komen niet overeen.",
+    "password_invalid": "Dit wachtwoord is te zwak (minstens 12 tekens, niet te gangbaar).",
+    "captcha_failed": "De anti-robotcontrole is mislukt, probeer opnieuw.",
+    "have_account": "Al een account?",
+    "forgot_title": "Wachtwoord vergeten",
+    "forgot_sent": "Als er voor dit adres een account bestaat, hebben we u een link gestuurd.",
+    "send_link": "Link versturen",
+    "back_to_login": "Terug naar aanmelden",
+    "confirm_title": "Uw adres bevestigen",
+    "confirm_intro": "Voer het wachtwoord van uw account in om uw e-mailadres te bevestigen.",
+    "confirm_submit": "Bevestigen",
+    "confirm_done": "Uw adres is bevestigd. U kunt zich aanmelden.",
+    "invalid_link": "Deze link is ongeldig of verlopen.",
+    "resend": "Een nieuwe link ontvangen",
+    "resent": "Als er een onbevestigd account bestaat, hebben we u een nieuwe link gestuurd.",
+    "reset_title": "Een nieuw wachtwoord kiezen",
+    "new_password": "Nieuw wachtwoord",
+    "reset_submit": "Wachtwoord opslaan",
+    "reset_done": "Uw wachtwoord is gewijzigd."
   }
 }

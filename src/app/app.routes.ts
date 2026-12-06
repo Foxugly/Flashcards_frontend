@@ -38,6 +38,30 @@ export const routes: Routes = [
         data: { titleKey: 'mfa.title' },
         loadComponent: () => import('./features/auth/mfa/mfa.component').then((m) => m.MfaComponent),
       },
+      {
+        path: 'register',
+        data: { titleKey: 'account.register_title' },
+        loadComponent: () => import('./features/auth/account/register.component').then((m) => m.RegisterComponent),
+      },
+      {
+        path: 'forgot-password',
+        data: { titleKey: 'account.forgot_title' },
+        loadComponent: () =>
+          import('./features/auth/account/forgot-password.component').then((m) => m.ForgotPasswordComponent),
+      },
+      {
+        // Links in the mails carry the user's language: /<lang>/confirm/<key>
+        path: ':lang/confirm/:key',
+        data: { titleKey: 'account.confirm_title' },
+        loadComponent: () =>
+          import('./features/auth/account/confirm-email.component').then((m) => m.ConfirmEmailComponent),
+      },
+      {
+        path: ':lang/reset/:key',
+        data: { titleKey: 'account.reset_title' },
+        loadComponent: () =>
+          import('./features/auth/account/reset-password.component').then((m) => m.ResetPasswordComponent),
+      },
     ],
   },
 

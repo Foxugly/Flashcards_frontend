@@ -12,6 +12,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { AVAILABLE_LANGUAGES, LanguageCode } from '../available-languages';
 import { LanguageService } from '../language.service';
+import { UserLanguageSync } from '../user-language-sync';
 
 @Component({
   selector: 'app-language-switcher',
@@ -32,6 +33,7 @@ import { LanguageService } from '../language.service';
 export class LanguageSwitcherComponent {
   private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly languageService = inject(LanguageService);
+  private readonly userLanguage = inject(UserLanguageSync);
 
   protected readonly languages = AVAILABLE_LANGUAGES;
   protected readonly current = this.languageService.activeLang;
@@ -73,7 +75,7 @@ export class LanguageSwitcherComponent {
   protected select(code: LanguageCode): void {
     this.close();
     if (code === this.current()) return;
-    this.languageService.switchLanguage(code);
+    this.userLanguage.choose(code);
   }
 
   protected onArrowDown(event: Event): void {

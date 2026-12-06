@@ -105,5 +105,32 @@
     "network": "Service unavailable, try again later.",
     "generic": "Something went wrong.",
     "throttled": "Too many requests, try again in a moment."
+  },
+  "account": {
+    "register_title": "Create an account",
+    "register_submit": "Create my account",
+    "register_sent": "Check your mailbox: we sent you a confirmation link.",
+    "first_name": "First name",
+    "last_name": "Last name",
+    "password_again": "Confirm the password",
+    "passwords_differ": "The passwords do not match.",
+    "password_invalid": "This password is too weak (at least 12 characters, not too common).",
+    "captcha_failed": "The anti-robot check failed, try again.",
+    "have_account": "Already have an account?",
+    "forgot_title": "Forgot your password",
+    "forgot_sent": "If an account exists for this address, we sent you a link.",
+    "send_link": "Send the link",
+    "back_to_login": "Back to sign in",
+    "confirm_title": "Confirm your address",
+    "confirm_intro": "Enter your account password to confirm your email address.",
+    "confirm_submit": "Confirm",
+    "confirm_done": "Your address is confirmed. You can sign in.",
+    "invalid_link": "This link is invalid or has expired.",
+    "resend": "Get a new link",
+    "resent": "If an unconfirmed account exists, we sent you a new link.",
+    "reset_title": "Choose a new password",
+    "new_password": "New password",
+    "reset_submit": "Save the password",
+    "reset_done": "Your password has been changed."
   }
 }

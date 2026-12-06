@@ -105,5 +105,32 @@
     "network": "Service indisponible, réessayez plus tard.",
     "generic": "Une erreur est survenue.",
     "throttled": "Trop de requêtes, réessayez dans un instant."
+  },
+  "account": {
+    "register_title": "Créer un compte",
+    "register_submit": "Créer mon compte",
+    "register_sent": "Consultez votre boîte mail : un lien de confirmation vous a été envoyé.",
+    "first_name": "Prénom",
+    "last_name": "Nom",
+    "password_again": "Confirmer le mot de passe",
+    "passwords_differ": "Les mots de passe ne correspondent pas.",
+    "password_invalid": "Ce mot de passe est trop faible (12 caractères minimum, pas trop courant).",
+    "captcha_failed": "La vérification anti-robot a échoué, réessayez.",
+    "have_account": "Déjà un compte ?",
+    "forgot_title": "Mot de passe oublié",
+    "forgot_sent": "Si un compte existe pour cette adresse, un lien vous a été envoyé.",
+    "send_link": "Envoyer le lien",
+    "back_to_login": "Retour à la connexion",
+    "confirm_title": "Confirmer votre adresse",
+    "confirm_intro": "Saisissez le mot de passe de votre compte pour confirmer votre adresse e-mail.",
+    "confirm_submit": "Confirmer",
+    "confirm_done": "Votre adresse est confirmée. Vous pouvez vous connecter.",
+    "invalid_link": "Ce lien est invalide ou a expiré.",
+    "resend": "Recevoir un nouveau lien",
+    "resent": "Si un compte non confirmé existe, un nouveau lien vous a été envoyé.",
+    "reset_title": "Choisir un nouveau mot de passe",
+    "new_password": "Nouveau mot de passe",
+    "reset_submit": "Enregistrer le mot de passe",
+    "reset_done": "Votre mot de passe a été changé."
   }
 }

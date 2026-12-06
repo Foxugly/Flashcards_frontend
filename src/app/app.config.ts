@@ -23,6 +23,7 @@ import { authInterceptor } from './core/auth/auth.interceptor';
 import { AuthService } from './core/auth/auth.service';
 import { AppTitleStrategy } from './core/title/app-title.strategy';
 import { TranslocoHttpLoader } from './core/i18n/transloco-loader';
+import { UserLanguageSync } from './core/i18n/user-language-sync';
 
 // Emerald is the single fleet accent (STANDARD-frontend-layout.md §9). Remap BOTH
 // the `primary` semantic AND the `green` primitive onto Emerald so that
@@ -59,6 +60,8 @@ export const appConfig: ApplicationConfig = {
     provideAppInitializer(() => inject(AuthService).restoreSession()),
     // Optimus UI's own labels (chip « Retirer ») follow the Transloco language.
     provideAppInitializer(() => inject(OptimusI18n).start()),
+    // UI language follows the signed-in profile (and is saved back to it).
+    provideAppInitializer(() => void inject(UserLanguageSync)),
     // Read calls use the Bearer token; only auth calls need cookies (set per call).
     provideApi({ basePath: runtimeConfig().apiBaseUrl, withCredentials: false }),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
