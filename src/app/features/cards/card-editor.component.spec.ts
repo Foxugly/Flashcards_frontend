@@ -245,12 +245,10 @@ describe('CardEditorComponent', () => {
     expect(http.expectOne(CARD_URL).request.body).toEqual({ level: 3 });
   });
 
-  it('only the owner sees the code field', async () => {
-    const mod = await loaded();
-    expect(el(mod.fixture).querySelector('#card-code')).toBeNull();
-    TestBed.resetTestingModule();
+  it('the code is not editable, not even by the owner (it comes from the collection prefix + number)', async () => {
     const owner = await loaded(undefined, 'owner');
-    expect(el(owner.fixture).querySelector('#card-code')).not.toBeNull();
+    expect(el(owner.fixture).querySelector('#card-code')).toBeNull();
+    expect(el(owner.fixture).querySelector('h1')?.textContent).toContain('WP-001');
   });
 
   it('creates a new card then opens it', async () => {

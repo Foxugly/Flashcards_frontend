@@ -12,6 +12,7 @@ import { StatusBrief } from './status-brief';
 
 export interface CardListItem { 
     id: number;
+    number: number;
     code: string;
     category: number | null;
     level: number;

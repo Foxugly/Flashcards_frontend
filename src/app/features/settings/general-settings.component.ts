@@ -43,10 +43,15 @@ import { SettingsTab } from './settings-base';
         <p-inputnumber inputId="gen-max-level" name="max_level" [(ngModel)]="maxLevel" [min]="1" [max]="10" [showButtons]="true" />
       </div>
       <div class="form-field">
+        <label for="gen-code-prefix">{{ 'settings.code_prefix' | transloco }}</label>
+        <input pInputText id="gen-code-prefix" name="code_prefix" [ngModel]="codePrefix" (ngModelChange)="codePrefix = upper($event)" maxlength="10" pattern="[A-Z0-9]{1,10}" />
+      </div>
+      <div class="form-field">
         <label for="gen-code-digits">{{ 'settings.code_digits' | transloco }}</label>
         <p-inputnumber inputId="gen-code-digits" name="code_digits" [(ngModel)]="codeDigits" [min]="1" [max]="6" [showButtons]="true" />
         <small class="meta-hint">{{ 'settings.code_digits_hint' | transloco }}</small>
       </div>
+      <p class="meta-hint next-code">{{ 'settings.next_code' | transloco: { code: nextCode() } }}</p>
       <p-button type="submit" class="settings-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
     </form>
   `,
@@ -58,6 +63,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected reference = 'fr';
   protected maxLevel = 3;
   protected codeDigits = 3;
+  protected codePrefix = '';
+  private lastNumber = 0;
 
   ngOnInit(): void {
     const c = this.ctx.collection()!;
@@ -68,6 +75,18 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.reference = c.languages[0] ?? 'fr';
     this.maxLevel = c.max_level;
     this.codeDigits = c.code_digits;
+    this.codePrefix = c.code_prefix;
+    this.lastNumber = c.last_number;
+  }
+
+  /** The code the next card will get (prefix, digits and last number). */
+  protected nextCode(): string {
+    const n = String(this.lastNumber + 1).padStart(this.codeDigits || 1, '0');
+    return `${this.codePrefix || '?'}-${n}`;
+  }
+
+  protected upper(value: string): string {
+    return (value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   }
 
   protected referenceOptions() {
@@ -80,7 +99,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.run(
       this.api.collectionsUpdate({
         slug: this.ctx.slug(),
-        patchedCollectionPatch: { languages, max_level: this.maxLevel, code_digits: this.codeDigits, translations: this.names },
+        patchedCollectionPatch: { languages, max_level: this.maxLevel, code_digits: this.codeDigits, code_prefix: this.codePrefix, translations: this.names },
       }),
     );
   }

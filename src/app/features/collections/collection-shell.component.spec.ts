@@ -9,7 +9,7 @@ import { CollectionShellComponent } from './collection-shell.component';
 @Component({ template: 'child' })
 class Child {}
 
-const WP = (role: string) => ({ slug: 'wp', code_prefix: 'WP', languages: ['fr'], max_level: 3, code_digits: 3, name: { fr: 'Règlement WP' }, description: {}, role });
+const WP = (role: string) => ({ slug: 'wp', code_prefix: 'WP', languages: ['fr'], max_level: 3, code_digits: 3, last_number: 0, name: { fr: 'Règlement WP' }, description: {}, role });
 
 async function setup(role: string | null, url = '/c/wp') {
   localStorage.setItem('lang', 'fr');

@@ -123,7 +123,19 @@ describe('GeneralSettingsComponent', () => {
     expect(req.request.body.translations.nl).toEqual({ name: 'WP-reglement', description: '' });
     expect(req.request.body.max_level).toBe(3);
     expect(req.request.body.code_digits).toBe(3);
+    expect(req.request.body.code_prefix).toBe('WP');
     expect(req.request.body.languages).toEqual(['fr', 'nl', 'en']);
+  });
+});
+
+describe('GeneralSettingsComponent — card codes', () => {
+  it('edits the prefix (upper-cased) and shows the next code it gives', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    expect(el(fixture).querySelector('.next-code')?.textContent).toContain('WP-087');
+    type(fixture, '#gen-code-prefix', 'rwp');
+    expect(el(fixture).querySelector('.next-code')?.textContent).toContain('RWP-087');
+    click(fixture, '.settings-save');
+    expect(http.expectOne(`${BASE}/`).request.body.code_prefix).toBe('RWP');
   });
 });
 

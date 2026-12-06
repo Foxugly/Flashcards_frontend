@@ -158,7 +158,10 @@
     "owner_must_transfer": "Draag eerst uw collecties over aan een moderator.",
     "invalid_password": "Onjuist wachtwoord.",
     "invalid_code_digits": "Het aantal cijfers moet tussen 1 en 6 liggen.",
-    "invalid_reference": "De verwijzing telt hoogstens 100 tekens."
+    "invalid_reference": "De verwijzing telt hoogstens 100 tekens.",
+    "invalid_code_prefix": "Het prefix telt 1 tot 10 hoofdletters of cijfers.",
+    "number_taken": "Dit kaartnummer is al in gebruik.",
+    "invalid_number": "Een kaartnummer begint bij 1."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -320,7 +323,9 @@
     "transfer_pending": "Overdracht van eigendom voorgesteld aan {{email}}, wacht op antwoord.",
     "transfer_cancel": "Overdracht annuleren",
     "code_digits": "Cijfers van het kaartnummer",
-    "code_digits_hint": "2 → WP-01, 3 → WP-001. Geldt voor de volgende kaarten."
+    "code_digits_hint": "2 → WP-01, 3 → WP-001. Geldt voor de volgende kaarten.",
+    "code_prefix": "Prefix van de kaarten",
+    "next_code": "Volgende kaart: {{code}}"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",

@@ -105,12 +105,6 @@
       <section class="card-section card-recto">
         <h2 class="card-section__title">{{ 'cards.preview_front' | transloco }}</h2>
         <div class="card-meta">
-          @if (ctx.isOwner() && !isNew()) {
-            <div class="form-field">
-              <label for="card-code">{{ 'cards.code' | transloco }}</label>
-              <input pInputText id="card-code" name="code" [(ngModel)]="model.code" (ngModelChange)="touched()" maxlength="20" />
-            </div>
-          }
           <div class="form-field">
             <label for="card-category">{{ 'cards.category' | transloco }}</label>
             <p-select inputId="card-category" name="category" [options]="categoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [(ngModel)]="model.category" (ngModelChange)="touched()" />

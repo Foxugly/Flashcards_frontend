@@ -158,7 +158,10 @@
     "owner_must_transfer": "Transfer your collections to a moderator first.",
     "invalid_password": "Wrong password.",
     "invalid_code_digits": "The number of digits must be between 1 and 6.",
-    "invalid_reference": "The reference is 100 characters at most."
+    "invalid_reference": "The reference is 100 characters at most.",
+    "invalid_code_prefix": "The prefix has 1 to 10 uppercase letters or digits.",
+    "number_taken": "This card number is already used.",
+    "invalid_number": "A card number starts at 1."
   },
   "account": {
     "register_title": "Create an account",
@@ -320,7 +323,9 @@
     "transfer_pending": "Ownership transfer offered to {{email}}, waiting for their answer.",
     "transfer_cancel": "Cancel the transfer",
     "code_digits": "Card number digits",
-    "code_digits_hint": "2 → WP-01, 3 → WP-001. Applies to the next cards."
+    "code_digits_hint": "2 → WP-01, 3 → WP-001. Applies to the next cards.",
+    "code_prefix": "Card prefix",
+    "next_code": "Next card: {{code}}"
   },
   "profile": {
     "change_password": "Change password",

@@ -59,7 +59,6 @@ function answersPayload(answers: AnswerModel[]): AnswerIn[] {
 /** The PATCH body: only what differs from `base` (answers go as a full list). */
 export function cardPatch(base: CardModel, edited: CardModel): PatchedCardIn {
   const patch: PatchedCardIn = {};
-  if (edited.code !== base.code) patch.code = edited.code;
   if (edited.category !== base.category) patch.category_id = edited.category;
   if (edited.level !== base.level) patch.level = edited.level;
   if (edited.reference !== base.reference) patch.reference = edited.reference;
