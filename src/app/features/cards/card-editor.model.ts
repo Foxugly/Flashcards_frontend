@@ -1,6 +1,6 @@
 import type { AnswerIn, CardDetail, CardIn, PatchedCardIn } from '../../api';
 
-export type CardText = { title: string; content: string; explanation: string };
+export type CardText = { title: string; content: string; explanation: string; sanction: string };
 export interface AnswerModel {
   id: number | null;
   is_correct: boolean;
@@ -10,14 +10,16 @@ export interface CardModel {
   code: string;
   category: number | null;
   level: number;
+  /** Rule reference (`Art. 17.4.1`), the same in every language. */
+  reference: string;
   texts: Record<string, CardText>;
   answers: AnswerModel[];
 }
 
-const TEXT_FIELDS = ['title', 'content', 'explanation'] as const;
+const TEXT_FIELDS = ['title', 'content', 'explanation', 'sanction'] as const;
 
 function emptyTexts(langs: string[]): Record<string, CardText> {
-  return Object.fromEntries(langs.map((l) => [l, { title: '', content: '', explanation: '' }]));
+  return Object.fromEntries(langs.map((l) => [l, { title: '', content: '', explanation: '', sanction: '' }]));
 }
 
 function answerTexts(langs: string[], source: Record<string, Record<string, string>> = {}) {
@@ -30,7 +32,7 @@ export function emptyAnswer(langs: string[]): AnswerModel {
 
 /** A fresh card: one empty answer row so the form never starts answerless. */
 export function emptyModel(langs: string[]): CardModel {
-  return { code: '', category: null, level: 1, texts: emptyTexts(langs), answers: [emptyAnswer(langs)] };
+  return { code: '', category: null, level: 1, reference: '', texts: emptyTexts(langs), answers: [emptyAnswer(langs)] };
 }
 
 export function modelFromDetail(card: CardDetail, langs: string[]): CardModel {
@@ -42,7 +44,7 @@ export function modelFromDetail(card: CardDetail, langs: string[]): CardModel {
   const answers = [...card.answers]
     .sort((a, b) => a.sort_order - b.sort_order)
     .map((a) => ({ id: a.id, is_correct: a.is_correct, texts: answerTexts(langs, a.translations as never) }));
-  return { code: card.code, category: card.category, level: card.level, texts, answers };
+  return { code: card.code, category: card.category, level: card.level, reference: card.reference ?? '', texts, answers };
 }
 
 function answersPayload(answers: AnswerModel[]): AnswerIn[] {
@@ -60,6 +62,7 @@ export function cardPatch(base: CardModel, edited: CardModel): PatchedCardIn {
   if (edited.code !== base.code) patch.code = edited.code;
   if (edited.category !== base.category) patch.category_id = edited.category;
   if (edited.level !== base.level) patch.level = edited.level;
+  if (edited.reference !== base.reference) patch.reference = edited.reference;
   const translations: Record<string, Record<string, string>> = {};
   for (const [lang, values] of Object.entries(edited.texts)) {
     for (const f of TEXT_FIELDS) {
@@ -84,7 +87,7 @@ export function newCardPayload(m: CardModel): CardIn {
     for (const [lang, v] of Object.entries(a.texts)) if (v.text.trim()) texts[lang] = v;
     return { is_correct: a.is_correct, sort_order: i + 1, translations: texts };
   });
-  return { category_id: m.category, level: m.level, translations: translations as CardIn['translations'], answers };
+  return { category_id: m.category, level: m.level, reference: m.reference, translations: translations as CardIn['translations'], answers };
 }
 
 export function cloneModel(m: CardModel): CardModel {

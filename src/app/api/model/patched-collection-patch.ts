@@ -13,6 +13,7 @@ import { NameText } from './name-text';
 export interface PatchedCollectionPatch { 
     languages?: Array<string>;
     max_level?: number;
+    code_digits?: number;
     translations?: { [key: string]: NameText; };
 }
 

@@ -124,7 +124,7 @@
     "transition_not_allowed": "Vous ne pouvez pas faire passer cette carte à ce statut.",
     "status_needs_correct_answer": "Dans ce statut, la carte doit avoir au moins une bonne réponse.",
     "card_not_publishable": "Le statut de cette carte ne permet pas de l'activer.",
-    "invalid_image": "Image refusée : JPEG, PNG ou WebP, 5 Mo au plus.",
+    "invalid_image": "Image refusée : JPEG, PNG, WebP ou SVG simple, 5 Mo au plus.",
     "language_not_in_collection": "Cette langue n'est pas utilisée par la collection.",
     "category_not_in_collection": "Cette catégorie n'appartient pas à la collection.",
     "level_out_of_range": "Ce niveau est hors limites.",
@@ -155,7 +155,9 @@
     "not_a_moderator": "La collection ne peut être transférée qu'à un modérateur.",
     "no_pending_transfer": "Aucun transfert en attente.",
     "owner_must_transfer": "Transférez d'abord vos collections à un modérateur.",
-    "invalid_password": "Mot de passe incorrect."
+    "invalid_password": "Mot de passe incorrect.",
+    "invalid_code_digits": "Le nombre de chiffres doit être compris entre 1 et 6.",
+    "invalid_reference": "La référence fait au plus 100 caractères."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -236,7 +238,9 @@
     "upload_image": "Choisir une image",
     "image_hint": "JPEG, PNG ou WebP, 5 Mo au plus. Une image pour toutes les langues.",
     "saved": "Carte enregistrée",
-    "leave_unsaved": "Vous avez des modifications non enregistrées. Quitter quand même ?"
+    "leave_unsaved": "Vous avez des modifications non enregistrées. Quitter quand même ?",
+    "rule_reference": "Référence du règlement",
+    "sanction": "Sanction"
   },
   "log": {
     "at": "Date",
@@ -296,7 +300,9 @@
     "transfer": "Transférer la propriété",
     "transfer_confirm": "Proposer à ce modérateur de devenir propriétaire ? Le transfert sera effectif quand il l'aura accepté ; vous deviendrez alors modérateur.",
     "transfer_pending": "Transfert de propriété proposé à {{email}}, en attente de sa réponse.",
-    "transfer_cancel": "Annuler le transfert"
+    "transfer_cancel": "Annuler le transfert",
+    "code_digits": "Chiffres du numéro de carte",
+    "code_digits_hint": "2 → WP-01, 3 → WP-001. S'applique aux prochaines cartes."
   },
   "profile": {
     "change_password": "Changer de mot de passe",

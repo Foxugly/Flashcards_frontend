@@ -42,6 +42,11 @@ import { SettingsTab } from './settings-base';
         <label for="gen-max-level">{{ 'collections.max_level' | transloco }}</label>
         <p-inputnumber inputId="gen-max-level" name="max_level" [(ngModel)]="maxLevel" [min]="1" [max]="10" [showButtons]="true" />
       </div>
+      <div class="form-field">
+        <label for="gen-code-digits">{{ 'settings.code_digits' | transloco }}</label>
+        <p-inputnumber inputId="gen-code-digits" name="code_digits" [(ngModel)]="codeDigits" [min]="1" [max]="6" [showButtons]="true" />
+        <small class="meta-hint">{{ 'settings.code_digits_hint' | transloco }}</small>
+      </div>
       <p-button type="submit" class="settings-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
     </form>
   `,
@@ -52,6 +57,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected used: Record<string, boolean> = {};
   protected reference = 'fr';
   protected maxLevel = 3;
+  protected codeDigits = 3;
 
   ngOnInit(): void {
     const c = this.ctx.collection()!;
@@ -61,6 +67,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     }
     this.reference = c.languages[0] ?? 'fr';
     this.maxLevel = c.max_level;
+    this.codeDigits = c.code_digits;
   }
 
   protected referenceOptions() {
@@ -73,7 +80,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.run(
       this.api.collectionsUpdate({
         slug: this.ctx.slug(),
-        patchedCollectionPatch: { languages, max_level: this.maxLevel, translations: this.names },
+        patchedCollectionPatch: { languages, max_level: this.maxLevel, code_digits: this.codeDigits, translations: this.names },
       }),
     );
   }

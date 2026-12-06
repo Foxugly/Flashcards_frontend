@@ -6,6 +6,8 @@ export const API_ERROR_CODES = [
   'status_needs_correct_answer',
   'card_not_publishable',
   'invalid_image',
+  'invalid_code_digits',
+  'invalid_reference',
   'language_not_in_collection',
   'category_not_in_collection',
   'level_out_of_range',

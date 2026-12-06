@@ -124,7 +124,7 @@
     "transition_not_allowed": "You cannot move this card to that status.",
     "status_needs_correct_answer": "In this status the card needs at least one correct answer.",
     "card_not_publishable": "This card's status does not allow activating it.",
-    "invalid_image": "Image refused: JPEG, PNG or WebP, 5 MB at most.",
+    "invalid_image": "Image refused: JPEG, PNG, WebP or plain SVG, 5 MB at most.",
     "language_not_in_collection": "The collection does not use this language.",
     "category_not_in_collection": "This category does not belong to the collection.",
     "level_out_of_range": "This level is out of range.",
@@ -155,7 +155,9 @@
     "not_a_moderator": "The collection can only go to a moderator.",
     "no_pending_transfer": "No pending transfer.",
     "owner_must_transfer": "Transfer your collections to a moderator first.",
-    "invalid_password": "Wrong password."
+    "invalid_password": "Wrong password.",
+    "invalid_code_digits": "The number of digits must be between 1 and 6.",
+    "invalid_reference": "The reference is 100 characters at most."
   },
   "account": {
     "register_title": "Create an account",
@@ -236,7 +238,9 @@
     "upload_image": "Choose an image",
     "image_hint": "JPEG, PNG or WebP, 5 MB at most. One image for every language.",
     "saved": "Card saved",
-    "leave_unsaved": "You have unsaved changes. Leave anyway?"
+    "leave_unsaved": "You have unsaved changes. Leave anyway?",
+    "rule_reference": "Rule reference",
+    "sanction": "Sanction"
   },
   "log": {
     "at": "Date",
@@ -296,7 +300,9 @@
     "transfer": "Transfer ownership",
     "transfer_confirm": "Offer this moderator to become the owner? The transfer takes effect once they accept; you will then be a moderator.",
     "transfer_pending": "Ownership transfer offered to {{email}}, waiting for their answer.",
-    "transfer_cancel": "Cancel the transfer"
+    "transfer_cancel": "Cancel the transfer",
+    "code_digits": "Card number digits",
+    "code_digits_hint": "2 → WP-01, 3 → WP-001. Applies to the next cards."
   },
   "profile": {
     "change_password": "Change password",
