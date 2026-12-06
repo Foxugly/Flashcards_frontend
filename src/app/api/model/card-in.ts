@@ -18,5 +18,6 @@ export interface CardIn {
     answers?: Array<AnswerIn>;
     active?: boolean;
     code?: string;
+    reference?: string;
 }
 

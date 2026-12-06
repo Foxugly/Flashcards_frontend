@@ -73,6 +73,10 @@
           <label for="card-level">{{ 'cards.level' | transloco }}</label>
           <p-select inputId="card-level" name="level" [options]="levelOptions()" optionLabel="label" optionValue="value" [(ngModel)]="model.level" (ngModelChange)="touched()" />
         </div>
+        <div class="form-field">
+          <label for="card-rule-reference">{{ 'cards.rule_reference' | transloco }}</label>
+          <input pInputText id="card-rule-reference" name="rule_reference" [(ngModel)]="model.reference" (ngModelChange)="touched()" maxlength="100" />
+        </div>
       </div>
 
       <div class="lang-bar">
@@ -101,6 +105,7 @@
             <p class="ref-title">{{ model.texts[reference()].title }}</p>
             <p class="ref-text">{{ model.texts[reference()].content }}</p>
             <p class="ref-text ref-text--muted">{{ model.texts[reference()].explanation }}</p>
+            <p class="ref-text ref-text--muted">{{ model.texts[reference()].sanction }}</p>
           </div>
         }
         @if (model.texts[targetLang()]; as t) {
@@ -116,6 +121,10 @@
             <div class="form-field">
               <label [for]="'card-explanation-' + targetLang()">{{ 'cards.explanation' | transloco }}</label>
               <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="4" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>
+            </div>
+            <div class="form-field">
+              <label [for]="'card-sanction-' + targetLang()">{{ 'cards.sanction' | transloco }}</label>
+              <textarea pTextarea [id]="'card-sanction-' + targetLang()" [name]="'sanction-' + targetLang()" rows="2" [(ngModel)]="t.sanction" (ngModelChange)="touched()" maxlength="2000"></textarea>
             </div>
           </div>
         }
@@ -152,7 +161,7 @@
           }
           <label class="p-button p-button-outlined image-upload" [class.p-disabled]="busy() || dirty() || c.archived">
             <i class="pi pi-upload"></i> {{ 'cards.upload_image' | transloco }}
-            <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="uploadImage($event)" [disabled]="busy() || dirty() || c.archived" />
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" hidden (change)="uploadImage($event)" [disabled]="busy() || dirty() || c.archived" />
           </label>
           <small class="meta-hint">{{ 'cards.image_hint' | transloco }}</small>
         </fieldset>

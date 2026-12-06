@@ -18,5 +18,6 @@ export interface PatchedCardIn {
     answers?: Array<AnswerIn>;
     active?: boolean;
     code?: string;
+    reference?: string;
 }
 

@@ -24,7 +24,7 @@ import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, modelFromDet
 type TextMode = 'tabs' | 'side';
 const MODE_KEY = 'flashcards.editor.mode';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 
 interface Transition {
   id: number;

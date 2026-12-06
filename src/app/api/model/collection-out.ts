@@ -15,6 +15,7 @@ export interface CollectionOut {
     code_prefix: string;
     languages: Array<string>;
     max_level: number;
+    code_digits: number;
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };
     readonly role: string;

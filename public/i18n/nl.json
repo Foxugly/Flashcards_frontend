@@ -124,7 +124,7 @@
     "transition_not_allowed": "U kunt deze kaart niet naar die status brengen.",
     "status_needs_correct_answer": "In deze status moet de kaart minstens één juist antwoord hebben.",
     "card_not_publishable": "De status van deze kaart laat activeren niet toe.",
-    "invalid_image": "Afbeelding geweigerd: JPEG, PNG of WebP, hoogstens 5 MB.",
+    "invalid_image": "Afbeelding geweigerd: JPEG, PNG, WebP of eenvoudige SVG, hoogstens 5 MB.",
     "language_not_in_collection": "Deze taal wordt niet door de collectie gebruikt.",
     "category_not_in_collection": "Deze categorie hoort niet bij de collectie.",
     "level_out_of_range": "Dit niveau valt buiten de grenzen.",
@@ -155,7 +155,9 @@
     "not_a_moderator": "De collectie kan alleen aan een moderator worden overgedragen.",
     "no_pending_transfer": "Geen overdracht in afwachting.",
     "owner_must_transfer": "Draag eerst uw collecties over aan een moderator.",
-    "invalid_password": "Onjuist wachtwoord."
+    "invalid_password": "Onjuist wachtwoord.",
+    "invalid_code_digits": "Het aantal cijfers moet tussen 1 en 6 liggen.",
+    "invalid_reference": "De verwijzing telt hoogstens 100 tekens."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -236,7 +238,9 @@
     "upload_image": "Een afbeelding kiezen",
     "image_hint": "JPEG, PNG of WebP, hoogstens 5 MB. Eén afbeelding voor alle talen.",
     "saved": "Kaart opgeslagen",
-    "leave_unsaved": "U hebt niet-opgeslagen wijzigingen. Toch verlaten?"
+    "leave_unsaved": "U hebt niet-opgeslagen wijzigingen. Toch verlaten?",
+    "rule_reference": "Verwijzing naar het reglement",
+    "sanction": "Sanctie"
   },
   "log": {
     "at": "Datum",
@@ -296,7 +300,9 @@
     "transfer": "Eigendom overdragen",
     "transfer_confirm": "Deze moderator voorstellen eigenaar te worden? De overdracht wordt pas van kracht als hij of zij aanvaardt; u wordt dan moderator.",
     "transfer_pending": "Overdracht van eigendom voorgesteld aan {{email}}, wacht op antwoord.",
-    "transfer_cancel": "Overdracht annuleren"
+    "transfer_cancel": "Overdracht annuleren",
+    "code_digits": "Cijfers van het kaartnummer",
+    "code_digits_hint": "2 → WP-01, 3 → WP-001. Geldt voor de volgende kaarten."
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",

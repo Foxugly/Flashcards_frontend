@@ -122,6 +122,7 @@ describe('GeneralSettingsComponent', () => {
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body.translations.nl).toEqual({ name: 'WP-reglement', description: '' });
     expect(req.request.body.max_level).toBe(3);
+    expect(req.request.body.code_digits).toBe(3);
     expect(req.request.body.languages).toEqual(['fr', 'nl', 'en']);
   });
 });
