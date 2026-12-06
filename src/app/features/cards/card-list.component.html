@@ -18,23 +18,23 @@
   />
 </div>
 
-<div class="cards-layout">
-  <aside class="cards-filters" [attr.aria-label]="'cards.filters' | transloco">
-    <fieldset class="status-filter">
-      <legend>{{ 'cards.status' | transloco }}</legend>
-      @for (s of ctx.statuses(); track s.key) {
-        <span class="form-check">
-          <p-checkbox
-            [inputId]="'status-' + s.key"
-            [binary]="true"
-            [ngModel]="isChecked(s.key)"
-            (onChange)="toggleStatus(s.key, $event.checked)"
-          />
-          <label [for]="'status-' + s.key"><span class="dot" [style.background]="s.color"></span>{{ ctx.statusName(s) }}</label>
-        </span>
-      }
-    </fieldset>
+<section class="cards-filters" [attr.aria-label]="'cards.filters' | transloco">
+  <fieldset class="status-filter">
+    <legend>{{ 'cards.status' | transloco }}</legend>
+    @for (s of ctx.statuses(); track s.key) {
+      <span class="form-check">
+        <p-checkbox
+          [inputId]="'status-' + s.key"
+          [binary]="true"
+          [ngModel]="isChecked(s.key)"
+          (onChange)="toggleStatus(s.key, $event.checked)"
+        />
+        <label [for]="'status-' + s.key"><span class="dot" [style.background]="s.color"></span>{{ ctx.statusName(s) }}</label>
+      </span>
+    }
+  </fieldset>
 
+  <div class="filter-field">
     <label for="f-category">{{ 'cards.category' | transloco }}</label>
     <p-select
       inputId="f-category"
@@ -46,7 +46,9 @@
       [ngModel]="filters().category"
       (ngModelChange)="update({ category: $event ?? null })"
     />
+  </div>
 
+  <div class="filter-field">
     <label for="f-level">{{ 'cards.level' | transloco }}</label>
     <p-select
       inputId="f-level"
@@ -58,7 +60,9 @@
       [ngModel]="filters().level"
       (ngModelChange)="update({ level: $event ?? null })"
     />
+  </div>
 
+  <div class="filter-field">
     <label for="f-active">{{ 'cards.active' | transloco }}</label>
     <p-select
       inputId="f-active"
@@ -70,7 +74,9 @@
       [ngModel]="filters().active"
       (ngModelChange)="update({ active: $event ?? null })"
     />
+  </div>
 
+  <div class="filter-field">
     <label for="f-missing">{{ 'cards.missing_translation' | transloco }}</label>
     <p-select
       inputId="f-missing"
@@ -82,7 +88,9 @@
       [ngModel]="filters().missing"
       (ngModelChange)="update({ missing: $event ?? null })"
     />
+  </div>
 
+  <div class="filter-field">
     <label for="f-image">{{ 'cards.image' | transloco }}</label>
     <p-select
       inputId="f-image"
@@ -94,73 +102,73 @@
       [ngModel]="filters().image"
       (ngModelChange)="update({ image: $event ?? null })"
     />
+  </div>
 
-    <span class="form-check">
-      <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
-      <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
-    </span>
+  <span class="form-check">
+    <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
+    <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
+  </span>
 
-    @if (hasFilters()) {
-      <p-button class="clear-filters" [text]="true" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
+  @if (hasFilters()) {
+    <p-button class="clear-filters" [text]="true" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
+  }
+</section>
+
+<section class="cards-results">
+  @switch (state().kind) {
+    @case ('loading') {
+      <p-skeleton height="2.5rem" /><p-skeleton height="2.5rem" /><p-skeleton height="2.5rem" />
     }
-  </aside>
-
-  <section class="cards-results">
-    @switch (state().kind) {
-      @case ('loading') {
-        <p-skeleton height="2.5rem" /><p-skeleton height="2.5rem" /><p-skeleton height="2.5rem" />
-      }
-      @case ('error') {
-        <p-message severity="error" [text]="'errors.network' | transloco" role="alert" />
-      }
-      @default {
-        @if (state(); as s) {
-          @if (s.kind === 'ok' && s.items.length === 0) {
-            <app-empty-state icon="pi-clone" [title]="'cards.empty' | transloco">
-              @if (hasFilters()) {
-                <p-button class="clear-filters" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
-              }
-            </app-empty-state>
-          } @else if (s.kind === 'ok') {
-            <p-table [value]="s.items" [rowHover]="true" styleClass="cards-table">
-              <ng-template #header>
-                <tr>
-                  <th>{{ 'cards.code' | transloco }}</th>
-                  <th>{{ 'cards.title' | transloco }}</th>
-                  <th>{{ 'cards.category' | transloco }}</th>
-                  <th>{{ 'cards.level' | transloco }}</th>
-                  <th>{{ 'cards.translations' | transloco }}</th>
-                  <th>{{ 'cards.status' | transloco }}</th>
-                  <th>{{ 'cards.active' | transloco }}</th>
-                </tr>
-              </ng-template>
-              <ng-template #body let-item>
-                <tr class="card-row" tabindex="0" (click)="open(item)" (keydown.enter)="open(item)">
-                  <td><a [routerLink]="['/c', ctx.slug(), 'cards', item.code]" (click)="$event.stopPropagation()">{{ item.code }}</a></td>
-                  <td>
-                    {{ title(item) }}
-                    @if (item.has_image) {
-                      <i class="pi pi-image" [attr.title]="'cards.with_image' | transloco"></i>
-                    }
-                  </td>
-                  <td>{{ ctx.categoryName(item.category) }}</td>
-                  <td>{{ item.level }}</td>
-                  <td><app-lang-badges [complete]="item.languages_complete" /></td>
-                  <td><app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" /></td>
-                  <td>
-                    @if (item.active) {
-                      <i class="pi pi-check" [attr.aria-label]="'common.yes' | transloco"></i>
-                    }
-                  </td>
-                </tr>
-              </ng-template>
-            </p-table>
-            @if (s.count > pageSize) {
-              <p-paginator [rows]="pageSize" [totalRecords]="s.count" [first]="(filters().page - 1) * pageSize" (onPageChange)="pageChange($event)" />
+    @case ('error') {
+      <p-message severity="error" [text]="'errors.network' | transloco" role="alert" />
+    }
+    @default {
+      @if (state(); as s) {
+        @if (s.kind === 'ok' && s.items.length === 0) {
+          <app-empty-state icon="pi-clone" [title]="'cards.empty' | transloco">
+            @if (hasFilters()) {
+              <p-button class="clear-filters" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
             }
+          </app-empty-state>
+        } @else if (s.kind === 'ok') {
+          <p-table [value]="s.items" [rowHover]="true" styleClass="cards-table">
+            <ng-template #header>
+              <tr>
+                <th>{{ 'cards.code' | transloco }}</th>
+                <th>{{ 'cards.title' | transloco }}</th>
+                <th>{{ 'cards.category' | transloco }}</th>
+                <th>{{ 'cards.level' | transloco }}</th>
+                <th>{{ 'cards.translations' | transloco }}</th>
+                <th>{{ 'cards.status' | transloco }}</th>
+                <th>{{ 'cards.active' | transloco }}</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-item>
+              <tr class="card-row" tabindex="0" (click)="open(item)" (keydown.enter)="open(item)">
+                <td><a [routerLink]="['/c', ctx.slug(), 'cards', item.code]" (click)="$event.stopPropagation()">{{ item.code }}</a></td>
+                <td>
+                  {{ title(item) }}
+                  @if (item.has_image) {
+                    <i class="pi pi-image" [attr.title]="'cards.with_image' | transloco"></i>
+                  }
+                </td>
+                <td>{{ ctx.categoryName(item.category) }}</td>
+                <td>{{ item.level }}</td>
+                <td><app-lang-badges [complete]="item.languages_complete" /></td>
+                <td><app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" /></td>
+                <td>
+                  @if (item.active) {
+                    <i class="pi pi-check" [attr.aria-label]="'common.yes' | transloco"></i>
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+          @if (s.count > pageSize) {
+            <p-paginator [rows]="pageSize" [totalRecords]="s.count" [first]="(filters().page - 1) * pageSize" (onPageChange)="pageChange($event)" />
           }
         }
       }
     }
-  </section>
-</div>
+  }
+</section>

@@ -64,6 +64,18 @@ describe('CardListComponent', () => {
     expect(row.textContent).toContain('Exclusions');
   });
 
+  it('puts the filters in a bar above the list, not in a side column', async () => {
+    const { fixture, http } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    const el = fixture.nativeElement as HTMLElement;
+    const bar = el.querySelector('.cards-filters') as HTMLElement;
+    const results = el.querySelector('.cards-results') as HTMLElement;
+    expect(bar.tagName).not.toBe('ASIDE');
+    expect(el.querySelector('.cards-layout')).toBeNull();
+    expect(bar.compareDocumentPosition(results) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(bar.querySelector('#status-validated')).not.toBeNull();
+  });
+
   it('checking two statuses filters on both (status repeated in the URL and the API call)', async () => {
     const { fixture, http, router } = await setup();
     await flush(fixture, http.expectOne(isList));
