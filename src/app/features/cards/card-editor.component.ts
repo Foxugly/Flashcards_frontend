@@ -1,0 +1,274 @@
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { CheckboxModule } from '@openng/optimus-ui/checkbox';
+import { InputTextModule } from '@openng/optimus-ui/inputtext';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { SelectModule } from '@openng/optimus-ui/select';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
+import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
+import { Observable } from 'rxjs';
+
+import { CardDetail, CollectionsService } from '../../api';
+import { CollectionContext } from '../../core/api/collection-context';
+import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { apiErrorKey } from '../../shared/cards/api-errors';
+import { StatusTagComponent } from '../../shared/cards/card-badges';
+import { CardHistoryComponent } from './card-history.component';
+import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, modelFromDetail, newCardPayload } from './card-editor.model';
+
+type TextMode = 'tabs' | 'side';
+const MODE_KEY = 'flashcards.editor.mode';
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+
+interface Transition {
+  id: number;
+  to: string;
+  label: Record<string, string>;
+}
+
+/**
+ * `/c/:slug/cards/new` and `/c/:slug/cards/:code`. Texts and answers are saved
+ * together (one PATCH with only what changed); transitions, activation, image
+ * and archive are immediate actions, disabled while the form has unsaved edits.
+ */
+@Component({
+  selector: 'app-card-editor',
+  standalone: true,
+  imports: [
+    FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
+    SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
+    CardHistoryComponent,
+  ],
+  templateUrl: './card-editor.component.html',
+  styleUrl: './card-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class CardEditorComponent {
+  protected readonly ctx = inject(CollectionContext);
+  private readonly api = inject(CollectionsService);
+  private readonly router = inject(Router);
+  private readonly confirm = inject(ConfirmationService);
+  private readonly toast = inject(MessageService);
+  private readonly i18n = inject(TranslocoService);
+
+  /** Route param; absent on `/cards/new`. */
+  readonly code = input<string>();
+  protected readonly isNew = computed(() => !this.code());
+
+  protected readonly card = signal<CardDetail | null>(null);
+  protected readonly loadFailed = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly errorKey = signal<string | null>(null);
+  protected readonly view = signal<'content' | 'history'>('content');
+  protected readonly mode = signal<TextMode>(readMode());
+  protected readonly lang = signal<string>('');
+  /** Bumped on every edit so OnPush views and computeds re-read the model. */
+  private readonly revision = signal(0);
+
+  protected model: CardModel = emptyModel([]);
+  private base: CardModel = emptyModel([]);
+
+  protected readonly languages = computed(() => this.ctx.languages());
+  protected readonly reference = computed(() => this.ctx.referenceLanguage());
+  protected readonly targetLang = computed(() => this.lang() || this.reference());
+  protected readonly dirty = computed(() => {
+    this.revision();
+    return this.hasUnsavedChanges();
+  });
+  protected readonly transitions = computed(() => (this.card()?.available_transitions ?? []) as unknown as Transition[]);
+  protected readonly levelOptions = computed(() =>
+    Array.from({ length: this.ctx.collection()?.max_level ?? 3 }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
+  );
+  protected readonly categoryOptions = computed(() =>
+    this.ctx.categories().map((c) => ({ value: c.id, label: this.ctx.text(c.name) })),
+  );
+
+  constructor() {
+    effect(() => {
+      const code = this.code();
+      const langs = this.languages();
+      if (!langs.length) return;
+      // Only the code and the languages drive a (re)load: the rest is untracked.
+      untracked(() => {
+        if (!this.lang()) this.lang.set(langs[0]);
+        if (code) this.load(code);
+        else this.reset(emptyModel(langs));
+      });
+    });
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.isNew()
+      ? JSON.stringify(this.model) !== JSON.stringify(this.base)
+      : Object.keys(cardPatch(this.base, this.model)).length > 0;
+  }
+
+  protected touched(): void {
+    this.revision.update((n) => n + 1);
+  }
+
+  protected setMode(mode: TextMode): void {
+    this.mode.set(mode);
+    try {
+      localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      /* storage unavailable: the choice lasts for this page only */
+    }
+    if (mode === 'side' && this.targetLang() === this.reference()) {
+      this.lang.set(this.languages().find((l) => l !== this.reference()) ?? this.reference());
+    }
+  }
+
+  /** Languages whose title is still empty (completion dots). */
+  protected missing(lang: string): boolean {
+    this.revision();
+    return !this.model.texts[lang]?.title.trim();
+  }
+
+  protected transitionLabel(t: Transition): string {
+    const label = this.ctx.text(t.label);
+    if (label) return label;
+    return this.ctx.statusName(this.ctx.statuses().find((s) => s.key === t.to));
+  }
+
+  // --- answers ---------------------------------------------------------------
+
+  protected addAnswer(): void {
+    this.model.answers.push(emptyAnswer(this.languages()));
+    this.touched();
+  }
+
+  protected removeAnswer(index: number): void {
+    this.model.answers.splice(index, 1);
+    this.touched();
+  }
+
+  protected moveAnswer(index: number, delta: -1 | 1): void {
+    const target = index + delta;
+    if (target < 0 || target >= this.model.answers.length) return;
+    const [row] = this.model.answers.splice(index, 1);
+    this.model.answers.splice(target, 0, row);
+    this.touched();
+  }
+
+  // --- save & immediate actions -----------------------------------------------
+
+  protected save(): void {
+    if (this.busy()) return;
+    const slug = this.ctx.slug();
+    if (this.isNew()) {
+      this.run(this.api.cardsCreate({ slug, cardIn: newCardPayload(this.model) }), (card) => {
+        this.reset(modelFromDetail(card, this.languages()));
+        void this.router.navigate(['/c', slug, 'cards', card.code], { replaceUrl: true });
+      });
+      return;
+    }
+    const patch = cardPatch(this.base, this.model);
+    if (!Object.keys(patch).length) return;
+    this.run(this.api.cardsUpdate({ slug, code: this.code()!, patchedCardIn: patch }), (card) => {
+      this.show(card);
+      this.notify('cards.saved');
+      if (card.code !== this.code()) void this.router.navigate(['/c', slug, 'cards', card.code], { replaceUrl: true });
+    });
+  }
+
+  protected takeTransition(t: Transition): void {
+    this.run(
+      this.api.cardsTransition({ slug: this.ctx.slug(), code: this.code()!, transitionRequest: { to: t.to } }),
+      (card) => this.show(card),
+    );
+  }
+
+  protected setActive(active: boolean): void {
+    this.run(
+      this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { active } }),
+      (card) => this.show(card),
+    );
+  }
+
+  protected uploadImage(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!IMAGE_TYPES.includes(file.type) || file.size > IMAGE_MAX_BYTES) {
+      this.errorKey.set('errors.invalid_image');
+      return;
+    }
+    this.run(this.api.cardsImageUpload({ slug: this.ctx.slug(), code: this.code()!, image: file }), (card) => this.show(card));
+  }
+
+  protected removeImage(): void {
+    this.run(this.api.cardsImageDelete({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.show(card));
+  }
+
+  protected archive(): void {
+    this.confirm.confirm({
+      header: this.i18n.translate('cards.archive'),
+      message: this.i18n.translate('cards.archive_confirm'),
+      acceptLabel: this.i18n.translate('common.confirm'),
+      rejectLabel: this.i18n.translate('common.cancel'),
+      accept: () =>
+        this.run(this.api.cardsArchive({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.show(card)),
+    });
+  }
+
+  protected restore(): void {
+    this.run(this.api.cardsRestore({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.show(card));
+  }
+
+  // --- internals ---------------------------------------------------------------
+
+  private load(code: string): void {
+    this.loadFailed.set(false);
+    this.api.cardsRetrieve({ slug: this.ctx.slug(), code }).subscribe({
+      next: (card) => this.show(card),
+      error: () => this.loadFailed.set(true),
+    });
+  }
+
+  /** The server's version replaces the form (after load, save or any action). */
+  private show(card: CardDetail): void {
+    this.card.set(card);
+    this.reset(modelFromDetail(card, this.languages()));
+  }
+
+  private reset(model: CardModel): void {
+    this.base = model;
+    this.model = cloneModel(model);
+    this.touched();
+  }
+
+  private run(call: Observable<CardDetail>, done: (card: CardDetail) => void): void {
+    this.busy.set(true);
+    this.errorKey.set(null);
+    call.subscribe({
+      next: (card) => {
+        this.busy.set(false);
+        done(card);
+      },
+      error: (err: unknown) => {
+        this.busy.set(false);
+        this.errorKey.set(apiErrorKey(err));
+      },
+    });
+  }
+
+  private notify(key: string): void {
+    this.toast.add({ severity: 'success', summary: this.i18n.translate(key), life: 2500 });
+  }
+}
+
+function readMode(): TextMode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'side' ? 'side' : 'tabs';
+  } catch {
+    return 'tabs';
+  }
+}

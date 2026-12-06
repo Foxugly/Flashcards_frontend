@@ -1,0 +1,158 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { loadedContext } from '../../../testing/collection-context.testing';
+import { CardEditorComponent } from './card-editor.component';
+
+@Component({ template: '' })
+class Stub {}
+
+const CARD = {
+  id: 1,
+  code: 'WP-001',
+  category: 7,
+  level: 1,
+  status: { key: 'to_validate', name: { fr: 'À valider' }, color: '#D97706', allows_active: false },
+  active: false,
+  archived: false,
+  has_image: false,
+  title: { fr: 'Faute' },
+  languages_complete: { fr: true, nl: false, en: false },
+  correct_answers: 1,
+  updated_at: '2026-12-06T10:00:00Z',
+  translations: { fr: { title: 'Faute', content: 'Texte', explanation: '' } },
+  answers: [{ id: 10, is_correct: true, sort_order: 1, translations: { fr: { text: 'Oui' } } }],
+  image_url: null,
+  available_transitions: [
+    { id: 2, to: 'validated', label: { fr: 'Valider' } },
+    { id: 3, to: 'draft', label: {} },
+  ],
+  created_at: '2026-12-06T09:00:00Z',
+  created_by: 'm@x.be',
+  updated_by: 'm@x.be',
+};
+const CARD_URL = `${API}/api/v1/collections/wp/cards/WP-001/`;
+
+async function setup(url = '/c/wp/cards/WP-001', role: 'owner' | 'moderator' = 'moderator') {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({
+    providers: [
+      ...featureTestProviders([
+        { path: 'c/:slug/cards/new', component: CardEditorComponent },
+        { path: 'c/:slug/cards/:code', component: CardEditorComponent },
+        { path: 'c/:slug', component: Stub },
+      ]),
+      loadedContext(role),
+    ],
+  });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl(url, CardEditorComponent);
+  const fixture = harness.fixture as ComponentFixture<unknown>;
+  fixture.detectChanges();
+  const editor = () => harness.routeDebugElement!.componentInstance as CardEditorComponent;
+  return { fixture, harness, editor, http: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
+}
+
+async function loaded(url?: string, role?: 'owner' | 'moderator') {
+  const ctx = await setup(url, role);
+  ctx.http.expectOne(CARD_URL).flush(CARD);
+  await ctx.fixture.whenStable();
+  ctx.fixture.detectChanges();
+  return ctx;
+}
+
+function el(fixture: ComponentFixture<unknown>): HTMLElement {
+  return fixture.nativeElement as HTMLElement;
+}
+
+function type(fixture: ComponentFixture<unknown>, selector: string, value: string) {
+  const input = el(fixture).querySelector(selector) as HTMLInputElement | HTMLTextAreaElement;
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  fixture.detectChanges();
+}
+
+function button(fixture: ComponentFixture<unknown>, selector: string): HTMLButtonElement {
+  return el(fixture).querySelector(`${selector} button, button${selector}`) as HTMLButtonElement;
+}
+
+describe('CardEditorComponent', () => {
+  it('shows the card, its status and the transitions the user may take', async () => {
+    const { fixture } = await loaded();
+    expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Faute');
+    expect(el(fixture).textContent).toContain('À valider');
+    const labels = [...el(fixture).querySelectorAll('.card-transitions button')].map((b) => b.textContent!.trim());
+    expect(labels).toEqual(['Valider', 'Brouillon']);
+  });
+
+  it('saves only the changed language and reloads from the answer', async () => {
+    const { fixture, http, editor } = await loaded();
+    (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    type(fixture, '#card-title-nl', 'Fout');
+    button(fixture, '.card-save').click();
+    const req = http.expectOne(CARD_URL);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ translations: { nl: { title: 'Fout' } } });
+    req.flush({ ...CARD, translations: { ...CARD.translations, nl: { title: 'Fout', content: '', explanation: '' } } });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(editor().hasUnsavedChanges()).toBe(false);
+  });
+
+  it('a transition posts {to}; immediate actions are disabled while the form is dirty', async () => {
+    const { fixture, http } = await loaded();
+    type(fixture, '#card-title-fr', 'Faute modifiée');
+    expect((el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).disabled).toBe(true);
+    type(fixture, '#card-title-fr', 'Faute');
+    (el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).click();
+    const req = http.expectOne(`${CARD_URL}transition/`);
+    expect(req.request.body).toEqual({ to: 'validated' });
+    req.flush({ ...CARD, status: { key: 'validated', name: { fr: 'Validé' }, color: '#059669', allows_active: true }, available_transitions: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el(fixture).textContent).toContain('Validé');
+  });
+
+  it('shows the translated API error', async () => {
+    const { fixture, http } = await loaded();
+    (el(fixture).querySelector('.card-transitions button') as HTMLButtonElement).click();
+    http
+      .expectOne(`${CARD_URL}transition/`)
+      .flush({ code: 'status_needs_correct_answer', detail: 'x' }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el(fixture).textContent).toContain('au moins une bonne réponse');
+  });
+
+  it('only the owner sees the code field', async () => {
+    const mod = await loaded();
+    expect(el(mod.fixture).querySelector('#card-code')).toBeNull();
+    TestBed.resetTestingModule();
+    const owner = await loaded(undefined, 'owner');
+    expect(el(owner.fixture).querySelector('#card-code')).not.toBeNull();
+  });
+
+  it('creates a new card then opens it', async () => {
+    const { fixture, http, router } = await setup('/c/wp/cards/new');
+    type(fixture, '#card-title-fr', 'Nouvelle');
+    button(fixture, '.card-save').click();
+    const req = http.expectOne(`${API}/api/v1/collections/wp/cards/`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body.translations).toEqual({ fr: { title: 'Nouvelle' } });
+    req.flush({ ...CARD, code: 'WP-002' }, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    expect(router.url).toBe('/c/wp/cards/WP-002');
+  });
+
+  it('knows when there are unsaved changes', async () => {
+    const { fixture, editor } = await loaded();
+    expect(editor().hasUnsavedChanges()).toBe(false);
+    type(fixture, '#card-content-fr', 'Autre texte');
+    expect(editor().hasUnsavedChanges()).toBe(true);
+  });
+});

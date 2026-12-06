@@ -192,6 +192,47 @@
     "empty": "Aucune carte",
     "code": "Code",
     "title": "Titre",
-    "translations": "Traductions"
+    "translations": "Traductions",
+    "not_found": "Carte introuvable",
+    "is_archived": "Cette carte est archivée.",
+    "restore": "Restaurer",
+    "archive": "Archiver",
+    "archive_confirm": "Archiver cette carte ? Elle disparaît de la liste (le propriétaire peut la restaurer).",
+    "active_needs_status": "Activable seulement dans un statut qui l'autorise.",
+    "save_first": "Enregistrez d'abord vos modifications.",
+    "content_tab": "Contenu",
+    "history_tab": "Historique",
+    "language": "Langue",
+    "display": "Affichage",
+    "mode_tabs": "Onglets",
+    "mode_side": "Côte à côte",
+    "reference": "Référence",
+    "content": "Contenu",
+    "explanation": "Explication",
+    "answers": "Réponses",
+    "answer": "Réponse",
+    "correct": "Bonne réponse",
+    "add_answer": "Ajouter une réponse",
+    "move_up": "Monter",
+    "move_down": "Descendre",
+    "upload_image": "Choisir une image",
+    "image_hint": "JPEG, PNG ou WebP, 5 Mo au plus. Une image pour toutes les langues.",
+    "saved": "Carte enregistrée",
+    "leave_unsaved": "Vous avez des modifications non enregistrées. Quitter quand même ?"
+  },
+  "log": {
+    "at": "Date",
+    "actor": "Par",
+    "change": "Changement",
+    "before": "Avant",
+    "after": "Après",
+    "empty": "Aucun changement",
+    "action": {
+      "create": "Création",
+      "update": "Modification",
+      "archive": "Archivage",
+      "restore": "Restauration",
+      "delete": "Suppression"
+    }
   }
 }

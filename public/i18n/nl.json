@@ -192,6 +192,47 @@
     "empty": "Geen kaarten",
     "code": "Code",
     "title": "Titel",
-    "translations": "Vertalingen"
+    "translations": "Vertalingen",
+    "not_found": "Kaart niet gevonden",
+    "is_archived": "Deze kaart is gearchiveerd.",
+    "restore": "Herstellen",
+    "archive": "Archiveren",
+    "archive_confirm": "Deze kaart archiveren? Ze verdwijnt uit de lijst (de eigenaar kan ze herstellen).",
+    "active_needs_status": "Alleen te activeren in een status die het toelaat.",
+    "save_first": "Sla eerst uw wijzigingen op.",
+    "content_tab": "Inhoud",
+    "history_tab": "Geschiedenis",
+    "language": "Taal",
+    "display": "Weergave",
+    "mode_tabs": "Tabbladen",
+    "mode_side": "Naast elkaar",
+    "reference": "Referentie",
+    "content": "Inhoud",
+    "explanation": "Uitleg",
+    "answers": "Antwoorden",
+    "answer": "Antwoord",
+    "correct": "Juist antwoord",
+    "add_answer": "Een antwoord toevoegen",
+    "move_up": "Omhoog",
+    "move_down": "Omlaag",
+    "upload_image": "Een afbeelding kiezen",
+    "image_hint": "JPEG, PNG of WebP, hoogstens 5 MB. Eén afbeelding voor alle talen.",
+    "saved": "Kaart opgeslagen",
+    "leave_unsaved": "U hebt niet-opgeslagen wijzigingen. Toch verlaten?"
+  },
+  "log": {
+    "at": "Datum",
+    "actor": "Door",
+    "change": "Wijziging",
+    "before": "Voor",
+    "after": "Na",
+    "empty": "Geen wijzigingen",
+    "action": {
+      "create": "Aanmaak",
+      "update": "Wijziging",
+      "archive": "Archivering",
+      "restore": "Herstel",
+      "delete": "Verwijdering"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
+import { unsavedChangesGuard } from './features/cards/unsaved-changes.guard';
 import { authGuard, mfaPendingGuard } from './core/auth/auth.guard';
 import { mfaLeaveGuard } from './features/auth/mfa/mfa-leave.guard';
 import { MainLayoutComponent } from './core/layout/main-layout/main-layout.component';
@@ -37,6 +38,18 @@ export const routes: Routes = [
             pathMatch: 'full',
             loadComponent: () => import('./features/cards/card-list.component').then((m) => m.CardListComponent),
             data: { titleKey: 'collection.tab_cards' },
+          },
+          {
+            path: 'cards/new',
+            canDeactivate: [unsavedChangesGuard],
+            loadComponent: () => import('./features/cards/card-editor.component').then((m) => m.CardEditorComponent),
+            data: { titleKey: 'cards.add' },
+          },
+          {
+            path: 'cards/:code',
+            canDeactivate: [unsavedChangesGuard],
+            loadComponent: () => import('./features/cards/card-editor.component').then((m) => m.CardEditorComponent),
+            data: { titleKey: 'collection.tab_cards', titleParam: 'code' },
           },
         ],
       },

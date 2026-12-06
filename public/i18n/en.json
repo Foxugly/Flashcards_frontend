@@ -192,6 +192,47 @@
     "empty": "No cards",
     "code": "Code",
     "title": "Title",
-    "translations": "Translations"
+    "translations": "Translations",
+    "not_found": "Card not found",
+    "is_archived": "This card is archived.",
+    "restore": "Restore",
+    "archive": "Archive",
+    "archive_confirm": "Archive this card? It leaves the list (the owner can restore it).",
+    "active_needs_status": "Can only be activated in a status that allows it.",
+    "save_first": "Save your changes first.",
+    "content_tab": "Content",
+    "history_tab": "History",
+    "language": "Language",
+    "display": "Display",
+    "mode_tabs": "Tabs",
+    "mode_side": "Side by side",
+    "reference": "Reference",
+    "content": "Content",
+    "explanation": "Explanation",
+    "answers": "Answers",
+    "answer": "Answer",
+    "correct": "Correct answer",
+    "add_answer": "Add an answer",
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "upload_image": "Choose an image",
+    "image_hint": "JPEG, PNG or WebP, 5 MB at most. One image for every language.",
+    "saved": "Card saved",
+    "leave_unsaved": "You have unsaved changes. Leave anyway?"
+  },
+  "log": {
+    "at": "Date",
+    "actor": "By",
+    "change": "Change",
+    "before": "Before",
+    "after": "After",
+    "empty": "No changes",
+    "action": {
+      "create": "Creation",
+      "update": "Change",
+      "archive": "Archiving",
+      "restore": "Restore",
+      "delete": "Deletion"
+    }
   }
 }
