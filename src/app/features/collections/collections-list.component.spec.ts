@@ -16,6 +16,7 @@ const WP = {
   languages: ['fr', 'nl', 'en'],
   max_level: 3,
   code_digits: 3,
+  last_number: 86,
   name: { fr: 'Règlement WP', nl: 'WP-reglement' },
   description: {},
   role: 'moderator',

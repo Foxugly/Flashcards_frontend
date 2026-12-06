@@ -7,6 +7,7 @@ export const WP_COLLECTION: CollectionOut = {
   languages: ['fr', 'nl', 'en'],
   max_level: 3,
   code_digits: 3,
+  last_number: 86,
   name: { fr: 'Règlement WP' },
   description: {},
   role: 'moderator',
