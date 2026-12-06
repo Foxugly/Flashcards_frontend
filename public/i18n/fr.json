@@ -240,7 +240,14 @@
     "saved": "Carte enregistrée",
     "leave_unsaved": "Vous avez des modifications non enregistrées. Quitter quand même ?",
     "rule_reference": "Référence du règlement",
-    "sanction": "Sanction"
+    "sanction": "Sanction",
+    "preview": "Aperçu de la carte",
+    "preview_live": "Carte en direct à droite",
+    "preview_no_title": "(sans question)",
+    "preview_right": "Bonne réponse !",
+    "preview_wrong": "Mauvaise réponse",
+    "preview_answer": "Réponse",
+    "preview_again": "Rejouer"
   },
   "log": {
     "at": "Date",

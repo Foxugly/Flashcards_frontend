@@ -240,7 +240,14 @@
     "saved": "Card saved",
     "leave_unsaved": "You have unsaved changes. Leave anyway?",
     "rule_reference": "Rule reference",
-    "sanction": "Sanction"
+    "sanction": "Sanction",
+    "preview": "Card preview",
+    "preview_live": "Live card on the right",
+    "preview_no_title": "(no question)",
+    "preview_right": "Right answer!",
+    "preview_wrong": "Wrong answer",
+    "preview_answer": "Answer",
+    "preview_again": "Play again"
   },
   "log": {
     "at": "Date",
