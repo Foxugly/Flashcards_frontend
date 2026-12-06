@@ -28,6 +28,8 @@ import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
 import { StatusIn } from '../model/models';
 import { StatusOut } from '../model/models';
+import { TransferOut } from '../model/models';
+import { TransferPropose } from '../model/models';
 import { TransitionIn } from '../model/models';
 import { TransitionOut } from '../model/models';
 import { TransitionRequest } from '../model/models';
@@ -180,6 +182,27 @@ export interface StatusesUpdateRequestParams {
     key: string;
     slug: string;
     patchedStatusIn?: PatchedStatusIn;
+}
+
+export interface TransferAcceptRequestParams {
+    slug: string;
+}
+
+export interface TransferCancelRequestParams {
+    slug: string;
+}
+
+export interface TransferDeclineRequestParams {
+    slug: string;
+}
+
+export interface TransferProposeRequestParams {
+    slug: string;
+    transferPropose: TransferPropose;
+}
+
+export interface TransferRetrieveRequestParams {
+    slug: string;
 }
 
 export interface TransitionsCreateRequestParams {
@@ -413,6 +436,46 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     statusesUpdate(requestParameters: StatusesUpdateRequestParams, extraHttpRequestParams?: any): Observable<StatusOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/transfer/accept/
+* @param requestParameters
+     */
+    transferAccept(requestParameters: TransferAcceptRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * Owner: see, propose (&#x60;{member_id}&#x60;) or cancel the pending transfer.
+     * @endpoint delete /api/v1/collections/{slug}/transfer/
+* @param requestParameters
+     */
+    transferCancel(requestParameters: TransferCancelRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/transfer/decline/
+* @param requestParameters
+     */
+    transferDecline(requestParameters: TransferDeclineRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * Owner: see, propose (&#x60;{member_id}&#x60;) or cancel the pending transfer.
+     * @endpoint post /api/v1/collections/{slug}/transfer/
+* @param requestParameters
+     */
+    transferPropose(requestParameters: TransferProposeRequestParams, extraHttpRequestParams?: any): Observable<TransferOut>;
+
+    /**
+     * 
+     * Owner: see, propose (&#x60;{member_id}&#x60;) or cancel the pending transfer.
+     * @endpoint get /api/v1/collections/{slug}/transfer/
+* @param requestParameters
+     */
+    transferRetrieve(requestParameters: TransferRetrieveRequestParams, extraHttpRequestParams?: any): Observable<TransferOut>;
 
     /**
      * 

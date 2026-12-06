@@ -20,7 +20,7 @@ const WP = {
   role: 'moderator',
 };
 
-async function setup(superuser = false) {
+async function setup(superuser = false, quota = { max: 0, owned: 0 }) {
   TestBed.configureTestingModule({
     providers: featureTestProviders([
       { path: 'collections', component: CollectionsListComponent },
@@ -29,29 +29,41 @@ async function setup(superuser = false) {
     ]),
   });
   const auth = TestBed.inject(AuthService);
-  vi.spyOn(auth, 'user').mockReturnValue({ is_superuser: superuser } as never);
+  vi.spyOn(auth, 'user').mockReturnValue({
+    is_superuser: superuser,
+    max_collections: quota.max,
+    owned_collections: quota.owned,
+  } as never);
   await TestBed.inject(Router).navigateByUrl('/collections');
   const fixture = TestBed.createComponent(CollectionsListComponent);
   fixture.detectChanges();
   return { fixture, http: TestBed.inject(HttpTestingController) };
 }
 
+const INCOMING = `${API}/api/v1/transfers/incoming/`;
+
+function flushLists(http: HttpTestingController, collections: unknown[] = [], incoming: unknown[] = []) {
+  http.expectOne(`${API}/api/v1/collections/`).flush(collections);
+  http.expectOne(INCOMING).flush(incoming);
+}
+
 describe('CollectionsListComponent', () => {
   it('lists my collections with their role and links to the cards', async () => {
     const { fixture, http } = await setup();
-    http.expectOne(`${API}/api/v1/collections/`).flush([WP]);
+    flushLists(http, [WP]);
     await fixture.whenStable();
     fixture.detectChanges();
     const el: HTMLElement = fixture.nativeElement;
     expect(el.textContent).toContain('Règlement WP');
     expect(el.textContent).toContain('Modérateur');
     expect(el.querySelector('a.collection-card')!.getAttribute('href')).toBe('/c/reglement-wp');
-    expect(el.querySelector('.page-add')).toBeNull();
+    expect((el.querySelector('.page-add button') as HTMLButtonElement).disabled).toBe(true);
+    expect(el.textContent).toContain('0 / 0');
   });
 
   it('shows the empty state to an account without collection', async () => {
     const { fixture, http } = await setup();
-    http.expectOne(`${API}/api/v1/collections/`).flush([]);
+    flushLists(http);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain("Vous n'êtes membre d'aucune collection");
@@ -59,9 +71,34 @@ describe('CollectionsListComponent', () => {
 
   it('gives the superadmin an add button', async () => {
     const { fixture, http } = await setup(true);
-    http.expectOne(`${API}/api/v1/collections/`).flush([]);
+    flushLists(http);
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.page-add')).not.toBeNull();
+  });
+
+  it('lets an account within its limit create', async () => {
+    const { fixture, http } = await setup(false, { max: 2, owned: 1 });
+    flushLists(http);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('.page-add button') as HTMLButtonElement).disabled).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('1 / 2');
+  });
+
+  it('shows an incoming transfer and accepts it', async () => {
+    const { fixture, http } = await setup(false, { max: 1, owned: 0 });
+    flushLists(http, [WP], [
+      { collection: 'reglement-wp', collection_name: { fr: 'Règlement WP' }, from_email: 'o@x.be', to_email: 'me@x.be', created_at: '' },
+    ]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.textContent).toContain('o@x.be vous propose de devenir propriétaire');
+    (el.querySelector('.transfer-accept button') as HTMLButtonElement).click();
+    http.expectOne(`${API}/api/v1/collections/reglement-wp/transfer/accept/`).flush({ detail: 'ok' });
+    await fixture.whenStable();
+    // the list is reloaded after the answer
+    flushLists(http, [{ ...WP, role: 'owner' }]);
   });
 });

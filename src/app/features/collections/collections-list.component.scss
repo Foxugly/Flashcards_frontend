@@ -34,3 +34,23 @@
     font-size: 0.85rem;
   }
 }
+
+.collection-quota {
+  margin: 0 0 var(--space-3, 0.75rem);
+}
+
+.transfers {
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  margin-bottom: var(--space-4, 1rem);
+}
+
+.transfer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem);
+  border: 1px solid var(--p-primary-color);
+  border-radius: var(--radius-md, 0.5rem);
+}

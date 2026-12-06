@@ -9,6 +9,7 @@ export const WP_COLLECTION: CollectionOut = {
   name: { fr: 'Règlement WP' },
   description: {},
   role: 'moderator',
+  pending_transfer: null,
 };
 
 export const WP_STATUSES: StatusOut[] = [

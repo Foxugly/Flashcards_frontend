@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TransferBrief } from './transfer-brief';
 
 
 export interface CollectionOut { 
@@ -17,5 +18,6 @@ export interface CollectionOut {
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };
     readonly role: string;
+    readonly pending_transfer: TransferBrief | null;
 }
 

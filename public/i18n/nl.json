@@ -103,7 +103,14 @@
     "owner_email": "E-mailadres van de eigenaar",
     "max_level": "Maximumniveau",
     "languages": "Talen van de inhoud (de eerste is de referentie)",
-    "name": "Naam"
+    "name": "Naam",
+    "quota": "U bezit {{owned}} / {{limit}} collectie(s).",
+    "quota_reached": "limiet bereikt: vraag de beheerder om ze te verhogen.",
+    "transfers": "Voorstellen tot overdracht",
+    "transfer_offer": "{{from}} stelt u voor eigenaar te worden van « {{name}} ».",
+    "accept": "Aanvaarden",
+    "decline": "Weigeren",
+    "owner_hint": "Leeg = u bent de eigenaar."
   },
   "roles": {
     "owner": "Eigenaar",
@@ -141,7 +148,11 @@
     "invalid_status": "Ongeldige status: controleer de sleutel en de kleur.",
     "invalid_roles": "Ongeldige keuze van rollen.",
     "invalid_translations": "Ongeldige teksten.",
-    "member_not_found": "Dit lid bestaat niet meer."
+    "member_not_found": "Dit lid bestaat niet meer.",
+    "collection_limit_reached": "U hebt uw limiet aan collecties bereikt.",
+    "transfer_pending": "Een overdracht wacht al op een antwoord.",
+    "not_a_moderator": "De collectie kan alleen aan een moderator worden overgedragen.",
+    "no_pending_transfer": "Geen overdracht in afwachting."
   },
   "account": {
     "register_title": "Account aanmaken",

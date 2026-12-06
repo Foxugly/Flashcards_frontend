@@ -16,7 +16,7 @@ export interface CollectionCreate {
     code_prefix: string;
     languages?: Array<LanguagesEnum>;
     max_level?: number;
-    owner_email: string;
+    owner_email?: string;
     translations?: { [key: string]: NameText; };
 }
 

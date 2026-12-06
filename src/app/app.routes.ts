@@ -23,7 +23,14 @@ export const routes: Routes = [
       },
       {
         path: 'collections/new',
-        canActivate: [() => !!inject(AuthService).user()?.is_superuser || inject(Router).parseUrl('/collections')],
+        // Superadmin, or an account below its collection limit (spec §11).
+        canActivate: [
+          () => {
+            const user = inject(AuthService).user();
+            const allowed = !!user?.is_superuser || (user?.owned_collections ?? 0) < (user?.max_collections ?? 0);
+            return allowed || inject(Router).parseUrl('/collections');
+          },
+        ],
         loadComponent: () =>
           import('./features/collections/collection-create.component').then((m) => m.CollectionCreateComponent),
         data: { titleKey: 'collections.add' },

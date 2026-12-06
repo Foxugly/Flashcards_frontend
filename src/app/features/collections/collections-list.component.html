@@ -1,15 +1,41 @@
 <app-page-header [title]="'collections.title' | transloco" icon="pi-clone">
-  @if (isSuperuser()) {
-    <p-button
-      slot="right"
-      class="page-add"
-      routerLink="/collections/new"
-      severity="success"
-      icon="pi pi-plus"
-      [label]="'collections.add' | transloco"
-    />
-  }
+  <p-button
+    slot="right"
+    class="page-add"
+    routerLink="/collections/new"
+    severity="success"
+    icon="pi pi-plus"
+    [label]="'collections.add' | transloco"
+    [disabled]="!canCreate()"
+  />
 </app-page-header>
+
+@if (!isSuperuser()) {
+  <p class="meta-hint collection-quota">
+    {{ 'collections.quota' | transloco: { owned: owned(), limit: limit() } }}
+    @if (!canCreate()) {
+      — {{ 'collections.quota_reached' | transloco }}
+    }
+  </p>
+}
+
+@if (errorKey(); as key) {
+  <p-message severity="error" [text]="key | transloco" role="alert" />
+}
+
+@if (incoming(); as inc) {
+  @if (inc.kind === 'ok' && inc.items.length) {
+    <section class="transfers" [attr.aria-label]="'collections.transfers' | transloco">
+      @for (t of inc.items; track t.collection) {
+        <div class="transfer">
+          <span>{{ 'collections.transfer_offer' | transloco: { from: t.from_email, name: transferName(t) } }}</span>
+          <p-button class="transfer-accept" severity="success" icon="pi pi-check" [label]="'collections.accept' | transloco" [disabled]="busy()" (onClick)="answer(t, true)" />
+          <p-button class="transfer-decline" severity="secondary" [outlined]="true" icon="pi pi-times" [label]="'collections.decline' | transloco" [disabled]="busy()" (onClick)="answer(t, false)" />
+        </div>
+      }
+    </section>
+  }
+}
 
 @switch (state().kind) {
   @case ('loading') {

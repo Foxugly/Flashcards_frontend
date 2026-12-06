@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -10,6 +10,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 
 import { CollectionCreate, CollectionsService, LanguagesEnum } from '../../api';
 import { AVAILABLE_LANGUAGES } from '../../core/i18n/available-languages';
+import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 
@@ -24,12 +25,14 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
 export class CollectionCreateComponent {
   private readonly api = inject(CollectionsService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly isSuperuser = computed(() => !!this.auth.user()?.is_superuser);
   protected readonly languages = AVAILABLE_LANGUAGES;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
     slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
     code_prefix: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{1,10}$/)]],
-    owner_email: ['', [Validators.required, Validators.email]],
+    owner_email: ['', [Validators.email]],
     max_level: [3, [Validators.required, Validators.min(1), Validators.max(10)]],
     lang_fr: [true],
     lang_nl: [true],
@@ -56,7 +59,8 @@ export class CollectionCreateComponent {
     const body: CollectionCreate = {
       slug: v.slug,
       code_prefix: v.code_prefix,
-      owner_email: v.owner_email,
+      // Only the superadmin names another owner; others create for themselves.
+      ...(this.isSuperuser() && v.owner_email ? { owner_email: v.owner_email } : {}),
       languages: languages as LanguagesEnum[],
       max_level: v.max_level,
       translations,
@@ -64,7 +68,7 @@ export class CollectionCreateComponent {
     this.loading.set(true);
     this.errorKey.set(null);
     this.api.collectionsCreate({ collectionCreate: body }).subscribe({
-      next: (c) => void this.router.navigate(['/c', c.slug]),
+      next: (c) => void this.router.navigate(['/c', c.slug, 'settings']),
       error: (err: unknown) => {
         this.loading.set(false);
         this.errorKey.set(apiErrorKey(err));

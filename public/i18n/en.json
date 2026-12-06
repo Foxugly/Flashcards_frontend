@@ -103,7 +103,14 @@
     "owner_email": "Owner's email address",
     "max_level": "Maximum level",
     "languages": "Content languages (the first is the reference)",
-    "name": "Name"
+    "name": "Name",
+    "quota": "You own {{owned}} / {{limit}} collection(s).",
+    "quota_reached": "limit reached: ask the administrator to raise it.",
+    "transfers": "Transfer offers",
+    "transfer_offer": "{{from}} offers you the ownership of “{{name}}”.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "owner_hint": "Empty = you are the owner."
   },
   "roles": {
     "owner": "Owner",
@@ -141,7 +148,11 @@
     "invalid_status": "Invalid status: check the key and the colour.",
     "invalid_roles": "Invalid choice of roles.",
     "invalid_translations": "Invalid texts.",
-    "member_not_found": "This member no longer exists."
+    "member_not_found": "This member no longer exists.",
+    "collection_limit_reached": "You have reached your collection limit.",
+    "transfer_pending": "A transfer is already waiting for an answer.",
+    "not_a_moderator": "The collection can only go to a moderator.",
+    "no_pending_transfer": "No pending transfer."
   },
   "account": {
     "register_title": "Create an account",

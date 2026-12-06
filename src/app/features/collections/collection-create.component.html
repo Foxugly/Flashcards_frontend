@@ -16,10 +16,13 @@
     <input pInputText id="col-prefix" formControlName="code_prefix" />
     <small class="meta-hint">{{ 'collections.code_prefix_hint' | transloco }}</small>
   </div>
-  <div class="form-field">
-    <label for="col-owner">{{ 'collections.owner_email' | transloco }}</label>
-    <input pInputText id="col-owner" type="email" formControlName="owner_email" />
-  </div>
+  @if (isSuperuser()) {
+    <div class="form-field">
+      <label for="col-owner">{{ 'collections.owner_email' | transloco }}</label>
+      <input pInputText id="col-owner" type="email" formControlName="owner_email" />
+      <small class="meta-hint">{{ 'collections.owner_hint' | transloco }}</small>
+    </div>
+  }
   <div class="form-field">
     <label for="col-max-level">{{ 'collections.max_level' | transloco }}</label>
     <p-inputnumber inputId="col-max-level" formControlName="max_level" [min]="1" [max]="10" [showButtons]="true" />

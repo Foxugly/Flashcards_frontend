@@ -6,18 +6,20 @@ import { RouterTestingHarness } from '@angular/router/testing';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { CollectionCreateComponent } from './collection-create.component';
+import { AuthService } from '../../core/auth/auth.service';
 
 @Component({ template: '' })
 class Stub {}
 
-async function setup() {
+async function setup(superuser = true) {
   localStorage.setItem('lang', 'fr');
   TestBed.configureTestingModule({
     providers: featureTestProviders([
       { path: 'collections/new', component: CollectionCreateComponent },
-      { path: 'c/:slug', component: Stub },
+      { path: 'c/:slug/settings', component: Stub },
     ]),
   });
+  vi.spyOn(TestBed.inject(AuthService), 'user').mockReturnValue({ is_superuser: superuser } as never);
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl('/collections/new', CollectionCreateComponent);
   const fixture = harness.fixture as ComponentFixture<unknown>;
@@ -32,10 +34,10 @@ function type(fixture: ComponentFixture<unknown>, id: string, value: string) {
 }
 
 describe('CollectionCreateComponent', () => {
-  async function fillAndSubmit(fixture: ComponentFixture<unknown>) {
+  async function fillAndSubmit(fixture: ComponentFixture<unknown>, owner = true) {
     type(fixture, '#col-slug', 'reglement-wp');
     type(fixture, '#col-prefix', 'WP');
-    type(fixture, '#col-owner', 'owner@x.be');
+    if (owner) type(fixture, '#col-owner', 'owner@x.be');
     type(fixture, '#col-name-fr', 'Règlement WP');
     type(fixture, '#col-name-nl', 'WP-reglement');
     fixture.detectChanges();
@@ -56,7 +58,7 @@ describe('CollectionCreateComponent', () => {
     });
     req.flush({ slug: 'reglement-wp' }, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
-    expect(router.url).toBe('/c/reglement-wp');
+    expect(router.url).toBe('/c/reglement-wp/settings');
   });
 
   it('shows the translated error of the API', async () => {
@@ -68,5 +70,13 @@ describe('CollectionCreateComponent', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Aucun compte confirmé avec cette adresse');
+  });
+
+  it('a non-superuser creates for themselves (no owner field)', async () => {
+    const { fixture, http } = await setup(false);
+    expect((fixture.nativeElement as HTMLElement).querySelector('#col-owner')).toBeNull();
+    await fillAndSubmit(fixture, false);
+    const body = http.expectOne(`${API}/api/v1/collections/`).request.body;
+    expect('owner_email' in body).toBe(false);
   });
 });
