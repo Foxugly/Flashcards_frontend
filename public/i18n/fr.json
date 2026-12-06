@@ -247,7 +247,11 @@
     "preview_right": "Bonne réponse !",
     "preview_wrong": "Mauvaise réponse",
     "preview_answer": "Réponse",
-    "preview_again": "Rejouer"
+    "preview_again": "Rejouer",
+    "preview_button": "Aperçu",
+    "preview_live_button": "Édition + aperçu",
+    "preview_front": "Recto",
+    "preview_back": "Verso"
   },
   "log": {
     "at": "Date",

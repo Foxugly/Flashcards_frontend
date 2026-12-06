@@ -247,7 +247,11 @@
     "preview_right": "Juist antwoord!",
     "preview_wrong": "Fout antwoord",
     "preview_answer": "Antwoord",
-    "preview_again": "Opnieuw"
+    "preview_again": "Opnieuw",
+    "preview_button": "Voorbeeld",
+    "preview_live_button": "Bewerken + voorbeeld",
+    "preview_front": "Voorkant",
+    "preview_back": "Achterkant"
   },
   "log": {
     "at": "Datum",

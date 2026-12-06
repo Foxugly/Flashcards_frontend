@@ -54,7 +54,13 @@ export function previewOf(
   imports: [TranslocoPipe],
   template: `
     @let d = data();
-    <article class="card-preview" [class.is-back]="chosen() !== null">
+    @if (sideSwitch()) {
+      <div class="preview-sides" role="group" [attr.aria-label]="'cards.preview' | transloco">
+        <button type="button" [class.is-active]="!back()" [attr.aria-pressed]="!back()" (click)="showBack(false)">{{ 'cards.preview_front' | transloco }}</button>
+        <button type="button" [class.is-active]="back()" [attr.aria-pressed]="back()" (click)="showBack(true)">{{ 'cards.preview_back' | transloco }}</button>
+      </div>
+    }
+    <article class="card-preview" [class.is-back]="back()">
       <header class="preview-meta">
         <span class="preview-code">{{ d.code || '—' }}</span>
         @if (d.category) {
@@ -67,7 +73,7 @@ export function previewOf(
         </span>
       </header>
 
-      @if (chosen() === null) {
+      @if (!back()) {
         @if (d.imageUrl) {
           <img class="preview-image" [src]="d.imageUrl" alt="" />
         }
@@ -83,11 +89,13 @@ export function previewOf(
           }
         </div>
       } @else {
-        @let ok = isRight();
-        <p class="preview-verdict" [class.is-right]="ok" [class.is-wrong]="!ok">
-          <i class="pi" [class.pi-check-circle]="ok" [class.pi-times-circle]="!ok"></i>
-          {{ (ok ? 'cards.preview_right' : 'cards.preview_wrong') | transloco }}
-        </p>
+        @if (chosen() !== null) {
+          @let ok = isRight();
+          <p class="preview-verdict" [class.is-right]="ok" [class.is-wrong]="!ok">
+            <i class="pi" [class.pi-check-circle]="ok" [class.pi-times-circle]="!ok"></i>
+            {{ (ok ? 'cards.preview_right' : 'cards.preview_wrong') | transloco }}
+          </p>
+        }
         <div class="preview-answer">
           <span class="preview-label">{{ 'cards.preview_answer' | transloco }}</span>
           @for (o of rightOptions(); track $index) {
@@ -103,14 +111,20 @@ export function previewOf(
         @if (d.reference) {
           <p class="preview-reference"><i class="pi pi-book"></i> {{ d.reference }}</p>
         }
-        <button type="button" class="preview-again" (click)="chosen.set(null)">
+        <button type="button" class="preview-again" (click)="showBack(false)">
           <i class="pi pi-replay"></i> {{ 'cards.preview_again' | transloco }}
         </button>
       }
     </article>
   `,
   styles: `
-    :host { display: block; }
+    :host { display: grid; gap: .5rem; }
+    .preview-sides { display: flex; justify-content: center; gap: .25rem; }
+    .preview-sides button {
+      background: none; border: 1px solid var(--p-content-border-color); border-radius: 999px; padding: .25rem .9rem;
+      color: inherit; font: inherit; cursor: pointer;
+    }
+    .preview-sides button.is-active { border-color: var(--p-primary-color); color: var(--p-primary-color); font-weight: 600; }
     .card-preview {
       display: grid; gap: .75rem; padding: 1rem; border-radius: .9rem;
       background: var(--p-content-background); border: 1px solid var(--p-content-border-color);
@@ -150,7 +164,10 @@ export class CardPreviewComponent {
   readonly data = input.required<CardPreviewData>();
   /** Highest level shown as stars. */
   readonly maxLevel = input(3);
+  /** Recto / Verso tabs (live panel): see the back without answering. */
+  readonly sideSwitch = input(false);
   protected readonly chosen = signal<number | null>(null);
+  protected readonly back = signal(false);
 
   protected readonly levels = computed(() => Array.from({ length: Math.max(this.maxLevel(), this.data().level) }, (_, i) => i + 1));
   protected readonly isRight = computed(() => {
@@ -177,5 +194,11 @@ export class CardPreviewComponent {
 
   protected choose(i: number): void {
     this.chosen.set(i);
+    this.back.set(true);
+  }
+
+  protected showBack(back: boolean): void {
+    this.back.set(back);
+    this.chosen.set(null);
   }
 }

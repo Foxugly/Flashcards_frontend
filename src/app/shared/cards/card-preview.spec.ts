@@ -78,3 +78,31 @@ describe('CardPreviewComponent', () => {
     expect(el.textContent).toContain('Nouveau titre');
   });
 });
+
+describe('CardPreviewComponent with the Recto / Verso switch', () => {
+  it('shows the back without answering (no verdict), and the front again', () => {
+    localStorage.setItem('lang', 'fr');
+    TestBed.configureTestingModule({ providers: featureTestProviders() });
+    const fixture = TestBed.createComponent(CardPreviewComponent);
+    fixture.componentRef.setInput('data', DATA);
+    fixture.componentRef.setInput('sideSwitch', true);
+    fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const tabs = el.querySelectorAll('.preview-sides button');
+    expect(tabs.length).toBe(2);
+    (tabs[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Parce que.');
+    expect(el.textContent).toContain('Art. 17.4.1');
+    expect(el.querySelector('.preview-verdict')).toBeNull();
+    expect(tabs[1].getAttribute('aria-pressed')).toBe('true');
+    (tabs[0] as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(el.querySelectorAll('.preview-option').length).toBe(2);
+  });
+
+  it('without the switch there are no tabs (the modal plays like a player)', () => {
+    const { el } = render();
+    expect(el.querySelector('.preview-sides')).toBeNull();
+  });
+});

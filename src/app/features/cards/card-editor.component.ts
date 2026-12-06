@@ -12,7 +12,6 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
-import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { Observable } from 'rxjs';
 
 import { CardDetail, CollectionsService } from '../../api';
@@ -47,7 +46,7 @@ interface Transition {
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule, TooltipModule,
+    CardHistoryComponent, CardPreviewComponent, DialogModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',

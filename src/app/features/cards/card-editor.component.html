@@ -4,8 +4,10 @@
     <app-status-tag slot="title-after" [label]="ctx.statusName(c.status)" [color]="c.status.color" />
   }
   <div slot="right" class="preview-buttons">
-    <p-button class="preview-open" icon="pi pi-eye" [outlined]="true" severity="secondary" [ariaLabel]="'cards.preview' | transloco" [pTooltip]="'cards.preview' | transloco" tooltipPosition="bottom" (onClick)="previewOpen.set(true)" />
-    <p-button class="preview-live" icon="pi pi-objects-column" [outlined]="!live()" severity="secondary" [ariaLabel]="'cards.preview_live' | transloco" [pTooltip]="'cards.preview_live' | transloco" tooltipPosition="bottom" [attr.aria-pressed]="live()" (onClick)="toggleLive()" />
+    <p-button class="preview-open" icon="pi pi-eye" [outlined]="true" severity="secondary" [label]="'cards.preview_button' | transloco" [ariaLabel]="'cards.preview' | transloco" (onClick)="previewOpen.set(true)" />
+    <button pButton type="button" class="preview-live" severity="secondary" [outlined]="!live()" [attr.aria-pressed]="live()" [attr.aria-label]="'cards.preview_live' | transloco" (click)="toggleLive()">
+      <i class="pi pi-objects-column" pButtonIcon></i><span pButtonLabel>{{ 'cards.preview_live_button' | transloco }}</span>
+    </button>
   </div>
 </app-page-header>
 
@@ -188,7 +190,7 @@
   </div>
   @if (live()) {
     <aside class="card-live" [attr.aria-label]="'cards.preview_live' | transloco">
-      <app-card-preview [data]="preview()" [maxLevel]="ctx.collection()?.max_level ?? 3" />
+      <app-card-preview [data]="preview()" [maxLevel]="ctx.collection()?.max_level ?? 3" [sideSwitch]="true" />
     </aside>
   }
   </div>
