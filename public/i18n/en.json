@@ -198,7 +198,7 @@
     "lang_ok": "Translated",
     "lang_missing": "Translation missing",
     "add": "New card",
-    "search": "Search (code or title)",
+    "search": "Search",
     "filters": "Filters",
     "status": "Status",
     "category": "Category",
@@ -253,7 +253,12 @@
     "change_status": "Change status",
     "more_actions": "More actions",
     "unsaved": "Unsaved changes",
-    "ref_hint_explained": "In grey: the reference text ({{lang}})"
+    "ref_hint_explained": "In grey: the reference text ({{lang}})",
+    "search_placeholder": "Code or question…",
+    "more_filters": "More filters",
+    "active_filters": "Active filters",
+    "count_one": "{{n}} card",
+    "count_other": "{{n}} cards"
   },
   "log": {
     "at": "Date",

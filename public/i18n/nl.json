@@ -198,7 +198,7 @@
     "lang_ok": "Vertaald",
     "lang_missing": "Vertaling ontbreekt",
     "add": "Nieuwe kaart",
-    "search": "Zoeken (code of titel)",
+    "search": "Zoeken",
     "filters": "Filters",
     "status": "Status",
     "category": "Categorie",
@@ -253,7 +253,12 @@
     "change_status": "Status wijzigen",
     "more_actions": "Andere acties",
     "unsaved": "Niet-opgeslagen wijzigingen",
-    "ref_hint_explained": "In het grijs: de referentietekst ({{lang}})"
+    "ref_hint_explained": "In het grijs: de referentietekst ({{lang}})",
+    "search_placeholder": "Code of vraag…",
+    "more_filters": "Meer filters",
+    "active_filters": "Actieve filters",
+    "count_one": "{{n}} kaart",
+    "count_other": "{{n}} kaarten"
   },
   "log": {
     "at": "Datum",

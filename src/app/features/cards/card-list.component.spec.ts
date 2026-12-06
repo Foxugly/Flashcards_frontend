@@ -91,6 +91,50 @@ describe('CardListComponent', () => {
     expect(bar.querySelector('fieldset')).toBeNull();
   });
 
+  it('shows search, status, category and level; the other filters sit behind « Plus de filtres »', async () => {
+    const { fixture, http } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    const el = fixture.nativeElement as HTMLElement;
+    for (const id of ['#f-status', '#f-category', '#f-level']) expect(el.querySelector(id)).not.toBeNull();
+    expect(el.querySelector('#f-active')).toBeNull();
+    (el.querySelector('.more-filters') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    for (const id of ['#f-active', '#f-missing', '#f-image', '#f-archived']) expect(el.querySelector(id)).not.toBeNull();
+  });
+
+  it('counts the hidden filters in use on the « Plus de filtres » button', async () => {
+    const { fixture, http } = await setup('/c/wp?image=true&active=false');
+    await flush(fixture, http.expectOne(isList));
+    expect((fixture.nativeElement.querySelector('.more-filters') as HTMLElement).textContent).toContain('2');
+  });
+
+  it('lists the active filters as chips; removing one drops it from the URL', async () => {
+    const { fixture, http, router } = await setup('/c/wp?status=draft&level=2');
+    await flush(fixture, http.expectOne(isList));
+    const chips = [...fixture.nativeElement.querySelectorAll('.filter-chip')] as HTMLElement[];
+    expect(chips.map((c) => c.textContent!.replace(/\s+/g, ' ').trim())).toEqual(['Statut : Brouillon', 'Niveau : 2']);
+    (chips[1].querySelector('button') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/c/wp?status=draft');
+  });
+
+  it('says how many cards match', async () => {
+    const { fixture, http } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    expect((fixture.nativeElement.querySelector('.cards-count') as HTMLElement).textContent).toContain('1 carte');
+  });
+
+  it('has five columns: category under the question, « active » inside the status', async () => {
+    const { fixture, http } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelectorAll('thead th').length).toBe(5);
+    const row = el.querySelector('tbody tr') as HTMLElement;
+    expect(row.querySelector('.card-category')?.textContent).toContain('Exclusions');
+    expect(row.querySelector('.card-active-mark')).not.toBeNull();
+    expect(el.querySelector('.page-add')).toBeNull();
+  });
+
   it('checking two statuses filters on both (status repeated in the URL and the API call)', async () => {
     const { fixture, http, router } = await setup();
     await flush(fixture, http.expectOne(isList));

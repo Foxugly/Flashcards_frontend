@@ -34,6 +34,9 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
           <a pButton [outlined]="true" severity="secondary" [routerLink]="['/c', ctx.slug(), 'log']" routerLinkActive="is-active">
             <i class="pi pi-history" pButtonIcon></i><span pButtonLabel>{{ 'collection.tab_log' | transloco }}</span>
           </a>
+          <a pButton severity="success" class="page-add" [routerLink]="['/c', ctx.slug(), 'cards', 'new']">
+            <i class="pi pi-plus" pButtonIcon></i><span pButtonLabel>{{ 'cards.add' | transloco }}</span>
+          </a>
         </div>
       </div>
       <router-outlet />

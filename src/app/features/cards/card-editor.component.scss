@@ -11,7 +11,6 @@
 .card-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3, .75rem); }
 .form-field { display: grid; gap: var(--space-1, .25rem); }
 .lang-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2, .5rem); }
-.ref-text--muted { color: var(--p-text-muted-color); }
 .card-answers { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2, .5rem); legend { font-weight: 600; margin-bottom: var(--space-1, .25rem); } }
 .answer-row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: var(--space-2, .5rem); }
 .answer-text { display: grid; gap: .15rem; input { width: 100%; } }
@@ -44,7 +43,7 @@
   border-top: 4px solid var(--p-primary-color);
 }
 .card-verso { border-top-color: var(--p-text-muted-color); }
-.card-section__title { margin: 0; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--p-text-muted-color); }
+.card-section__title { margin: 0; font-size: .8rem; text-transform: uppercase; color: var(--p-text-muted-color); }
 .ref-hint { color: var(--p-text-muted-color); font-style: italic; white-space: pre-wrap; }
 
 /* Status + actions: one line. */
@@ -54,7 +53,7 @@
   position: absolute; top: calc(100% + .25rem); left: 0; z-index: 5; min-width: 14rem;
   display: grid; padding: .25rem; border-radius: .5rem;
   background: var(--p-content-background); border: 1px solid var(--p-content-border-color);
-  box-shadow: 0 8px 24px rgb(0 0 0 / .12);
+  box-shadow: 0 8px 24px #0002;
   button {
     display: flex; gap: .5rem; align-items: center; text-align: left; padding: .5rem .75rem; border: 0; border-radius: .375rem;
     background: none; color: inherit; font: inherit; cursor: pointer;

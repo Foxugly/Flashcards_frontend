@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -67,6 +67,31 @@ export class CardListComponent {
     ),
     { initialValue: { kind: 'loading' } as ListState },
   );
+
+  /** « Plus de filtres »: active, missing translation, image, archived. */
+  protected readonly moreOpen = signal(false);
+  protected readonly hiddenCount = computed(() => {
+    const f = this.filters();
+    return [f.active.length, f.missing.length, f.image.length, f.archived ? 1 : 0].filter((n) => n > 0).length;
+  });
+
+  /** One chip per criterion in use, with what removing it changes. */
+  protected readonly chips = computed(() => {
+    this.uiLang();
+    const f = this.filters();
+    const names = (values: unknown[], options: { value: unknown; label: string }[]) =>
+      values.map((v) => options.find((o) => o.value === v)?.label ?? String(v)).join(', ');
+    const out: { key: string; label: string; value: string; reset: Partial<CardFilters> }[] = [];
+    if (f.q) out.push({ key: 'q', label: 'cards.search', value: f.q, reset: { q: '' } });
+    if (f.statuses.length) out.push({ key: 'status', label: 'cards.status', value: names(f.statuses, this.statusOptions()), reset: { statuses: [] } });
+    if (f.categories.length) out.push({ key: 'category', label: 'cards.category', value: names(f.categories, this.categoryOptions()), reset: { categories: [] } });
+    if (f.levels.length) out.push({ key: 'level', label: 'cards.level', value: names(f.levels, this.levels()), reset: { levels: [] } });
+    if (f.active.length) out.push({ key: 'active', label: 'cards.active', value: names(f.active, this.yesNoOptions()), reset: { active: [] } });
+    if (f.missing.length) out.push({ key: 'missing', label: 'cards.missing_translation', value: names(f.missing, this.languageOptions()), reset: { missing: [] } });
+    if (f.image.length) out.push({ key: 'image', label: 'cards.image', value: names(f.image, this.imageOptions()), reset: { image: [] } });
+    if (f.archived) out.push({ key: 'archived', label: 'cards.archived', value: this.i18n.translate('common.yes'), reset: { archived: false } });
+    return out;
+  });
 
   protected readonly hasFilters = computed(() => {
     const { page: _page, ...rest } = filtersToQuery(this.filters());

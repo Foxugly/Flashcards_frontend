@@ -38,14 +38,14 @@ describe('CollectionShellComponent', () => {
     expect(el.querySelector('.collection-head__name')?.getAttribute('href')).toBe('/c/wp');
     expect(el.querySelector('nav.collection-tabs')).toBeNull();
     const buttons = [...el.querySelectorAll('.collection-actions a')].map((a) => a.getAttribute('href'));
-    expect(buttons).toEqual(['/c/wp/log']);
+    expect(buttons).toEqual(['/c/wp/log', '/c/wp/cards/new']);
     expect(el.querySelector('.collection-actions')?.textContent).toContain('Journal');
   });
 
   it('the owner also gets the Configuration button, before Journal', async () => {
     const el = await setup('owner');
     const buttons = [...el.querySelectorAll('.collection-actions a')].map((a) => a.getAttribute('href'));
-    expect(buttons).toEqual(['/c/wp/settings', '/c/wp/log']);
+    expect(buttons).toEqual(['/c/wp/settings', '/c/wp/log', '/c/wp/cards/new']);
     expect(el.querySelector('.collection-actions')?.textContent).toContain('Configuration');
   });
 

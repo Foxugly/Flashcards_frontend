@@ -1,24 +1,15 @@
-<div class="cards-toolbar">
-  <span class="p-input-icon-left cards-search">
+<section class="cards-filters" [attr.aria-label]="'cards.filters' | transloco">
+  <div class="filter-field cards-search">
+    <label for="f-search">{{ 'cards.search' | transloco }}</label>
     <input
       pInputText
+      id="f-search"
       type="search"
-      [attr.aria-label]="'cards.search' | transloco"
-      [placeholder]="'cards.search' | transloco"
+      [placeholder]="'cards.search_placeholder' | transloco"
       [value]="filters().q"
       (input)="search($any($event.target).value)"
     />
-  </span>
-  <p-button
-    class="page-add"
-    severity="success"
-    icon="pi pi-plus"
-    [label]="'cards.add' | transloco"
-    [routerLink]="['/c', ctx.slug(), 'cards', 'new']"
-  />
-</div>
-
-<section class="cards-filters" [attr.aria-label]="'cards.filters' | transloco">
+  </div>
   <div class="filter-field">
     <label for="f-status">{{ 'cards.status' | transloco }}</label>
     <p-multiselect
@@ -41,7 +32,6 @@
       </ng-template>
     </p-multiselect>
   </div>
-
   <div class="filter-field">
     <label for="f-category">{{ 'cards.category' | transloco }}</label>
     <p-multiselect
@@ -59,7 +49,6 @@
       appendTo="body"
     />
   </div>
-
   <div class="filter-field">
     <label for="f-level">{{ 'cards.level' | transloco }}</label>
     <p-multiselect
@@ -77,70 +66,82 @@
       appendTo="body"
     />
   </div>
-
-  <div class="filter-field">
-    <label for="f-active">{{ 'cards.active' | transloco }}</label>
-    <p-multiselect
-      inputId="f-active"
-      [options]="yesNoOptions()"
-      optionLabel="label"
-      optionValue="value"
-      [ngModel]="filters().active"
-      (ngModelChange)="pick('active', $event, yesNoOptions())"
-      [placeholder]="'common.all' | transloco"
-      [showToggleAll]="false"
-      [maxSelectedLabels]="2"
-      [selectedItemsLabel]="'common.n_selected' | transloco"
-      [showClear]="true"
-      appendTo="body"
-    />
-  </div>
-
-  <div class="filter-field">
-    <label for="f-missing">{{ 'cards.missing_translation' | transloco }}</label>
-    <p-multiselect
-      inputId="f-missing"
-      [options]="languageOptions()"
-      optionLabel="label"
-      optionValue="value"
-      [ngModel]="filters().missing"
-      (ngModelChange)="pick('missing', $event, languageOptions())"
-      [placeholder]="'common.all' | transloco"
-      [showToggleAll]="false"
-      [maxSelectedLabels]="2"
-      [selectedItemsLabel]="'common.n_selected' | transloco"
-      [showClear]="true"
-      appendTo="body"
-    />
-  </div>
-
-  <div class="filter-field">
-    <label for="f-image">{{ 'cards.image' | transloco }}</label>
-    <p-multiselect
-      inputId="f-image"
-      [options]="imageOptions()"
-      optionLabel="label"
-      optionValue="value"
-      [ngModel]="filters().image"
-      (ngModelChange)="pick('image', $event, imageOptions())"
-      [placeholder]="'common.all' | transloco"
-      [showToggleAll]="false"
-      [maxSelectedLabels]="2"
-      [selectedItemsLabel]="'common.n_selected' | transloco"
-      [showClear]="true"
-      appendTo="body"
-    />
-  </div>
-
-  <span class="form-check">
-    <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
-    <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
-  </span>
-
-  @if (hasFilters()) {
-    <p-button class="clear-filters" [text]="true" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
+  <button pButton type="button" class="more-filters" severity="secondary" [outlined]="!moreOpen()" [attr.aria-expanded]="moreOpen()" (click)="moreOpen.set(!moreOpen())">
+    <i class="pi pi-sliders-h" pButtonIcon></i>
+    <span pButtonLabel>{{ 'cards.more_filters' | transloco }}@if (hiddenCount()) { ({{ hiddenCount() }})}</span>
+  </button>
+  @if (moreOpen()) {
+    <div class="more-filters-panel">
+    <div class="filter-field">
+      <label for="f-active">{{ 'cards.active' | transloco }}</label>
+      <p-multiselect
+        inputId="f-active"
+        [options]="yesNoOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="filters().active"
+        (ngModelChange)="pick('active', $event, yesNoOptions())"
+        [placeholder]="'common.all' | transloco"
+        [showToggleAll]="false"
+        [maxSelectedLabels]="2"
+        [selectedItemsLabel]="'common.n_selected' | transloco"
+        [showClear]="true"
+        appendTo="body"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="f-missing">{{ 'cards.missing_translation' | transloco }}</label>
+      <p-multiselect
+        inputId="f-missing"
+        [options]="languageOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="filters().missing"
+        (ngModelChange)="pick('missing', $event, languageOptions())"
+        [placeholder]="'common.all' | transloco"
+        [showToggleAll]="false"
+        [maxSelectedLabels]="2"
+        [selectedItemsLabel]="'common.n_selected' | transloco"
+        [showClear]="true"
+        appendTo="body"
+      />
+    </div>
+    <div class="filter-field">
+      <label for="f-image">{{ 'cards.image' | transloco }}</label>
+      <p-multiselect
+        inputId="f-image"
+        [options]="imageOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="filters().image"
+        (ngModelChange)="pick('image', $event, imageOptions())"
+        [placeholder]="'common.all' | transloco"
+        [showToggleAll]="false"
+        [maxSelectedLabels]="2"
+        [selectedItemsLabel]="'common.n_selected' | transloco"
+        [showClear]="true"
+        appendTo="body"
+      />
+    </div>
+    <span class="form-check filter-archived">
+      <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
+      <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
+    </span>
+    </div>
   }
 </section>
+
+@if (chips().length) {
+  <div class="filter-chips" [attr.aria-label]="'cards.active_filters' | transloco">
+    @for (c of chips(); track c.key) {
+      <span class="filter-chip">
+        {{ c.label | transloco }} : {{ c.value }}
+        <button type="button" [attr.aria-label]="('common.remove' | transloco) + ' ' + (c.label | transloco)" (click)="update(c.reset)"><i class="pi pi-times"></i></button>
+      </span>
+    }
+    <p-button class="clear-filters" [text]="true" size="small" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
+  </div>
+}
 
 <section class="cards-results">
   @switch (state().kind) {
@@ -159,34 +160,35 @@
             }
           </app-empty-state>
         } @else if (s.kind === 'ok') {
+          <p class="cards-count">{{ (s.count === 1 ? 'cards.count_one' : 'cards.count_other') | transloco: { n: s.count } }}</p>
           <p-table [value]="s.items" [rowHover]="true" styleClass="cards-table">
             <ng-template #header>
               <tr>
                 <th>{{ 'cards.code' | transloco }}</th>
                 <th>{{ 'cards.title' | transloco }}</th>
-                <th>{{ 'cards.category' | transloco }}</th>
                 <th>{{ 'cards.level' | transloco }}</th>
                 <th>{{ 'cards.translations' | transloco }}</th>
                 <th>{{ 'cards.status' | transloco }}</th>
-                <th>{{ 'cards.active' | transloco }}</th>
               </tr>
             </ng-template>
             <ng-template #body let-item>
               <tr class="card-row" tabindex="0" (click)="open(item)" (keydown.enter)="open(item)">
                 <td><a [routerLink]="['/c', ctx.slug(), 'cards', item.code]" (click)="$event.stopPropagation()">{{ item.code }}</a></td>
                 <td>
-                  {{ title(item) }}
+                  <span class="card-title">{{ title(item) }}</span>
                   @if (item.has_image) {
-                    <i class="pi pi-image" [attr.title]="'cards.with_image' | transloco"></i>
+                    <i class="pi pi-image card-has-image" [attr.title]="'cards.with_image' | transloco"></i>
+                  }
+                  @if (item.category) {
+                    <small class="card-category">{{ ctx.categoryName(item.category) }}</small>
                   }
                 </td>
-                <td>{{ ctx.categoryName(item.category) }}</td>
                 <td>{{ item.level }}</td>
                 <td><app-lang-badges [complete]="item.languages_complete" /></td>
-                <td><app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" /></td>
-                <td>
+                <td class="card-status-cell">
+                  <app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" />
                   @if (item.active) {
-                    <i class="pi pi-check" [attr.aria-label]="'common.yes' | transloco"></i>
+                    <span class="card-active-mark"><i class="pi pi-check-circle"></i> {{ 'cards.active' | transloco }}</span>
                   }
                 </td>
               </tr>

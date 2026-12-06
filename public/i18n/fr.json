@@ -198,7 +198,7 @@
     "lang_ok": "Traduit",
     "lang_missing": "Traduction manquante",
     "add": "Nouvelle carte",
-    "search": "Rechercher (code ou titre)",
+    "search": "Recherche",
     "filters": "Filtres",
     "status": "Statut",
     "category": "Catégorie",
@@ -253,7 +253,12 @@
     "change_status": "Changer de statut",
     "more_actions": "Autres actions",
     "unsaved": "Modifications non enregistrées",
-    "ref_hint_explained": "En gris : le texte de référence ({{lang}})"
+    "ref_hint_explained": "En gris : le texte de référence ({{lang}})",
+    "search_placeholder": "Code ou question…",
+    "more_filters": "Plus de filtres",
+    "active_filters": "Filtres actifs",
+    "count_one": "{{n}} carte",
+    "count_other": "{{n}} cartes"
   },
   "log": {
     "at": "Date",
