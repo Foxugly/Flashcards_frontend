@@ -237,6 +237,25 @@ export class AuthService {
     this.pending.set(null);
   }
 
+  /**
+   * Re-read the signed-in user (`me/`): counts such as owned/max collections
+   * change server-side (a transfer accepted, a limit raised). Never errors.
+   */
+  refreshUser(): Promise<void> {
+    if (!this.currentUser()) return Promise.resolve();
+    // An answer for a session that ended meanwhile (logout, other sign-in) is dropped.
+    const generation = this.generation;
+    return firstValueFrom(
+      this.http.get<MeResponse>(`${this.base}/me/`).pipe(
+        tap((res) => {
+          if (generation === this.generation) this.updateUser(res.user);
+        }),
+        map(() => undefined),
+        catchError(() => of(undefined)),
+      ),
+    );
+  }
+
   /** The profile changed on the server (`PATCH me/`): keep the signed-in user in sync. */
   updateUser(user: User): void {
     if (this.currentUser()) this.currentUser.set(user);

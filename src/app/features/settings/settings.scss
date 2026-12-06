@@ -10,3 +10,19 @@
   .form-field { display: grid; gap: var(--space-1, .25rem); }
   .form-check { display: inline-flex; align-items: center; gap: var(--space-2, .5rem); margin-right: var(--space-3, .75rem); }
 }
+
+.settings-subtitle {
+  font-size: 1.05rem;
+  margin: var(--space-5, 1.5rem) 0 var(--space-2, 0.5rem);
+}
+
+:host ::ng-deep .transfer-pending {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2, 0.5rem);
+  padding: var(--space-3, 0.75rem);
+  margin-bottom: var(--space-3, 0.75rem);
+  border: 1px dashed var(--p-primary-color);
+  border-radius: 0.5rem;
+}

@@ -31,6 +31,10 @@ export const API_ERROR_CODES = [
   'invalid_roles',
   'invalid_translations',
   'member_not_found',
+  'collection_limit_reached',
+  'transfer_pending',
+  'not_a_moderator',
+  'no_pending_transfer',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

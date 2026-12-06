@@ -39,7 +39,8 @@
       "logout": "Sign out",
       "menu_aria": "User menu",
       "sign_in": "Sign in",
-      "profile": "My profile"
+      "profile": "My profile",
+      "accounts": "Accounts"
     }
   },
   "footer": {
@@ -103,7 +104,14 @@
     "owner_email": "Owner's email address",
     "max_level": "Maximum level",
     "languages": "Content languages (the first is the reference)",
-    "name": "Name"
+    "name": "Name",
+    "quota": "You own {{owned}} / {{limit}} collection(s).",
+    "quota_reached": "limit reached: ask the administrator to raise it.",
+    "transfers": "Transfer offers",
+    "transfer_offer": "{{from}} offers you the ownership of “{{name}}”.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "owner_hint": "Empty = you are the owner."
   },
   "roles": {
     "owner": "Owner",
@@ -141,7 +149,11 @@
     "invalid_status": "Invalid status: check the key and the colour.",
     "invalid_roles": "Invalid choice of roles.",
     "invalid_translations": "Invalid texts.",
-    "member_not_found": "This member no longer exists."
+    "member_not_found": "This member no longer exists.",
+    "collection_limit_reached": "You have reached your collection limit.",
+    "transfer_pending": "A transfer is already waiting for an answer.",
+    "not_a_moderator": "The collection can only go to a moderator.",
+    "no_pending_transfer": "No pending transfer."
   },
   "account": {
     "register_title": "Create an account",
@@ -254,7 +266,6 @@
   },
   "settings": {
     "saved": "Saved",
-    "tab_general": "General",
     "tab_members": "Members",
     "tab_categories": "Categories",
     "tab_statuses": "Statuses",
@@ -277,9 +288,25 @@
     "roles": "Who may do it",
     "button": "Button",
     "roles_owner_moderator": "Owner and moderators",
-    "roles_owner": "Owner only"
+    "roles_owner": "Owner only",
+    "tab_options": "Options",
+    "tab_workflow": "Statuses and workflow",
+    "transfer": "Transfer ownership",
+    "transfer_confirm": "Offer this moderator to become the owner? The transfer takes effect once they accept; you will then be a moderator.",
+    "transfer_pending": "Ownership transfer offered to {{email}}, waiting for their answer.",
+    "transfer_cancel": "Cancel the transfer"
   },
   "profile": {
     "change_password": "Change password"
+  },
+  "admin": {
+    "accounts_title": "Accounts",
+    "search": "Search an email address",
+    "search_button": "Search",
+    "name": "Name",
+    "confirmed": "Confirmed",
+    "collections": "Collections (owned / limit)",
+    "limit": "Limit",
+    "none": "No account found"
   }
 }

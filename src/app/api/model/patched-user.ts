@@ -23,6 +23,8 @@ export interface PatchedUser {
     readonly is_superuser?: boolean;
     readonly mfa_enabled?: boolean;
     readonly memberships?: Array<Membership>;
+    readonly max_collections?: number;
+    readonly owned_collections?: number;
 }
 
 

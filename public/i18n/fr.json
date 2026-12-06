@@ -39,7 +39,8 @@
       "logout": "Déconnexion",
       "menu_aria": "Menu utilisateur",
       "sign_in": "Se connecter",
-      "profile": "Mon profil"
+      "profile": "Mon profil",
+      "accounts": "Comptes"
     }
   },
   "footer": {
@@ -103,7 +104,14 @@
     "owner_email": "Adresse e-mail du propriétaire",
     "max_level": "Niveau maximum",
     "languages": "Langues du contenu (la première est la référence)",
-    "name": "Nom"
+    "name": "Nom",
+    "quota": "Vous possédez {{owned}} / {{limit}} collection(s).",
+    "quota_reached": "limite atteinte : demandez à l'administrateur de l'augmenter.",
+    "transfers": "Propositions de transfert",
+    "transfer_offer": "{{from}} vous propose de devenir propriétaire de « {{name}} ».",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "owner_hint": "Vide = vous en êtes le propriétaire."
   },
   "roles": {
     "owner": "Propriétaire",
@@ -141,7 +149,11 @@
     "invalid_status": "Statut invalide : vérifiez la clé et la couleur.",
     "invalid_roles": "Choix des rôles invalide.",
     "invalid_translations": "Textes invalides.",
-    "member_not_found": "Ce membre n'existe plus."
+    "member_not_found": "Ce membre n'existe plus.",
+    "collection_limit_reached": "Vous avez atteint votre limite de collections.",
+    "transfer_pending": "Un transfert attend déjà une réponse.",
+    "not_a_moderator": "La collection ne peut être transférée qu'à un modérateur.",
+    "no_pending_transfer": "Aucun transfert en attente."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -254,7 +266,6 @@
   },
   "settings": {
     "saved": "Enregistré",
-    "tab_general": "Général",
     "tab_members": "Membres",
     "tab_categories": "Catégories",
     "tab_statuses": "Statuts",
@@ -277,9 +288,25 @@
     "roles": "Qui peut le faire",
     "button": "Bouton",
     "roles_owner_moderator": "Propriétaire et modérateurs",
-    "roles_owner": "Propriétaire seul"
+    "roles_owner": "Propriétaire seul",
+    "tab_options": "Options",
+    "tab_workflow": "Statuts et workflow",
+    "transfer": "Transférer la propriété",
+    "transfer_confirm": "Proposer à ce modérateur de devenir propriétaire ? Le transfert sera effectif quand il l'aura accepté ; vous deviendrez alors modérateur.",
+    "transfer_pending": "Transfert de propriété proposé à {{email}}, en attente de sa réponse.",
+    "transfer_cancel": "Annuler le transfert"
   },
   "profile": {
     "change_password": "Changer de mot de passe"
+  },
+  "admin": {
+    "accounts_title": "Comptes",
+    "search": "Rechercher une adresse e-mail",
+    "search_button": "Rechercher",
+    "name": "Nom",
+    "confirmed": "Confirmé",
+    "collections": "Collections (possédées / limite)",
+    "limit": "Limite",
+    "none": "Aucun compte trouvé"
   }
 }
