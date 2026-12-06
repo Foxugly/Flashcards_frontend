@@ -33,6 +33,8 @@ import { TransferPropose } from '../model/models';
 import { TransitionIn } from '../model/models';
 import { TransitionOut } from '../model/models';
 import { TransitionRequest } from '../model/models';
+import { TranslateRequest } from '../model/models';
+import { TranslateResponse } from '../model/models';
 
 
 import { Configuration }                                     from '../configuration';
@@ -98,6 +100,11 @@ export interface CardsTransitionRequestParams {
     code: string;
     slug: string;
     transitionRequest: TransitionRequest;
+}
+
+export interface CardsTranslateRequestParams {
+    slug: string;
+    translateRequest: TranslateRequest;
 }
 
 export interface CardsUpdateRequestParams {
@@ -301,6 +308,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsTransition(requestParameters: CardsTransitionRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
+     * Translate a card\&#39;s texts with Claude, in the context of the collection (its name and description). Nothing is saved.
+     * @endpoint post /api/v1/collections/{slug}/translate/
+* @param requestParameters
+     */
+    cardsTranslate(requestParameters: CardsTranslateRequestParams, extraHttpRequestParams?: any): Observable<TranslateResponse>;
 
     /**
      * 

@@ -55,5 +55,8 @@ export * from './transition-in';
 export * from './transition-out';
 export * from './transition-request';
 export * from './transition-text';
+export * from './translate-request';
+export * from './translate-response';
+export * from './translate-texts';
 export * from './ui-language-enum';
 export * from './user';

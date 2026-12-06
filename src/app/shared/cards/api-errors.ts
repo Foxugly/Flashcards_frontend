@@ -10,6 +10,10 @@ export const API_ERROR_CODES = [
   'invalid_code_prefix',
   'number_taken',
   'invalid_number',
+  'ai_not_configured',
+  'ai_unavailable',
+  'ai_refused',
+  'ai_bad_output',
   'invalid_reference',
   'language_not_in_collection',
   'category_not_in_collection',
@@ -50,7 +54,9 @@ const KNOWN = new Set<string>(API_ERROR_CODES);
 export function apiErrorKey(err: unknown): string {
   if (!(err instanceof HttpErrorResponse)) return 'errors.generic';
   if (err.status === 429) return 'errors.throttled';
-  if (err.status === 0 || err.status >= 500) return 'errors.network';
+  // A known code wins, even on a 5xx (the AI errors are 502/503 with a code).
   const code = err.error?.code;
-  return typeof code === 'string' && KNOWN.has(code) ? `errors.${code}` : 'errors.generic';
+  if (typeof code === 'string' && KNOWN.has(code)) return `errors.${code}`;
+  if (err.status === 0 || err.status >= 500) return 'errors.network';
+  return 'errors.generic';
 }

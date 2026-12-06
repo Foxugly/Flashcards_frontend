@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { ConfirmationService } from '@openng/optimus-ui/api';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
@@ -95,6 +96,51 @@ describe('CardEditorComponent', () => {
     expect(el(fixture).querySelector('.card-transitions')).toBeNull();
     const labels = statusMenu(fixture).map((b) => b.textContent!.trim());
     expect(labels).toEqual(['Valider', 'Brouillon']);
+  });
+
+  it('« Traduire avec Claude » fills the language being edited from the reference texts, unsaved', async () => {
+    const { fixture, http, editor } = await loaded();
+    expect(el(fixture).querySelector('.ai-translate')).toBeNull(); // editing the reference language
+    (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    button(fixture, '.ai-translate').click();
+    const req = http.expectOne(`${API}/api/v1/collections/wp/translate/`);
+    expect(req.request.body).toEqual({
+      source: 'fr',
+      target: 'nl',
+      texts: { title: 'Faute', content: 'Texte', explanation: '', sanction: '' },
+      answers: ['Oui'],
+    });
+    req.flush({ texts: { title: 'Fout', content: 'Tekst', explanation: '', sanction: '' }, answers: ['Ja'] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((el(fixture).querySelector('#card-title-nl') as HTMLInputElement).value).toBe('Fout');
+    expect((el(fixture).querySelector('#answer-0-nl') as HTMLInputElement).value).toBe('Ja');
+    expect(editor().hasUnsavedChanges()).toBe(true);
+  });
+
+  it('asks before replacing texts already written in that language', async () => {
+    const { fixture, http } = await loaded();
+    const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(() => TestBed.inject(ConfirmationService));
+    (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    type(fixture, '#card-title-nl', 'Mijn vertaling');
+    button(fixture, '.ai-translate').click();
+    expect(confirm).toHaveBeenCalled();
+    http.expectNone(`${API}/api/v1/collections/wp/translate/`);
+  });
+
+  it('shows why the translation failed', async () => {
+    const { fixture, http } = await loaded();
+    (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    button(fixture, '.ai-translate').click();
+    http
+      .expectOne(`${API}/api/v1/collections/wp/translate/`)
+      .flush({ code: 'ai_not_configured', detail: 'x' }, { status: 503, statusText: 'Unavailable' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el(fixture).textContent).toContain('pas configurée');
   });
 
   it('the eye button opens the card in a demo modal', async () => {

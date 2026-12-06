@@ -69,6 +69,8 @@ export class CardEditorComponent {
   protected readonly errorKey = signal<string | null>(null);
   protected readonly view = signal<'content' | 'history'>('content');
   protected readonly statusMenuOpen = signal(false);
+  /** A Claude translation is on its way (the form stays editable). */
+  protected readonly translating = signal(false);
   protected readonly moreOpen = signal(false);
   protected readonly lang = signal<string>('');
   /** Demo modal (eye button). */
@@ -148,6 +150,58 @@ export class CardEditorComponent {
     }
     this.model.level = value;
     this.touched();
+  }
+
+  /** Claude translates the reference texts into the language being edited; nothing is saved. */
+  protected translate(): void {
+    const target = this.targetLang();
+    const t = this.model.texts[target];
+    const written = !!t && (Object.values(t).some((v) => v.trim()) || this.model.answers.some((a) => a.texts[target]?.text.trim()));
+    if (!written) {
+      this.runTranslation(target);
+      return;
+    }
+    this.confirm.confirm({
+      header: this.i18n.translate('cards.ai_translate', { from: this.reference().toUpperCase() }),
+      message: this.i18n.translate('cards.ai_replace_confirm', { lang: target.toUpperCase() }),
+      acceptLabel: this.i18n.translate('common.confirm'),
+      rejectLabel: this.i18n.translate('common.cancel'),
+      accept: () => this.runTranslation(target),
+    });
+  }
+
+  private runTranslation(target: string): void {
+    const ref = this.reference();
+    const src = this.model.texts[ref];
+    this.errorKey.set(null);
+    this.translating.set(true);
+    this.api
+      .cardsTranslate({
+        slug: this.ctx.slug(),
+        translateRequest: {
+          source: ref,
+          target,
+          texts: { title: src.title, content: src.content, explanation: src.explanation, sanction: src.sanction },
+          answers: this.model.answers.map((a) => a.texts[ref]?.text ?? ''),
+        },
+      })
+      .subscribe({
+        next: (out) => {
+          this.translating.set(false);
+          const texts = this.model.texts[target];
+          if (!texts) return; // the collection dropped that language meanwhile
+          Object.assign(texts, out.texts);
+          out.answers.forEach((text, i) => {
+            const answer = this.model.answers[i];
+            if (answer?.texts[target]) answer.texts[target].text = text;
+          });
+          this.touched();
+        },
+        error: (err: unknown) => {
+          this.translating.set(false);
+          this.errorKey.set(apiErrorKey(err));
+        },
+      });
   }
 
   protected toggleHistory(): void {

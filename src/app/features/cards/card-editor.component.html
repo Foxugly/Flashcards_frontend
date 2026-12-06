@@ -98,6 +98,7 @@
         </div>
         @if (targetLang() !== reference()) {
           <small class="meta-hint">{{ 'cards.ref_hint_explained' | transloco: { lang: reference().toUpperCase() } }}</small>
+          <p-button class="ai-translate" icon="pi pi-sparkles" severity="help" [outlined]="true" size="small" [label]="'cards.ai_translate' | transloco: { from: reference().toUpperCase() }" [loading]="translating()" [disabled]="busy() || translating()" (onClick)="translate()" />
         }
       </div>
 

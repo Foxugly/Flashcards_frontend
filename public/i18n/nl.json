@@ -161,7 +161,11 @@
     "invalid_reference": "De verwijzing telt hoogstens 100 tekens.",
     "invalid_code_prefix": "Het prefix telt 1 tot 10 hoofdletters of cijfers.",
     "number_taken": "Dit kaartnummer is al in gebruik.",
-    "invalid_number": "Een kaartnummer begint bij 1."
+    "invalid_number": "Een kaartnummer begint bij 1.",
+    "ai_not_configured": "Vertalen met Claude is niet geconfigureerd op deze server.",
+    "ai_unavailable": "Claude antwoordt momenteel niet. Probeer het zo meteen opnieuw.",
+    "ai_refused": "Claude weigerde deze kaart te vertalen.",
+    "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -261,7 +265,9 @@
     "more_filters": "Meer filters",
     "active_filters": "Actieve filters",
     "count_one": "{{n}} kaart",
-    "count_other": "{{n}} kaarten"
+    "count_other": "{{n}} kaarten",
+    "ai_translate": "Vertalen met Claude vanuit {{from}}",
+    "ai_replace_confirm": "De reeds geschreven {{lang}}-teksten vervangen door de vertaling van Claude? Niets wordt bewaard vóór « Opslaan »."
   },
   "log": {
     "at": "Datum",
