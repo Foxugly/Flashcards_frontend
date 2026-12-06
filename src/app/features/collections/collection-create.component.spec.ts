@@ -1,0 +1,72 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { CollectionCreateComponent } from './collection-create.component';
+
+@Component({ template: '' })
+class Stub {}
+
+async function setup() {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({
+    providers: featureTestProviders([
+      { path: 'collections/new', component: CollectionCreateComponent },
+      { path: 'c/:slug', component: Stub },
+    ]),
+  });
+  const harness = await RouterTestingHarness.create();
+  await harness.navigateByUrl('/collections/new', CollectionCreateComponent);
+  const fixture = harness.fixture as ComponentFixture<unknown>;
+  fixture.detectChanges();
+  return { fixture, http: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
+}
+
+function type(fixture: ComponentFixture<unknown>, id: string, value: string) {
+  const input = fixture.nativeElement.querySelector(id) as HTMLInputElement;
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+}
+
+describe('CollectionCreateComponent', () => {
+  async function fillAndSubmit(fixture: ComponentFixture<unknown>) {
+    type(fixture, '#col-slug', 'reglement-wp');
+    type(fixture, '#col-prefix', 'WP');
+    type(fixture, '#col-owner', 'owner@x.be');
+    type(fixture, '#col-name-fr', 'Règlement WP');
+    type(fixture, '#col-name-nl', 'WP-reglement');
+    fixture.detectChanges();
+    (fixture.nativeElement.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+  }
+
+  it('creates the collection (default languages fr, nl, en) and opens it', async () => {
+    const { fixture, http, router } = await setup();
+    await fillAndSubmit(fixture);
+    const req = http.expectOne(`${API}/api/v1/collections/`);
+    expect(req.request.body).toEqual({
+      slug: 'reglement-wp',
+      code_prefix: 'WP',
+      owner_email: 'owner@x.be',
+      languages: ['fr', 'nl', 'en'],
+      max_level: 3,
+      translations: { fr: { name: 'Règlement WP' }, nl: { name: 'WP-reglement' } },
+    });
+    req.flush({ slug: 'reglement-wp' }, { status: 201, statusText: 'Created' });
+    await fixture.whenStable();
+    expect(router.url).toBe('/c/reglement-wp');
+  });
+
+  it('shows the translated error of the API', async () => {
+    const { fixture, http } = await setup();
+    await fillAndSubmit(fixture);
+    http
+      .expectOne(`${API}/api/v1/collections/`)
+      .flush({ code: 'user_not_found', detail: 'x' }, { status: 400, statusText: 'Bad Request' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Aucun compte confirmé avec cette adresse');
+  });
+});

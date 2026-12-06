@@ -95,7 +95,15 @@
     "title": "My collections",
     "add": "New collection",
     "empty_title": "You are not a member of any collection",
-    "empty_subtitle": "A collection owner can add you as a moderator."
+    "empty_subtitle": "A collection owner can add you as a moderator.",
+    "slug": "Identifier (in the URL)",
+    "slug_hint": "Lowercase letters, digits and dashes, e.g. reglement-wp.",
+    "code_prefix": "Code prefix",
+    "code_prefix_hint": "Uppercase letters and digits, e.g. WP → WP-001.",
+    "owner_email": "Owner's email address",
+    "max_level": "Maximum level",
+    "languages": "Content languages (the first is the reference)",
+    "name": "Name"
   },
   "roles": {
     "owner": "Owner",

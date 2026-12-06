@@ -95,7 +95,15 @@
     "title": "Mijn collecties",
     "add": "Nieuwe collectie",
     "empty_title": "U bent van geen enkele collectie lid",
-    "empty_subtitle": "De eigenaar van een collectie kan u als moderator toevoegen."
+    "empty_subtitle": "De eigenaar van een collectie kan u als moderator toevoegen.",
+    "slug": "Identificatie (in de URL)",
+    "slug_hint": "Kleine letters, cijfers en streepjes, bv. reglement-wp.",
+    "code_prefix": "Voorvoegsel van de codes",
+    "code_prefix_hint": "Hoofdletters en cijfers, bv. WP → WP-001.",
+    "owner_email": "E-mailadres van de eigenaar",
+    "max_level": "Maximumniveau",
+    "languages": "Talen van de inhoud (de eerste is de referentie)",
+    "name": "Naam"
   },
   "roles": {
     "owner": "Eigenaar",

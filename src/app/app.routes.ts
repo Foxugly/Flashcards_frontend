@@ -1,4 +1,6 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
+import { AuthService } from './core/auth/auth.service';
 import { authGuard, mfaPendingGuard } from './core/auth/auth.guard';
 import { mfaLeaveGuard } from './features/auth/mfa/mfa-leave.guard';
 import { MainLayoutComponent } from './core/layout/main-layout/main-layout.component';
@@ -17,6 +19,13 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/collections/collections-list.component').then((m) => m.CollectionsListComponent),
         data: { titleKey: 'collections.title' },
+      },
+      {
+        path: 'collections/new',
+        canActivate: [() => !!inject(AuthService).user()?.is_superuser || inject(Router).parseUrl('/collections')],
+        loadComponent: () =>
+          import('./features/collections/collection-create.component').then((m) => m.CollectionCreateComponent),
+        data: { titleKey: 'collections.add' },
       },
     ],
   },

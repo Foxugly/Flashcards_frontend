@@ -95,7 +95,15 @@
     "title": "Mes collections",
     "add": "Nouvelle collection",
     "empty_title": "Vous n'êtes membre d'aucune collection",
-    "empty_subtitle": "Le propriétaire d'une collection peut vous ajouter comme modérateur."
+    "empty_subtitle": "Le propriétaire d'une collection peut vous ajouter comme modérateur.",
+    "slug": "Identifiant (dans l'URL)",
+    "slug_hint": "Lettres minuscules, chiffres et tirets, ex. reglement-wp.",
+    "code_prefix": "Préfixe des codes",
+    "code_prefix_hint": "Majuscules et chiffres, ex. WP → WP-001.",
+    "owner_email": "Adresse e-mail du propriétaire",
+    "max_level": "Niveau maximum",
+    "languages": "Langues du contenu (la première est la référence)",
+    "name": "Nom"
   },
   "roles": {
     "owner": "Propriétaire",
