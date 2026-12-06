@@ -1,0 +1,36 @@
+<app-auth-card icon="pi pi-user-plus" [title]="'account.register_title' | transloco">
+  @if (sent()) {
+    <p-message severity="success" [text]="'account.register_sent' | transloco" />
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" class="account-form">
+      @if (errorKey(); as key) {
+        <p-message severity="error" [text]="key | transloco" role="alert" />
+      }
+      <div class="account-field">
+        <label for="reg-email">{{ 'login.email' | transloco }}</label>
+        <input pInputText id="reg-email" type="email" formControlName="email" autocomplete="email" />
+      </div>
+      <div class="account-field">
+        <label for="reg-first-name">{{ 'account.first_name' | transloco }}</label>
+        <input pInputText id="reg-first-name" formControlName="first_name" autocomplete="given-name" />
+      </div>
+      <div class="account-field">
+        <label for="reg-last-name">{{ 'account.last_name' | transloco }}</label>
+        <input pInputText id="reg-last-name" formControlName="last_name" autocomplete="family-name" />
+      </div>
+      <div class="account-field">
+        <label for="reg-password">{{ 'login.password' | transloco }}</label>
+        <p-password inputId="reg-password" formControlName="password" [toggleMask]="true" [feedback]="false" autocomplete="new-password" />
+      </div>
+      <div class="account-field">
+        <label for="reg-password2">{{ 'account.password_again' | transloco }}</label>
+        <p-password inputId="reg-password2" formControlName="password2" [toggleMask]="true" [feedback]="false" autocomplete="new-password" />
+      </div>
+      <div #captcha></div>
+      <p-button type="submit" [label]="'account.register_submit' | transloco" icon="pi pi-user-plus" [loading]="loading()" styleClass="account-submit" />
+    </form>
+  }
+</app-auth-card>
+<p class="account-below">
+  {{ 'account.have_account' | transloco }} <a routerLink="/login">{{ 'login.submit' | transloco }}</a>
+</p>

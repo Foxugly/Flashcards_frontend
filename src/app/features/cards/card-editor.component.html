@@ -1,0 +1,167 @@
+<app-page-header [title]="isNew() ? ('cards.add' | transloco) : (code() ?? '')" icon="pi-file-edit">
+  <a slot="left" [routerLink]="['/c', ctx.slug()]"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
+  @if (card(); as c) {
+    <app-status-tag slot="title-after" [label]="ctx.statusName(c.status)" [color]="c.status.color" />
+  }
+</app-page-header>
+
+@if (loadFailed()) {
+  <p-message severity="error" [text]="'cards.not_found' | transloco" role="alert" />
+} @else if (!isNew() && !card()) {
+  <p-skeleton height="12rem" />
+} @else {
+  @if (errorKey(); as key) {
+    <p-message severity="error" [text]="key | transloco" role="alert" class="card-error" />
+  }
+
+  @if (card(); as c) {
+    <section class="card-actions">
+      @if (c.archived) {
+        <p-message severity="warn" [text]="'cards.is_archived' | transloco" />
+        @if (ctx.isOwner()) {
+          <p-button icon="pi pi-replay" [label]="'cards.restore' | transloco" (onClick)="restore()" [disabled]="busy()" />
+        }
+      } @else {
+        <div class="card-transitions">
+          @for (t of transitions(); track t.id) {
+            <p-button [label]="transitionLabel(t)" icon="pi pi-arrow-right" [outlined]="true" [disabled]="busy() || dirty()" (onClick)="takeTransition(t)" />
+          }
+        </div>
+        <span class="form-check card-active">
+          <p-toggleswitch
+            inputId="card-active"
+            [ngModel]="c.active"
+            (ngModelChange)="setActive($event)"
+            [disabled]="busy() || dirty() || (!c.status.allows_active && !c.active)"
+          />
+          <label for="card-active">{{ 'cards.active' | transloco }}</label>
+          @if (!c.status.allows_active) {
+            <small class="meta-hint">{{ 'cards.active_needs_status' | transloco }}</small>
+          }
+        </span>
+        <p-button icon="pi pi-box" severity="secondary" [text]="true" [label]="'cards.archive' | transloco" (onClick)="archive()" [disabled]="busy() || dirty()" />
+      }
+      @if (dirty()) {
+        <small class="meta-hint">{{ 'cards.save_first' | transloco }}</small>
+      }
+    </section>
+
+    <nav class="card-views">
+      <button type="button" [class.is-active]="view() === 'content'" (click)="view.set('content')">{{ 'cards.content_tab' | transloco }}</button>
+      <button type="button" [class.is-active]="view() === 'history'" (click)="view.set('history')">{{ 'cards.history_tab' | transloco }}</button>
+    </nav>
+  }
+
+  @if (view() === 'history' && card()) {
+    <app-card-history [code]="code()!" />
+  } @else {
+    <form class="card-form" (ngSubmit)="save()">
+      <!-- Locked while a call is in flight: the answer replaces the form. -->
+      <fieldset class="card-lock" [disabled]="busy()">
+      <div class="card-meta">
+        @if (ctx.isOwner() && !isNew()) {
+          <div class="form-field">
+            <label for="card-code">{{ 'cards.code' | transloco }}</label>
+            <input pInputText id="card-code" name="code" [(ngModel)]="model.code" (ngModelChange)="touched()" maxlength="20" />
+          </div>
+        }
+        <div class="form-field">
+          <label for="card-category">{{ 'cards.category' | transloco }}</label>
+          <p-select inputId="card-category" name="category" [options]="categoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [(ngModel)]="model.category" (ngModelChange)="touched()" />
+        </div>
+        <div class="form-field">
+          <label for="card-level">{{ 'cards.level' | transloco }}</label>
+          <p-select inputId="card-level" name="level" [options]="levelOptions()" optionLabel="label" optionValue="value" [(ngModel)]="model.level" (ngModelChange)="touched()" />
+        </div>
+      </div>
+
+      <div class="lang-bar">
+        <div class="lang-pick" role="group" [attr.aria-label]="'cards.language' | transloco">
+          @for (l of languages(); track l) {
+            @if (mode() === 'tabs' || l !== reference()) {
+              <button type="button" [attr.data-lang]="l" [class.is-active]="l === targetLang()" (click)="lang.set(l)">
+                {{ l.toUpperCase() }}
+                @if (missing(l)) {
+                  <span class="lang-missing" [attr.title]="'cards.lang_missing' | transloco">•</span>
+                }
+              </button>
+            }
+          }
+        </div>
+        <div class="mode-pick" role="group" [attr.aria-label]="'cards.display' | transloco">
+          <button type="button" [class.is-active]="mode() === 'tabs'" (click)="setMode('tabs')">{{ 'cards.mode_tabs' | transloco }}</button>
+          <button type="button" [class.is-active]="mode() === 'side'" (click)="setMode('side')" [disabled]="languages().length < 2">{{ 'cards.mode_side' | transloco }}</button>
+        </div>
+      </div>
+
+      <div class="card-texts" [class.is-side]="mode() === 'side'">
+        @if (mode() === 'side') {
+          <div class="card-texts__ref" [attr.aria-label]="'cards.reference' | transloco">
+            <h3>{{ reference().toUpperCase() }} · {{ 'cards.reference' | transloco }}</h3>
+            <p class="ref-title">{{ model.texts[reference()].title }}</p>
+            <p class="ref-text">{{ model.texts[reference()].content }}</p>
+            <p class="ref-text ref-text--muted">{{ model.texts[reference()].explanation }}</p>
+          </div>
+        }
+        @if (model.texts[targetLang()]; as t) {
+          <div class="card-texts__edit">
+            <div class="form-field">
+              <label [for]="'card-title-' + targetLang()">{{ 'cards.title' | transloco }} ({{ targetLang().toUpperCase() }})</label>
+              <input pInputText [id]="'card-title-' + targetLang()" [name]="'title-' + targetLang()" [(ngModel)]="t.title" (ngModelChange)="touched()" maxlength="250" />
+            </div>
+            <div class="form-field">
+              <label [for]="'card-content-' + targetLang()">{{ 'cards.content' | transloco }}</label>
+              <textarea pTextarea [id]="'card-content-' + targetLang()" [name]="'content-' + targetLang()" rows="6" [(ngModel)]="t.content" (ngModelChange)="touched()"></textarea>
+            </div>
+            <div class="form-field">
+              <label [for]="'card-explanation-' + targetLang()">{{ 'cards.explanation' | transloco }}</label>
+              <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="4" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>
+            </div>
+          </div>
+        }
+      </div>
+
+      <fieldset class="card-answers">
+        <legend>{{ 'cards.answers' | transloco }} ({{ targetLang().toUpperCase() }})</legend>
+        @for (a of model.answers; track $index; let i = $index, first = $first, last = $last) {
+          <div class="answer-row">
+            <span class="form-check">
+              <p-checkbox [inputId]="'answer-correct-' + i" [name]="'correct-' + i" [binary]="true" [(ngModel)]="a.is_correct" (ngModelChange)="touched()" />
+              <label [for]="'answer-correct-' + i">{{ 'cards.correct' | transloco }}</label>
+            </span>
+            <div class="answer-text">
+              @if (mode() === 'side') {
+                <small class="ref-text--muted">{{ a.texts[reference()].text }}</small>
+              }
+              <input pInputText [id]="'answer-' + i + '-' + targetLang()" [name]="'answer-' + i + '-' + targetLang()" [attr.aria-label]="('cards.answer' | transloco) + ' ' + (i + 1)" [(ngModel)]="a.texts[targetLang()].text" (ngModelChange)="touched()" maxlength="500" />
+            </div>
+            <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first" (onClick)="moveAnswer(i, -1)" />
+            <p-button icon="pi pi-arrow-down" [text]="true" [ariaLabel]="'cards.move_down' | transloco" [disabled]="last" (onClick)="moveAnswer(i, 1)" />
+            <p-button icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'common.remove' | transloco" (onClick)="removeAnswer(i)" />
+          </div>
+        }
+        <p-button icon="pi pi-plus" [text]="true" [label]="'cards.add_answer' | transloco" (onClick)="addAnswer()" />
+      </fieldset>
+
+      @if (card(); as c) {
+        <fieldset class="card-image">
+          <legend>{{ 'cards.image' | transloco }}</legend>
+          @if (c.image_url) {
+            <img [src]="c.image_url" [alt]="'cards.image' | transloco" />
+            <p-button icon="pi pi-trash" severity="danger" [text]="true" [label]="'common.remove' | transloco" (onClick)="removeImage()" [disabled]="busy() || dirty() || c.archived" />
+          }
+          <label class="p-button p-button-outlined image-upload" [class.p-disabled]="busy() || dirty() || c.archived">
+            <i class="pi pi-upload"></i> {{ 'cards.upload_image' | transloco }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="uploadImage($event)" [disabled]="busy() || dirty() || c.archived" />
+          </label>
+          <small class="meta-hint">{{ 'cards.image_hint' | transloco }}</small>
+        </fieldset>
+      }
+
+      </fieldset>
+      <div class="card-save-row">
+        <p-button type="submit" class="card-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!dirty() && !isNew()" />
+      </div>
+    </form>
+  }
+}

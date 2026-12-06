@@ -1,0 +1,132 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { Type } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+
+import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { loadedContext } from '../../../testing/collection-context.testing';
+import { CategoriesSettingsComponent } from './categories-settings.component';
+import { GeneralSettingsComponent } from './general-settings.component';
+import { MembersSettingsComponent } from './members-settings.component';
+import { SettingsComponent } from './settings.component';
+import { StatusesSettingsComponent } from './statuses-settings.component';
+import { TransitionsSettingsComponent } from './transitions-settings.component';
+
+const BASE = `${API}/api/v1/collections/wp`;
+const bad = (code: string) => [{ code, detail: 'x' }, { status: 400, statusText: 'Bad Request' }] as const;
+
+async function setup<T>(component: Type<T>, role: 'owner' | 'moderator' = 'owner') {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({ providers: [...featureTestProviders(), loadedContext(role)] });
+  vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
+    c.accept?.();
+    return TestBed.inject(ConfirmationService);
+  });
+  const fixture = TestBed.createComponent(component);
+  fixture.detectChanges();
+  await fixture.whenStable(); // template-driven ngModel binds asynchronously
+  fixture.detectChanges();
+  return { fixture, http: TestBed.inject(HttpTestingController) };
+}
+
+const el = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement;
+
+function type(f: ComponentFixture<unknown>, selector: string, value: string) {
+  const input = el(f).querySelector(selector) as HTMLInputElement;
+  input.value = value;
+  input.dispatchEvent(new Event('input'));
+  f.detectChanges();
+}
+
+function click(f: ComponentFixture<unknown>, selector: string) {
+  (el(f).querySelector(`${selector} button, button${selector}`) as HTMLButtonElement).click();
+  f.detectChanges();
+}
+
+async function settle(f: ComponentFixture<unknown>) {
+  await f.whenStable();
+  f.detectChanges();
+}
+
+describe('SettingsComponent', () => {
+  it('is reserved to the owner', async () => {
+    const { fixture } = await setup(SettingsComponent, 'moderator');
+    expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
+  });
+});
+
+describe('GeneralSettingsComponent', () => {
+  it('saves the names and the maximum level', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    type(fixture, '#gen-name-nl', 'WP-reglement');
+    click(fixture, '.settings-save');
+    const req = http.expectOne(`${BASE}/`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body.translations.nl).toEqual({ name: 'WP-reglement', description: '' });
+    expect(req.request.body.max_level).toBe(3);
+    expect(req.request.body.languages).toEqual(['fr', 'nl', 'en']);
+  });
+});
+
+describe('MembersSettingsComponent', () => {
+  it('lists members and adds one by email; shows user_not_found', async () => {
+    const { fixture, http } = await setup(MembersSettingsComponent);
+    http.expectOne(`${BASE}/members/`).flush([{ id: 1, email: 'o@x.be', first_name: '', last_name: '', role: 'owner', created_at: '' }]);
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('o@x.be');
+    type(fixture, '#member-email', 'ghost@x.be');
+    click(fixture, '.member-add');
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === `${BASE}/members/`);
+    expect(req.request.body).toEqual({ email: 'ghost@x.be' });
+    req.flush(...bad('user_not_found'));
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('Aucun compte confirmé');
+  });
+});
+
+describe('CategoriesSettingsComponent', () => {
+  it('adds a category and explains category_in_use on delete', async () => {
+    const { fixture, http } = await setup(CategoriesSettingsComponent);
+    type(fixture, '#cat-new-fr', 'Penalty');
+    click(fixture, '.category-add');
+    const req = http.expectOne(`${BASE}/categories/`);
+    expect(req.request.body).toEqual({ translations: { fr: { name: 'Penalty' } }, sort_order: 1 });
+    req.flush({ id: 8, sort_order: 1, name: { fr: 'Penalty' } }, { status: 201, statusText: 'Created' });
+    await settle(fixture);
+    http.match(() => true).forEach((r) => r.flush([]));
+    click(fixture, '.category-delete');
+    http.expectOne(`${BASE}/categories/7/`).flush(...bad('category_in_use'));
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('Des cartes utilisent encore cette catégorie');
+  });
+});
+
+describe('StatusesSettingsComponent', () => {
+  it('turns activation off (after a warning) and explains a refused delete', async () => {
+    const { fixture, http } = await setup(StatusesSettingsComponent);
+    (el(fixture).querySelector('#status-active-validated') as HTMLInputElement).click();
+    fixture.detectChanges();
+    const req = http.expectOne(`${BASE}/statuses/validated/`);
+    expect(req.request.body).toEqual({ allows_active: false });
+    req.flush({});
+    await settle(fixture);
+    http.match(() => true).forEach((r) => r.flush([]));
+    click(fixture, '.status-delete');
+    http.expectOne(`${BASE}/statuses/draft/`).flush(...bad('status_in_use_or_initial'));
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('statut initial');
+  });
+});
+
+describe('TransitionsSettingsComponent', () => {
+  it('adds a transition with its roles', async () => {
+    const { fixture, http } = await setup(TransitionsSettingsComponent);
+    http.expectOne(`${BASE}/transitions/`).flush([]);
+    await settle(fixture);
+    const component = fixture.componentInstance as TransitionsSettingsComponent;
+    component['draft'] = { from: 'to_validate', to: 'validated', allowed_roles: 'owner' };
+    click(fixture, '.transition-add');
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === `${BASE}/transitions/`);
+    expect(req.request.body).toEqual({ from: 'to_validate', to: 'validated', allowed_roles: 'owner' });
+  });
+});
