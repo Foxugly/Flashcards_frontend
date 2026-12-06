@@ -265,7 +265,6 @@
   },
   "settings": {
     "saved": "Saved",
-    "tab_general": "General",
     "tab_members": "Members",
     "tab_categories": "Categories",
     "tab_statuses": "Statuses",
@@ -288,7 +287,13 @@
     "roles": "Who may do it",
     "button": "Button",
     "roles_owner_moderator": "Owner and moderators",
-    "roles_owner": "Owner only"
+    "roles_owner": "Owner only",
+    "tab_options": "Options",
+    "tab_workflow": "Statuses and workflow",
+    "transfer": "Transfer ownership",
+    "transfer_confirm": "Offer this moderator to become the owner? The transfer takes effect once they accept; you will then be a moderator.",
+    "transfer_pending": "Ownership transfer offered to {{email}}, waiting for their answer.",
+    "transfer_cancel": "Cancel the transfer"
   },
   "profile": {
     "change_password": "Change password"

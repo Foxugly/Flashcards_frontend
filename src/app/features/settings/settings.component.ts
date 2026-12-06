@@ -1,6 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { TabsModule } from '@openng/optimus-ui/tabs';
+import { map } from 'rxjs';
 
 import { CollectionContext } from '../../core/api/collection-context';
 import { CategoriesSettingsComponent } from './categories-settings.component';
@@ -9,34 +13,58 @@ import { MembersSettingsComponent } from './members-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
-type Tab = 'general' | 'members' | 'categories' | 'statuses' | 'transitions';
+export const SETTINGS_TABS = ['options', 'workflow', 'members'] as const;
+export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
-/** `/c/:slug/settings`: the owner's settings, one tab per area. */
+function asTab(value: string | null): SettingsTab {
+  return SETTINGS_TABS.includes(value as SettingsTab) ? (value as SettingsTab) : 'options';
+}
+
+/**
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), three
+ * Optimus tabs — Options, Statuts et workflow, Membres. The active tab lives in
+ * `?tab=` (PushIT model) so it can be linked to and survives a reload.
+ */
 @Component({
   selector: 'app-settings',
   standalone: true,
   imports: [
-    TranslocoPipe, MessageModule, GeneralSettingsComponent, MembersSettingsComponent, CategoriesSettingsComponent,
-    StatusesSettingsComponent, TransitionsSettingsComponent,
+    TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
+    CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
       <p-message severity="warn" [text]="'errors.forbidden' | transloco" />
     } @else {
-      <nav class="settings-tabs" role="tablist">
-        @for (t of tabs; track t) {
-          <button type="button" role="tab" [attr.aria-selected]="tab() === t" [class.is-active]="tab() === t" (click)="tab.set(t)">
-            {{ 'settings.tab_' + t | transloco }}
-          </button>
-        }
-      </nav>
-      @switch (tab()) {
-        @case ('general') { <app-general-settings /> }
-        @case ('members') { <app-members-settings /> }
-        @case ('categories') { <app-categories-settings /> }
-        @case ('statuses') { <app-statuses-settings /> }
-        @case ('transitions') { <app-transitions-settings /> }
-      }
+      <p-tabs [value]="tab()" (valueChange)="select($event)">
+        <p-tablist>
+          @for (t of tabs; track t) {
+            <p-tab [value]="t">{{ 'settings.tab_' + t | transloco }}</p-tab>
+          }
+        </p-tablist>
+        <p-tabpanels>
+          <p-tabpanel value="options">
+            @if (tab() === 'options') {
+              <app-general-settings />
+              <h2 class="settings-subtitle">{{ 'settings.tab_categories' | transloco }}</h2>
+              <app-categories-settings />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="workflow">
+            @if (tab() === 'workflow') {
+              <h2 class="settings-subtitle">{{ 'settings.tab_statuses' | transloco }}</h2>
+              <app-statuses-settings />
+              <h2 class="settings-subtitle">{{ 'settings.tab_transitions' | transloco }}</h2>
+              <app-transitions-settings />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="members">
+            @if (tab() === 'members') {
+              <app-members-settings />
+            }
+          </p-tabpanel>
+        </p-tabpanels>
+      </p-tabs>
     }
   `,
   styleUrl: './settings.scss',
@@ -44,6 +72,21 @@ type Tab = 'general' | 'members' | 'categories' | 'statuses' | 'transitions';
 })
 export class SettingsComponent {
   protected readonly ctx = inject(CollectionContext);
-  protected readonly tabs: Tab[] = ['general', 'members', 'categories', 'statuses', 'transitions'];
-  protected readonly tab = signal<Tab>('general');
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  protected readonly tabs = SETTINGS_TABS;
+  private readonly query = toSignal(this.route.queryParamMap.pipe(map((q) => q.get('tab'))), {
+    initialValue: this.route.snapshot.queryParamMap.get('tab'),
+  });
+  protected readonly tab = computed(() => asTab(this.query()));
+
+  protected select(value: string | number | undefined): void {
+    const tab = asTab(String(value ?? ''));
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { tab: tab === 'options' ? null : tab },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
 }

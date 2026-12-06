@@ -2,6 +2,9 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmationService } from '@openng/optimus-ui/api';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { CollectionContext } from '../../core/api/collection-context';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { loadedContext } from '../../../testing/collection-context.testing';
@@ -52,6 +55,61 @@ describe('SettingsComponent', () => {
   it('is reserved to the owner', async () => {
     const { fixture } = await setup(SettingsComponent, 'moderator');
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
+  });
+
+  it('has three tabs, the active one taken from ?tab=', async () => {
+    // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
+    globalThis.ResizeObserver ??= class {
+      observe(): void {}
+      unobserve(): void {}
+      disconnect(): void {}
+    } as unknown as typeof ResizeObserver;
+    localStorage.setItem('lang', 'fr');
+    TestBed.configureTestingModule({
+      providers: [...featureTestProviders([{ path: 'c/:slug/settings', component: SettingsComponent }]), loadedContext('owner')],
+    });
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/c/wp/settings?tab=members', SettingsComponent);
+    harness.detectChanges();
+    const root = harness.routeNativeElement as HTMLElement;
+    const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
+    expect(tabs).toEqual(['Options', 'Statuts et workflow', 'Membres']);
+    expect(root.querySelector('app-members-settings')).not.toBeNull();
+    expect(root.querySelector('app-general-settings')).toBeNull();
+  });
+});
+
+describe('ownership transfer (Membres)', () => {
+  it('the owner offers the collection to a moderator, then can cancel', async () => {
+    const { fixture, http } = await setup(MembersSettingsComponent);
+    http.expectOne(`${BASE}/members/`).flush([
+      { id: 1, email: 'o@x.be', first_name: '', last_name: '', role: 'owner', created_at: '' },
+      { id: 2, email: 'm@x.be', first_name: '', last_name: '', role: 'moderator', created_at: '' },
+    ]);
+    await settle(fixture);
+    click(fixture, '.member-transfer');
+    const req = http.expectOne(`${BASE}/transfer/`);
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ member_id: 2 });
+  });
+
+  it('shows a pending offer with a cancel button', async () => {
+    localStorage.setItem('lang', 'fr');
+    TestBed.configureTestingModule({ providers: [...featureTestProviders(), loadedContext('owner')] });
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
+      c.accept?.();
+      return TestBed.inject(ConfirmationService);
+    });
+    const ctx = TestBed.inject(CollectionContext);
+    ctx.collection.update((c) => ({ ...c!, pending_transfer: { to_email: 'm@x.be', created_at: '' } }));
+    const fixture = TestBed.createComponent(MembersSettingsComponent);
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne(`${BASE}/members/`).flush([]);
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('m@x.be');
+    click(fixture, '.transfer-cancel');
+    expect(http.expectOne(`${BASE}/transfer/`).request.method).toBe('DELETE');
   });
 });
 

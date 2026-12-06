@@ -15,6 +15,12 @@ import { SettingsTab } from './settings-base';
   imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TagModule],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    @if (ctx.collection()?.pending_transfer; as pending) {
+      <div class="transfer-pending">
+        <span>{{ 'settings.transfer_pending' | transloco: { email: pending.to_email } }}</span>
+        <p-button class="transfer-cancel" severity="secondary" [outlined]="true" icon="pi pi-times" [label]="'settings.transfer_cancel' | transloco" [disabled]="busy()" (onClick)="cancelTransfer()" />
+      </div>
+    }
     <table class="settings-table">
       <tbody>
         @for (m of members(); track m.id) {
@@ -24,6 +30,9 @@ import { SettingsTab } from './settings-base';
             <td><p-tag [value]="'roles.' + m.role | transloco" [severity]="m.role === 'owner' ? 'success' : 'info'" /></td>
             <td>
               @if (m.role !== 'owner') {
+                @if (!ctx.collection()?.pending_transfer) {
+                  <p-button class="member-transfer" icon="pi pi-key" [text]="true" [label]="'settings.transfer' | transloco" [disabled]="busy()" (onClick)="proposeTransfer(m)" />
+                }
                 <p-button class="member-remove" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'common.remove' | transloco" (onClick)="remove(m)" />
               }
             </td>
@@ -58,6 +67,16 @@ export class MembersSettingsComponent extends SettingsTab implements OnInit {
       this.email = '';
       this.refresh();
     }, false);
+  }
+
+  protected proposeTransfer(m: MemberOut): void {
+    this.ask('settings.transfer_confirm', () =>
+      this.run(this.api.transferPropose({ slug: this.ctx.slug(), transferPropose: { member_id: m.id } })),
+    );
+  }
+
+  protected cancelTransfer(): void {
+    this.run(this.api.transferCancel({ slug: this.ctx.slug() }));
   }
 
   protected remove(m: MemberOut): void {

@@ -265,7 +265,6 @@
   },
   "settings": {
     "saved": "Opgeslagen",
-    "tab_general": "Algemeen",
     "tab_members": "Leden",
     "tab_categories": "Categorieën",
     "tab_statuses": "Statussen",
@@ -288,7 +287,13 @@
     "roles": "Wie mag het",
     "button": "Knop",
     "roles_owner_moderator": "Eigenaar en moderators",
-    "roles_owner": "Alleen de eigenaar"
+    "roles_owner": "Alleen de eigenaar",
+    "tab_options": "Opties",
+    "tab_workflow": "Statussen en workflow",
+    "transfer": "Eigendom overdragen",
+    "transfer_confirm": "Deze moderator voorstellen eigenaar te worden? De overdracht wordt pas van kracht als hij of zij aanvaardt; u wordt dan moderator.",
+    "transfer_pending": "Overdracht van eigendom voorgesteld aan {{email}}, wacht op antwoord.",
+    "transfer_cancel": "Overdracht annuleren"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen"

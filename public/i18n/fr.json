@@ -265,7 +265,6 @@
   },
   "settings": {
     "saved": "Enregistré",
-    "tab_general": "Général",
     "tab_members": "Membres",
     "tab_categories": "Catégories",
     "tab_statuses": "Statuts",
@@ -288,7 +287,13 @@
     "roles": "Qui peut le faire",
     "button": "Bouton",
     "roles_owner_moderator": "Propriétaire et modérateurs",
-    "roles_owner": "Propriétaire seul"
+    "roles_owner": "Propriétaire seul",
+    "tab_options": "Options",
+    "tab_workflow": "Statuts et workflow",
+    "transfer": "Transférer la propriété",
+    "transfer_confirm": "Proposer à ce modérateur de devenir propriétaire ? Le transfert sera effectif quand il l'aura accepté ; vous deviendrez alors modérateur.",
+    "transfer_pending": "Transfert de propriété proposé à {{email}}, en attente de sa réponse.",
+    "transfer_cancel": "Annuler le transfert"
   },
   "profile": {
     "change_password": "Changer de mot de passe"
