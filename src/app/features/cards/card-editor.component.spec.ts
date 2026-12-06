@@ -229,6 +229,22 @@ describe('CardEditorComponent', () => {
     expect(bar.textContent).toContain('Modifications non enregistrées');
   });
 
+  it('the level is a 1-3 star rating; clicking the current star does not clear it', async () => {
+    const { fixture, http } = await loaded();
+    const rating = el(fixture).querySelector('.card-level-rating') as HTMLElement;
+    const stars = () => [...rating.querySelectorAll('.p-rating-option')] as HTMLElement[];
+    expect(stars().length).toBe(3);
+    expect(rating.querySelectorAll('.p-rating-option-active').length).toBe(1);
+    stars()[2].click();
+    fixture.detectChanges();
+    expect(rating.querySelectorAll('.p-rating-option-active').length).toBe(3);
+    stars()[2].click(); // would clear the rating: the level stays 3 (minimum 1)
+    fixture.detectChanges();
+    expect(rating.querySelectorAll('.p-rating-option-active').length).toBe(3);
+    button(fixture, '.card-save').click();
+    expect(http.expectOne(CARD_URL).request.body).toEqual({ level: 3 });
+  });
+
   it('only the owner sees the code field', async () => {
     const mod = await loaded();
     expect(el(mod.fixture).querySelector('#card-code')).toBeNull();

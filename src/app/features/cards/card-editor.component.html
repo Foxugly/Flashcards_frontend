@@ -116,8 +116,9 @@
             <p-select inputId="card-category" name="category" [options]="categoryOptions()" optionLabel="label" optionValue="value" [showClear]="true" [(ngModel)]="model.category" (ngModelChange)="touched()" />
           </div>
           <div class="form-field">
-            <label for="card-level">{{ 'cards.level' | transloco }}</label>
-            <p-select inputId="card-level" name="level" [options]="levelOptions()" optionLabel="label" optionValue="value" [(ngModel)]="model.level" (ngModelChange)="touched()" />
+            <span class="field-label" id="card-level-label">{{ 'cards.level' | transloco }}</span>
+            <!-- As many stars as the collection's maximum level; never below 1. -->
+            <p-rating #levelRating class="card-level-rating" name="level" [stars]="maxLevel()" [ngModel]="model.level" (ngModelChange)="setLevel($event, levelRating)" [attr.aria-labelledby]="'card-level-label'" />
           </div>
         </div>
 

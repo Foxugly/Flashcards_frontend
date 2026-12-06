@@ -118,6 +118,14 @@ describe('CardListComponent', () => {
     expect(router.url).toBe('/c/wp?status=draft');
   });
 
+  it('shows the level as read-only stars', async () => {
+    const { fixture, http } = await setup();
+    await flush(fixture, http.expectOne(isList));
+    const rating = fixture.nativeElement.querySelector('tbody tr p-rating') as HTMLElement;
+    expect(rating.querySelectorAll('.p-rating-option').length).toBe(3);
+    expect(rating.querySelectorAll('.p-rating-option-active').length).toBe(2);
+  });
+
   it('says how many cards match', async () => {
     const { fixture, http } = await setup();
     await flush(fixture, http.expectOne(isList));
