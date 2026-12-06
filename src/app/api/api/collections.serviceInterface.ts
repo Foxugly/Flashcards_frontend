@@ -72,12 +72,12 @@ export interface CardsImageUploadRequestParams {
 
 export interface CardsListRequestParams {
     slug: string;
-    active?: boolean;
+    active?: Array<boolean>;
     archived?: boolean;
-    category?: number;
-    hasImage?: boolean;
-    level?: number;
-    missingLanguage?: string;
+    category?: Array<string>;
+    hasImage?: Array<boolean>;
+    level?: Array<number>;
+    missingLanguage?: Array<string>;
     page?: number;
     pageSize?: number;
     q?: string;

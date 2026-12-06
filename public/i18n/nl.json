@@ -20,7 +20,8 @@
     "loading": "Laden…",
     "back": "Terug",
     "confirm": "Bevestigen",
-    "close": "Sluiten"
+    "close": "Sluiten",
+    "n_selected": "{0} geselecteerd"
   },
   "chrome": {
     "nav": {
@@ -251,7 +252,8 @@
     "preview_button": "Voorbeeld",
     "preview_live_button": "Bewerken + voorbeeld",
     "preview_front": "Voorkant",
-    "preview_back": "Achterkant"
+    "preview_back": "Achterkant",
+    "no_category": "Zonder categorie"
   },
   "log": {
     "at": "Datum",

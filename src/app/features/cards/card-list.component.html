@@ -19,88 +19,116 @@
 </div>
 
 <section class="cards-filters" [attr.aria-label]="'cards.filters' | transloco">
-  <fieldset class="status-filter">
-    <legend>{{ 'cards.status' | transloco }}</legend>
-    @for (s of ctx.statuses(); track s.key) {
-      <span class="form-check">
-        <p-checkbox
-          [inputId]="'status-' + s.key"
-          [binary]="true"
-          [ngModel]="isChecked(s.key)"
-          (onChange)="toggleStatus(s.key, $event.checked)"
-        />
-        <label [for]="'status-' + s.key"><span class="dot" [style.background]="s.color"></span>{{ ctx.statusName(s) }}</label>
-      </span>
-    }
-  </fieldset>
+  <div class="filter-field">
+    <label for="f-status">{{ 'cards.status' | transloco }}</label>
+    <p-multiselect
+      inputId="f-status"
+      class="status-filter"
+      [options]="statusOptions()"
+      optionLabel="label"
+      optionValue="value"
+      [ngModel]="filters().statuses"
+      (ngModelChange)="pick('statuses', $event, statusOptions())"
+      [placeholder]="'common.all' | transloco"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
+    >
+      <ng-template #item let-option>
+        <span class="dot" [style.background]="option.color"></span>{{ option.label }}
+      </ng-template>
+    </p-multiselect>
+  </div>
 
   <div class="filter-field">
     <label for="f-category">{{ 'cards.category' | transloco }}</label>
-    <p-select
+    <p-multiselect
       inputId="f-category"
       [options]="categoryOptions()"
       optionLabel="label"
       optionValue="value"
-      [showClear]="true"
+      [ngModel]="filters().categories"
+      (ngModelChange)="pick('categories', $event, categoryOptions())"
       [placeholder]="'common.all' | transloco"
-      [ngModel]="filters().category"
-      (ngModelChange)="update({ category: $event ?? null })"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
     />
   </div>
 
   <div class="filter-field">
     <label for="f-level">{{ 'cards.level' | transloco }}</label>
-    <p-select
+    <p-multiselect
       inputId="f-level"
       [options]="levels()"
       optionLabel="label"
       optionValue="value"
-      [showClear]="true"
+      [ngModel]="filters().levels"
+      (ngModelChange)="pick('levels', $event, levels())"
       [placeholder]="'common.all' | transloco"
-      [ngModel]="filters().level"
-      (ngModelChange)="update({ level: $event ?? null })"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
     />
   </div>
 
   <div class="filter-field">
     <label for="f-active">{{ 'cards.active' | transloco }}</label>
-    <p-select
+    <p-multiselect
       inputId="f-active"
-      [options]="[{ value: true, label: 'common.yes' | transloco }, { value: false, label: 'common.no' | transloco }]"
+      [options]="yesNoOptions()"
       optionLabel="label"
       optionValue="value"
-      [showClear]="true"
-      [placeholder]="'common.all' | transloco"
       [ngModel]="filters().active"
-      (ngModelChange)="update({ active: $event ?? null })"
+      (ngModelChange)="pick('active', $event, yesNoOptions())"
+      [placeholder]="'common.all' | transloco"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
     />
   </div>
 
   <div class="filter-field">
     <label for="f-missing">{{ 'cards.missing_translation' | transloco }}</label>
-    <p-select
+    <p-multiselect
       inputId="f-missing"
       [options]="languageOptions()"
       optionLabel="label"
       optionValue="value"
-      [showClear]="true"
-      [placeholder]="'common.all' | transloco"
       [ngModel]="filters().missing"
-      (ngModelChange)="update({ missing: $event ?? null })"
+      (ngModelChange)="pick('missing', $event, languageOptions())"
+      [placeholder]="'common.all' | transloco"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
     />
   </div>
 
   <div class="filter-field">
     <label for="f-image">{{ 'cards.image' | transloco }}</label>
-    <p-select
+    <p-multiselect
       inputId="f-image"
-      [options]="[{ value: true, label: 'cards.with_image' | transloco }, { value: false, label: 'cards.without_image' | transloco }]"
+      [options]="imageOptions()"
       optionLabel="label"
       optionValue="value"
-      [showClear]="true"
-      [placeholder]="'common.all' | transloco"
       [ngModel]="filters().image"
-      (ngModelChange)="update({ image: $event ?? null })"
+      (ngModelChange)="pick('image', $event, imageOptions())"
+      [placeholder]="'common.all' | transloco"
+      [showToggleAll]="false"
+      [maxSelectedLabels]="2"
+      [selectedItemsLabel]="'common.n_selected' | transloco"
+      [showClear]="true"
+      appendTo="body"
     />
   </div>
 

@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
 import { PaginatorModule, PaginatorState } from '@openng/optimus-ui/paginator';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
@@ -33,7 +34,7 @@ const PAGE_SIZE = 50;
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
-    PaginatorModule, SelectModule, SkeletonModule, TableModule, EmptyStateComponent, LangBadgesComponent, StatusTagComponent,
+    MultiSelectModule, PaginatorModule, SelectModule, SkeletonModule, TableModule, EmptyStateComponent, LangBadgesComponent, StatusTagComponent,
   ],
   templateUrl: './card-list.component.html',
   styleUrl: './card-list.component.scss',
@@ -44,6 +45,9 @@ export class CardListComponent {
   private readonly api = inject(CollectionsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly i18n = inject(TranslocoService);
+  /** Re-reads the option labels when the UI language changes. */
+  private readonly uiLang = toSignal(this.i18n.langChanges$, { initialValue: this.i18n.getActiveLang() });
   protected readonly pageSize = PAGE_SIZE;
 
   protected readonly filters = toSignal(this.route.queryParamMap.pipe(map(filtersFromQuery)), {
@@ -69,15 +73,37 @@ export class CardListComponent {
     return Object.keys(rest).length > 0;
   });
 
+  // Options of the multi-selects, in the order the URL keeps.
+  protected readonly statusOptions = computed(() =>
+    this.ctx.statuses().map((s) => ({ value: s.key, label: this.ctx.statusName(s), color: s.color })),
+  );
   protected readonly levels = computed(() =>
     Array.from({ length: this.ctx.collection()?.max_level ?? 3 }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
   );
-  protected readonly categoryOptions = computed(() =>
-    this.ctx.categories().map((c) => ({ value: c.id, label: this.ctx.text(c.name) })),
-  );
+  protected readonly categoryOptions = computed(() => {
+    this.uiLang();
+    return [
+      ...this.ctx.categories().map((c) => ({ value: c.id as number | 'none', label: this.ctx.text(c.name) })),
+      { value: 'none' as const, label: this.i18n.translate('cards.no_category') },
+    ];
+  });
   protected readonly languageOptions = computed(() =>
     this.ctx.languages().map((l) => ({ value: l, label: l.toUpperCase() })),
   );
+  protected readonly yesNoOptions = computed(() => {
+    this.uiLang();
+    return [
+      { value: true, label: this.i18n.translate('common.yes') },
+      { value: false, label: this.i18n.translate('common.no') },
+    ];
+  });
+  protected readonly imageOptions = computed(() => {
+    this.uiLang();
+    return [
+      { value: true, label: this.i18n.translate('cards.with_image') },
+      { value: false, label: this.i18n.translate('cards.without_image') },
+    ];
+  });
 
   private readonly search$ = new Subject<string>();
   /** Filters asked for but not yet in the URL (fast successive clicks). */
@@ -90,20 +116,15 @@ export class CardListComponent {
       .subscribe((q) => this.update({ q }));
   }
 
-  protected isChecked(key: string): boolean {
-    return this.filters().statuses.includes(key);
-  }
-
   private current(): CardFilters {
     return this.requested ?? this.filters();
   }
 
-  protected toggleStatus(key: string, checked: boolean): void {
-    const current = this.current().statuses;
-    const statuses = checked ? [...current, key] : current.filter((s) => s !== key);
-    // Keep the collection's status order in the URL.
-    const order = this.ctx.statuses().map((s) => s.key);
-    this.update({ statuses: order.filter((k) => statuses.includes(k)) });
+  /** A multi-select changed: keep the options' order in the URL (stable links). */
+  protected pick<K extends keyof CardFilters>(key: K, values: unknown[] | null, options: { value: unknown }[]): void {
+    const chosen = values ?? [];
+    const ordered = options.map((o) => o.value).filter((v) => chosen.includes(v));
+    this.update({ [key]: ordered } as Partial<CardFilters>);
   }
 
   protected search(q: string): void {

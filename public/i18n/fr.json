@@ -20,7 +20,8 @@
     "loading": "Chargement…",
     "back": "Retour",
     "confirm": "Confirmer",
-    "close": "Fermer"
+    "close": "Fermer",
+    "n_selected": "{0} sélectionnés"
   },
   "chrome": {
     "nav": {
@@ -251,7 +252,8 @@
     "preview_button": "Aperçu",
     "preview_live_button": "Édition + aperçu",
     "preview_front": "Recto",
-    "preview_back": "Verso"
+    "preview_back": "Verso",
+    "no_category": "Sans catégorie"
   },
   "log": {
     "at": "Date",
