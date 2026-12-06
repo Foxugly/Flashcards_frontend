@@ -24,3 +24,5 @@
 .card-image img { max-width: 20rem; max-height: 14rem; object-fit: contain; border-radius: .375rem; }
 .image-upload { cursor: pointer; width: fit-content; }
 .card-save-row { display: flex; justify-content: flex-end; }
+
+.card-lock { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-4, 1rem); min-width: 0; }

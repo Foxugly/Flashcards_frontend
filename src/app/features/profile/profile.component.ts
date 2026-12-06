@@ -52,8 +52,9 @@ export class ProfileComponent {
     this.busy.set(true);
     this.errorKey.set(null);
     this.api.authMeUpdate({ patchedUser: { first_name: this.firstName, last_name: this.lastName } }).subscribe({
-      next: () => {
+      next: (res) => {
         this.busy.set(false);
+        this.auth.updateUser(res.user);
         this.toast.add({ severity: 'success', summary: this.i18n.translate('settings.saved'), life: 2000 });
       },
       error: (err: unknown) => {

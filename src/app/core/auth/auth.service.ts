@@ -237,6 +237,11 @@ export class AuthService {
     this.pending.set(null);
   }
 
+  /** The profile changed on the server (`PATCH me/`): keep the signed-in user in sync. */
+  updateUser(user: User): void {
+    if (this.currentUser()) this.currentUser.set(user);
+  }
+
   private startSession(res: { access: string; user: User }): void {
     this.generation++;
     this.access.set(res.access);

@@ -137,7 +137,11 @@
     "slug_taken": "Deze identificatie is al in gebruik.",
     "name_required": "De collectie moet een naam hebben.",
     "invalid_collection": "Ongeldige collectie: controleer de velden.",
-    "forbidden": "U hebt niet het recht om dit te doen."
+    "forbidden": "U hebt niet het recht om dit te doen.",
+    "invalid_status": "Ongeldige status: controleer de sleutel en de kleur.",
+    "invalid_roles": "Ongeldige keuze van rollen.",
+    "invalid_translations": "Ongeldige teksten.",
+    "member_not_found": "Dit lid bestaat niet meer."
   },
   "account": {
     "register_title": "Account aanmaken",

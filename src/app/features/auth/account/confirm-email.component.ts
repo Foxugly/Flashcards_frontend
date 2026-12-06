@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, effect, inject, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -7,7 +7,8 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { PasswordModule } from '@openng/optimus-ui/password';
 
-import { AuthService as AuthApi } from '../../../api';
+import { AuthService as AuthApi, Email } from '../../../api';
+import { TurnstileController } from '../../../shared/turnstile/turnstile';
 import { AVAILABLE_LANGUAGES, LanguageCode } from '../../../core/i18n/available-languages';
 import { LanguageService } from '../../../core/i18n/language.service';
 import { AuthCardComponent } from '../../../shared/components/auth-card/auth-card.component';
@@ -31,7 +32,7 @@ export function useLinkLanguage(route: ActivatedRoute, lang: LanguageService): v
   styleUrl: './account.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ConfirmEmailComponent {
+export class ConfirmEmailComponent implements OnDestroy {
   private readonly api = inject(AuthApi);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder).nonNullable;
@@ -42,8 +43,20 @@ export class ConfirmEmailComponent {
   protected readonly state = signal<'form' | 'done' | 'invalid' | 'resent'>('form');
   protected readonly errorKey = signal<string | null>(null);
 
+  /** The resend form sends a mail: same captcha as forgot-password. */
+  protected readonly turnstile = new TurnstileController();
+  private readonly captcha = viewChild<ElementRef<HTMLElement>>('captcha');
+
   constructor() {
     useLinkLanguage(this.route, inject(LanguageService));
+    effect(() => {
+      const host = this.captcha()?.nativeElement;
+      if (host) this.turnstile.render(host);
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.turnstile.destroy();
   }
 
   protected submit(): void {
@@ -68,7 +81,9 @@ export class ConfirmEmailComponent {
   protected resend(): void {
     if (this.resendForm.invalid || this.loading()) return;
     this.loading.set(true);
-    this.api.authResend({ email: { email: this.resendForm.getRawValue().email } }).subscribe({
+    const email: Email = { email: this.resendForm.getRawValue().email };
+    if (this.turnstile.enabled) email.turnstile_token = this.turnstile.readToken();
+    this.api.authResend({ email }).subscribe({
       next: () => {
         this.loading.set(false);
         this.state.set('resent');
@@ -76,6 +91,7 @@ export class ConfirmEmailComponent {
       error: (err: unknown) => {
         this.loading.set(false);
         this.errorKey.set(accountErrorKey(err));
+        this.turnstile.reset();
       },
     });
   }

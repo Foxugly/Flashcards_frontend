@@ -56,6 +56,8 @@
     <app-card-history [code]="code()!" />
   } @else {
     <form class="card-form" (ngSubmit)="save()">
+      <!-- Locked while a call is in flight: the answer replaces the form. -->
+      <fieldset class="card-lock" [disabled]="busy()">
       <div class="card-meta">
         @if (ctx.isOwner() && !isNew()) {
           <div class="form-field">
@@ -156,6 +158,7 @@
         </fieldset>
       }
 
+      </fieldset>
       <div class="card-save-row">
         <p-button type="submit" class="card-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!dirty() && !isNew()" />
       </div>

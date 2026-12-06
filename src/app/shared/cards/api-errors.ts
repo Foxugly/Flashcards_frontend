@@ -27,6 +27,10 @@ export const API_ERROR_CODES = [
   'name_required',
   'invalid_collection',
   'forbidden',
+  'invalid_status',
+  'invalid_roles',
+  'invalid_translations',
+  'member_not_found',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

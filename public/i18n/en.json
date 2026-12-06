@@ -137,7 +137,11 @@
     "slug_taken": "This identifier is already used.",
     "name_required": "The collection needs a name.",
     "invalid_collection": "Invalid collection: check the fields.",
-    "forbidden": "You are not allowed to do this."
+    "forbidden": "You are not allowed to do this.",
+    "invalid_status": "Invalid status: check the key and the colour.",
+    "invalid_roles": "Invalid choice of roles.",
+    "invalid_translations": "Invalid texts.",
+    "member_not_found": "This member no longer exists."
   },
   "account": {
     "register_title": "Create an account",

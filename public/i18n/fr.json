@@ -137,7 +137,11 @@
     "slug_taken": "Cet identifiant est déjà utilisé.",
     "name_required": "La collection doit avoir un nom.",
     "invalid_collection": "Collection invalide : vérifiez les champs.",
-    "forbidden": "Vous n'avez pas le droit de faire cela."
+    "forbidden": "Vous n'avez pas le droit de faire cela.",
+    "invalid_status": "Statut invalide : vérifiez la clé et la couleur.",
+    "invalid_roles": "Choix des rôles invalide.",
+    "invalid_translations": "Textes invalides.",
+    "member_not_found": "Ce membre n'existe plus."
   },
   "account": {
     "register_title": "Créer un compte",

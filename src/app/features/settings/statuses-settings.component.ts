@@ -78,7 +78,7 @@ export class StatusesSettingsComponent extends SettingsTab {
     this.run(
       this.api.statusesCreate({
         slug: this.ctx.slug(),
-        statusIn: { key: this.draftKey.trim(), sort_order, translations: { [this.ctx.referenceLanguage()]: { name: this.draftName.trim() } } },
+        statusIn: { key: slugKey(this.draftKey), sort_order, translations: { [this.ctx.referenceLanguage()]: { name: this.draftName.trim() } } },
       }),
       () => {
         this.draftKey = '';
@@ -90,4 +90,14 @@ export class StatusesSettingsComponent extends SettingsTab {
   protected remove(s: StatusOut): void {
     this.ask('settings.delete_confirm', () => this.run(this.api.statusesDestroy({ slug: this.ctx.slug(), key: s.key })));
   }
+}
+
+/** « En cours » → `en_cours` (keys are stable identifiers: a-z, 0-9, _). */
+export function slugKey(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
 }

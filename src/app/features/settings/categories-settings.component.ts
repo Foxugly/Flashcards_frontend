@@ -5,6 +5,8 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
+import { forkJoin } from 'rxjs';
+
 import { CategoryOut } from '../../api';
 import { SettingsTab } from './settings-base';
 
@@ -24,8 +26,8 @@ import { SettingsTab } from './settings-base';
               </td>
             }
             <td class="settings-row-actions">
-              <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first" (onClick)="move(i, -1)" />
-              <p-button icon="pi pi-arrow-down" [text]="true" [ariaLabel]="'cards.move_down' | transloco" [disabled]="last" (onClick)="move(i, 1)" />
+              <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first || busy()" (onClick)="move(i, -1)" />
+              <p-button icon="pi pi-arrow-down" [text]="true" [ariaLabel]="'cards.move_down' | transloco" [disabled]="last || busy()" (onClick)="move(i, 1)" />
               <p-button class="category-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="'common.delete' | transloco" (onClick)="remove(c)" />
             </td>
           </tr>
@@ -59,15 +61,19 @@ export class CategoriesSettingsComponent extends SettingsTab {
     );
   }
 
+  /** All changed positions go together, then one reload (no toast flood, no stale order). */
   protected move(index: number, delta: -1 | 1): void {
+    if (this.busy()) return;
     const list = [...this.ctx.categories()];
     const [row] = list.splice(index, 1);
     list.splice(index + delta, 0, row);
-    list.forEach((c, i) => {
-      if (c.sort_order !== i) {
-        this.run(this.api.categoriesUpdate({ slug: this.ctx.slug(), categoryId: c.id, patchedCategoryIn: { sort_order: i } }));
-      }
-    });
+    const calls = list
+      .map((c, i) => ({ c, i }))
+      .filter(({ c, i }) => c.sort_order !== i)
+      .map(({ c, i }) =>
+        this.api.categoriesUpdate({ slug: this.ctx.slug(), categoryId: c.id, patchedCategoryIn: { sort_order: i } }),
+      );
+    if (calls.length) this.run(forkJoin(calls));
   }
 
   protected remove(c: CategoryOut): void {
