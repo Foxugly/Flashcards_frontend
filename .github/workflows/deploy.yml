@@ -39,24 +39,19 @@ jobs:
     permissions:
       contents: read
 
-  deploy:
+  # The build runs third-party npm code: it gets NO cloud credential and no
+  # production environment. Only the bundle crosses to the deploy job, as an
+  # artifact (security review 2026-12-06).
+  build:
     needs: ci
     # Explicit guard: workflow_dispatch can target any branch.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    # Build + SSM executionTimeout 600 s + checks.
-    timeout-minutes: 25
-    # OIDC sub = repo:Foxugly@3275928/Flashcards_frontend@1467008189:environment:production
-    # (or the legacy repo:Foxugly/Flashcards_frontend:environment:production); the role
-    # trust pins both.
-    environment: production
+    timeout-minutes: 15
     permissions:
-      id-token: write
       contents: read
-    # Two deploys never overlap; a push arriving mid-deploy waits.
-    concurrency:
-      group: deploy-flashcards-frontend
-      cancel-in-progress: false
+    outputs:
+      current: ${{ steps.head.outputs.current }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -118,6 +113,48 @@ jobs:
           tar -czf "$tarball" -C dist/flashcards-frontend/browser .
           echo "BUNDLE=$tarball" >> "$GITHUB_ENV"
           ls -l "$tarball"
+
+      - name: Hand the bundle to the deploy job
+        if: steps.head.outputs.current == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: bundle
+          path: ${{ env.BUNDLE }}
+          retention-days: 1
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    # SSM executionTimeout 600 s + checks.
+    timeout-minutes: 20
+    # OIDC sub = repo:Foxugly@3275928/Flashcards_frontend@1467008189:environment:production
+    # (or the legacy repo:Foxugly/Flashcards_frontend:environment:production); the role
+    # trust pins both. No checkout, no npm here: only the built bundle.
+    environment: production
+    permissions:
+      id-token: write
+      contents: read
+    # Two deploys never overlap; a push arriving mid-deploy waits.
+    concurrency:
+      group: deploy-flashcards-frontend
+      cancel-in-progress: false
+    steps:
+      - name: Fetch the bundle built without credentials
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: bundle
+          path: ${{ runner.temp }}/bundle
+
+      - name: Locate the bundle
+        id: head
+        run: |
+          set -euo pipefail
+          tarball="$RUNNER_TEMP/bundle/flashcards-frontend-$GITHUB_SHA.tar.gz"
+          test -s "$tarball"
+          echo "BUNDLE=$tarball" >> "$GITHUB_ENV"
+          echo "current=true" >> "$GITHUB_OUTPUT"
 
       - name: AWS credentials (OIDC)
         if: steps.head.outputs.current == 'true'

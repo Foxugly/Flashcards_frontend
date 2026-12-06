@@ -30,8 +30,11 @@ const SLOW = 60_000;
 type Json = Record<string, any>;
 const loadYaml = (path: string): Json => load(read(path)) as Json;
 const deployJob = (): Json => loadYaml(DEPLOY_PATH)['jobs']['deploy'];
+const buildJob = (): Json => loadYaml(DEPLOY_PATH)['jobs']['build'];
+/** A step by id, the build job first (its `head` is the real head-of-main guard). */
 function step(id: string): Json {
-  const found = (deployJob()['steps'] as Json[]).find((s) => s['id'] === id);
+  const all = [...(buildJob()['steps'] as Json[]), ...(deployJob()['steps'] as Json[])];
+  const found = all.find((s) => s['id'] === id);
   if (!found) throw new Error(`no step with id ${id}`);
   return found;
 }
@@ -252,15 +255,24 @@ describe('deploy.yml and ci.yml structure', () => {
 
   it('runs every step under bash with pipefail', () => {
     expect(loadYaml(DEPLOY_PATH)['defaults']).toEqual({ run: { shell: 'bash' } });
-    for (const s of deployJob()['steps'] as Json[]) expect(s['shell'], s['name']).toBeUndefined();
+    for (const s of [...(buildJob()['steps'] as Json[]), ...(deployJob()['steps'] as Json[])]) {
+      expect(s['shell'], s['name']).toBeUndefined();
+    }
   });
 
   it('reuses ci.yml, then deploys main to the production environment over OIDC', () => {
     const jobs = loadYaml(DEPLOY_PATH)['jobs'];
     expect(jobs['ci']).toEqual({ uses: './.github/workflows/ci.yml', permissions: { contents: 'read' } });
+    // npm code runs in `build`, without any credential or environment (security review).
+    const build = jobs['build'];
+    expect(build['needs']).toBe('ci');
+    expect(build['if']).toBe("github.ref == 'refs/heads/main'");
+    expect(build['permissions']).toEqual({ contents: 'read' });
+    expect(build['environment']).toBeUndefined();
     const job = jobs['deploy'];
-    expect(job['needs']).toBe('ci');
-    expect(job['if']).toBe("github.ref == 'refs/heads/main'");
+    expect(job['needs']).toBe('build');
+    expect(job['if']).toBe("needs.build.outputs.current == 'true'");
+    expect(JSON.stringify(job['steps'])).not.toMatch(/npm|actions\/checkout/);
     expect(job['environment']).toBe('production');
     expect(job['permissions']).toEqual({ 'id-token': 'write', contents: 'read' });
     expect(job['concurrency']).toEqual({ group: 'deploy-flashcards-frontend', 'cancel-in-progress': false });
@@ -283,8 +295,8 @@ describe('deploy.yml and ci.yml structure', () => {
     expect(wf['concurrency']['cancel-in-progress']).toBe("${{ github.event_name == 'pull_request' }}");
   });
 
-  it('conditions every step after the head guard on it', () => {
-    const steps = deployJob()['steps'] as Json[];
+  it.each(['build', 'deploy'])('%s: conditions every step after the head guard on it', (name) => {
+    const steps = loadYaml(DEPLOY_PATH)['jobs'][name]['steps'] as Json[];
     const at = steps.findIndex((s) => s['id'] === 'head');
     expect(at).toBeGreaterThan(-1);
     expect(steps.length).toBeGreaterThan(at + 1);
