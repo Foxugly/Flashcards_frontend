@@ -18,6 +18,12 @@
           <i class="pi pi-user-edit user-menu__item-icon" aria-hidden="true"></i>
           <span>{{ 'chrome.user.profile' | transloco }}</span>
         </a>
+        @if (auth.user()?.is_superuser) {
+          <a class="user-menu__item" role="menuitem" routerLink="/admin/accounts" (click)="toggle()">
+            <i class="pi pi-users user-menu__item-icon" aria-hidden="true"></i>
+            <span>{{ 'chrome.user.accounts' | transloco }}</span>
+          </a>
+        }
         <button
           type="button"
           class="user-menu__item user-menu__item--danger"

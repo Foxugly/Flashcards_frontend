@@ -39,7 +39,8 @@
       "logout": "Afmelden",
       "menu_aria": "Gebruikersmenu",
       "sign_in": "Aanmelden",
-      "profile": "Mijn profiel"
+      "profile": "Mijn profiel",
+      "accounts": "Accounts"
     }
   },
   "footer": {
@@ -297,5 +298,15 @@
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen"
+  },
+  "admin": {
+    "accounts_title": "Accounts",
+    "search": "Een e-mailadres zoeken",
+    "search_button": "Zoeken",
+    "name": "Naam",
+    "confirmed": "Bevestigd",
+    "collections": "Collecties (in bezit / limiet)",
+    "limit": "Limiet",
+    "none": "Geen account gevonden"
   }
 }

@@ -36,6 +36,12 @@ export const routes: Routes = [
         data: { titleKey: 'collections.add' },
       },
       {
+        path: 'admin/accounts',
+        canActivate: [() => !!inject(AuthService).user()?.is_superuser || inject(Router).parseUrl('/collections')],
+        loadComponent: () => import('./features/admin/accounts.component').then((m) => m.AccountsComponent),
+        data: { titleKey: 'admin.accounts_title' },
+      },
+      {
         path: 'profile',
         loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent),
         data: { titleKey: 'chrome.user.profile' },

@@ -39,7 +39,8 @@
       "logout": "Sign out",
       "menu_aria": "User menu",
       "sign_in": "Sign in",
-      "profile": "My profile"
+      "profile": "My profile",
+      "accounts": "Accounts"
     }
   },
   "footer": {
@@ -297,5 +298,15 @@
   },
   "profile": {
     "change_password": "Change password"
+  },
+  "admin": {
+    "accounts_title": "Accounts",
+    "search": "Search an email address",
+    "search_button": "Search",
+    "name": "Name",
+    "confirmed": "Confirmed",
+    "collections": "Collections (owned / limit)",
+    "limit": "Limit",
+    "none": "No account found"
   }
 }

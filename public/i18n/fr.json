@@ -39,7 +39,8 @@
       "logout": "Déconnexion",
       "menu_aria": "Menu utilisateur",
       "sign_in": "Se connecter",
-      "profile": "Mon profil"
+      "profile": "Mon profil",
+      "accounts": "Comptes"
     }
   },
   "footer": {
@@ -297,5 +298,15 @@
   },
   "profile": {
     "change_password": "Changer de mot de passe"
+  },
+  "admin": {
+    "accounts_title": "Comptes",
+    "search": "Rechercher une adresse e-mail",
+    "search_button": "Rechercher",
+    "name": "Nom",
+    "confirmed": "Confirmé",
+    "collections": "Collections (possédées / limite)",
+    "limit": "Limite",
+    "none": "Aucun compte trouvé"
   }
 }
