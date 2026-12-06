@@ -161,7 +161,11 @@
     "invalid_reference": "La référence fait au plus 100 caractères.",
     "invalid_code_prefix": "Le préfixe compte 1 à 10 lettres majuscules ou chiffres.",
     "number_taken": "Ce numéro de carte est déjà utilisé.",
-    "invalid_number": "Un numéro de carte commence à 1."
+    "invalid_number": "Un numéro de carte commence à 1.",
+    "ai_not_configured": "La traduction par Claude n'est pas configurée sur ce serveur.",
+    "ai_unavailable": "Claude ne répond pas pour le moment. Réessayez dans un instant.",
+    "ai_refused": "Claude a refusé de traduire cette carte.",
+    "ai_bad_output": "La traduction reçue est incomplète. Réessayez."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -261,7 +265,9 @@
     "more_filters": "Plus de filtres",
     "active_filters": "Filtres actifs",
     "count_one": "{{n}} carte",
-    "count_other": "{{n}} cartes"
+    "count_other": "{{n}} cartes",
+    "ai_translate": "Traduire avec Claude depuis {{from}}",
+    "ai_replace_confirm": "Remplacer les textes {{lang}} déjà écrits par la traduction de Claude ? Rien n'est enregistré avant « Enregistrer »."
   },
   "log": {
     "at": "Date",

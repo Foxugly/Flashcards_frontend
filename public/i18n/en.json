@@ -161,7 +161,11 @@
     "invalid_reference": "The reference is 100 characters at most.",
     "invalid_code_prefix": "The prefix has 1 to 10 uppercase letters or digits.",
     "number_taken": "This card number is already used.",
-    "invalid_number": "A card number starts at 1."
+    "invalid_number": "A card number starts at 1.",
+    "ai_not_configured": "Translation with Claude is not configured on this server.",
+    "ai_unavailable": "Claude is not answering right now. Please retry in a moment.",
+    "ai_refused": "Claude declined to translate this card.",
+    "ai_bad_output": "The translation received is incomplete. Please retry."
   },
   "account": {
     "register_title": "Create an account",
@@ -261,7 +265,9 @@
     "more_filters": "More filters",
     "active_filters": "Active filters",
     "count_one": "{{n}} card",
-    "count_other": "{{n}} cards"
+    "count_other": "{{n}} cards",
+    "ai_translate": "Translate with Claude from {{from}}",
+    "ai_replace_confirm": "Replace the {{lang}} texts already written with Claude's translation? Nothing is saved before « Save »."
   },
   "log": {
     "at": "Date",

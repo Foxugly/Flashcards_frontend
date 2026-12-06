@@ -73,6 +73,9 @@ model/transition-in.ts
 model/transition-out.ts
 model/transition-request.ts
 model/transition-text.ts
+model/translate-request.ts
+model/translate-response.ts
+model/translate-texts.ts
 model/ui-language-enum.ts
 model/user.ts
 param.ts
