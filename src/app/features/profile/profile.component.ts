@@ -33,8 +33,30 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
       <p-button type="submit" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
       <a routerLink="/forgot-password">{{ 'profile.change_password' | transloco }}</a>
     </form>
+
+    <section class="profile-danger">
+      <h2>{{ 'profile.deactivate_title' | transloco }}</h2>
+      <p>{{ 'profile.deactivate_intro' | transloco }}</p>
+      @if (!confirming()) {
+        <p-button class="deactivate-open" severity="danger" [outlined]="true" icon="pi pi-user-minus" [label]="'profile.deactivate_title' | transloco" (onClick)="confirming.set(true)" />
+      } @else {
+        @if (deactivateError(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+        <label for="deactivate-password">{{ 'login.password' | transloco }}</label>
+        <input pInputText id="deactivate-password" name="current_password" type="password" autocomplete="current-password" [(ngModel)]="currentPassword" />
+        <div class="profile-danger__actions">
+          <p-button class="deactivate-confirm" severity="danger" icon="pi pi-user-minus" [label]="'profile.deactivate_confirm' | transloco" [loading]="busy()" (onClick)="deactivate()" />
+          <p-button severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="confirming.set(false)" />
+        </div>
+      }
+    </section>
   `,
-  styles: `.profile-form { display: grid; gap: var(--space-3, .75rem); max-width: 28rem; } .form-field { display: grid; gap: .25rem; }`,
+  styles: `
+    .profile-form, .profile-danger { display: grid; gap: var(--space-3, .75rem); max-width: 28rem; }
+    .form-field { display: grid; gap: .25rem; }
+    .profile-danger { margin-top: var(--space-6, 2rem); padding-top: var(--space-4, 1rem); border-top: 1px solid var(--p-content-border-color); }
+    .profile-danger h2 { font-size: 1.05rem; margin: 0; }
+    .profile-danger__actions { display: flex; gap: var(--space-2, .5rem); }
+  `,
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ProfileComponent {
@@ -47,6 +69,25 @@ export class ProfileComponent {
   protected lastName = this.auth.user()?.last_name ?? '';
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
+  protected readonly confirming = signal(false);
+  protected readonly deactivateError = signal<string | null>(null);
+  protected currentPassword = '';
+
+  /** Deactivate the account (email and name are kept), then sign out. */
+  protected deactivate(): void {
+    this.busy.set(true);
+    this.deactivateError.set(null);
+    this.api.authMeDeactivate({ deactivate: { current_password: this.currentPassword } }).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.auth.logout().subscribe();
+      },
+      error: (err: unknown) => {
+        this.busy.set(false);
+        this.deactivateError.set(apiErrorKey(err));
+      },
+    });
+  }
 
   protected save(): void {
     this.busy.set(true);

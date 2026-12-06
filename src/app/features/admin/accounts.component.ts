@@ -38,7 +38,13 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
           <tr>
             <td>{{ a.email }}</td>
             <td>{{ a.first_name }} {{ a.last_name }}</td>
-            <td>{{ (a.email_confirmed ? 'common.yes' : 'common.no') | transloco }}</td>
+            <td>
+              {{ (a.email_confirmed ? 'common.yes' : 'common.no') | transloco }}
+              @if (!a.is_active) {
+                <span class="account-inactive">· {{ 'admin.inactive' | transloco }}</span>
+                <p-button class="account-reactivate" size="small" [text]="true" icon="pi pi-replay" [label]="'admin.reactivate' | transloco" (onClick)="reactivate(a)" />
+              }
+            </td>
             <td>{{ a.owned_collections }} / {{ a.is_superuser ? '∞' : a.max_collections }}</td>
             <td>
               @if (!a.is_superuser) {
@@ -83,11 +89,19 @@ export class AccountsComponent {
     });
   }
 
+  protected reactivate(account: AccountOut): void {
+    this.patch(account, { is_active: true });
+  }
+
   protected setLimit(account: AccountOut, raw: string): void {
     const limit = Number(raw);
     if (!Number.isInteger(limit) || limit < 0) return;
+    this.patch(account, { max_collections: limit });
+  }
+
+  private patch(account: AccountOut, body: { max_collections?: number; is_active?: boolean }): void {
     this.errorKey.set(null);
-    this.api.adminUsersUpdate({ userId: account.id, patchedAccountLimit: { max_collections: limit } }).subscribe({
+    this.api.adminUsersUpdate({ userId: account.id, patchedAccountLimit: body }).subscribe({
       next: (updated) => {
         this.accounts.update((list) => list.map((a) => (a.id === updated.id ? updated : a)));
         this.toast.add({ severity: 'success', summary: this.i18n.translate('settings.saved'), life: 2000 });

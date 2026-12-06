@@ -13,6 +13,7 @@ export * from './change-log-out';
 export * from './collection-create';
 export * from './collection-out';
 export * from './confirm';
+export * from './deactivate';
 export * from './detail';
 export * from './email';
 export * from './email-in';
