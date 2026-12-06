@@ -9,6 +9,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { MultiSelectModule } from '@openng/optimus-ui/multiselect';
 import { PaginatorModule, PaginatorState } from '@openng/optimus-ui/paginator';
+import { RatingModule } from '@openng/optimus-ui/rating';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
@@ -34,7 +35,7 @@ const PAGE_SIZE = 50;
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
-    MultiSelectModule, PaginatorModule, SelectModule, SkeletonModule, TableModule, EmptyStateComponent, LangBadgesComponent, StatusTagComponent,
+    MultiSelectModule, PaginatorModule, RatingModule, SelectModule, SkeletonModule, TableModule, EmptyStateComponent, LangBadgesComponent, StatusTagComponent,
   ],
   templateUrl: './card-list.component.html',
   styleUrl: './card-list.component.scss',
@@ -102,6 +103,7 @@ export class CardListComponent {
   protected readonly statusOptions = computed(() =>
     this.ctx.statuses().map((s) => ({ value: s.key, label: this.ctx.statusName(s), color: s.color })),
   );
+  protected readonly maxLevel = computed(() => this.ctx.collection()?.max_level ?? 3);
   protected readonly levels = computed(() =>
     Array.from({ length: this.ctx.collection()?.max_level ?? 3 }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
   );

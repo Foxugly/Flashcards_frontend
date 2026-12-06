@@ -183,7 +183,7 @@
                     <small class="card-category">{{ ctx.categoryName(item.category) }}</small>
                   }
                 </td>
-                <td>{{ item.level }}</td>
+                <td><p-rating [ngModel]="item.level" [readonly]="true" [stars]="maxLevel()" [attr.aria-label]="('cards.level' | transloco) + ' ' + item.level" /></td>
                 <td><app-lang-badges [complete]="item.languages_complete" /></td>
                 <td class="card-status-cell">
                   <app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" />

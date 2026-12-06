@@ -8,6 +8,7 @@ import { CheckboxModule } from '@openng/optimus-ui/checkbox';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
+import { Rating, RatingModule } from '@openng/optimus-ui/rating';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
@@ -43,7 +44,7 @@ interface Transition {
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
-    SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
+    RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
     CardHistoryComponent, CardPreviewComponent, DialogModule,
   ],
   templateUrl: './card-editor.component.html',
@@ -88,9 +89,8 @@ export class CardEditorComponent {
     return this.hasUnsavedChanges();
   });
   protected readonly transitions = computed(() => (this.card()?.available_transitions ?? []) as unknown as Transition[]);
-  protected readonly levelOptions = computed(() =>
-    Array.from({ length: this.ctx.collection()?.max_level ?? 3 }, (_, i) => ({ value: i + 1, label: String(i + 1) })),
-  );
+  /** Stars of the level rating: the collection's « niveau maximum » setting. */
+  protected readonly maxLevel = computed(() => this.ctx.collection()?.max_level ?? 3);
   /** The card as a player sees it in the language being edited. */
   protected readonly preview = computed(() => {
     this.revision();
@@ -138,6 +138,16 @@ export class CardEditorComponent {
     } catch {
       /* storage unavailable: the choice lasts for this page only */
     }
+  }
+
+  /** Rating change; clicking the current star would clear it: the level stays (minimum 1). */
+  protected setLevel(value: number | null, rating: Rating): void {
+    if (!value) {
+      rating.writeValue(this.model.level);
+      return;
+    }
+    this.model.level = value;
+    this.touched();
   }
 
   protected toggleHistory(): void {
