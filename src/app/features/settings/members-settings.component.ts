@@ -81,7 +81,8 @@ export class MembersSettingsComponent extends SettingsTab implements OnInit {
 
   protected remove(m: MemberOut): void {
     this.ask('settings.remove_member_confirm', () =>
-      this.run(this.api.membersDestroy({ slug: this.ctx.slug(), memberId: m.id }), () => this.refresh(), false),
+      // Reload the collection too: removing the proposed moderator drops the offer (review F2).
+      this.run(this.api.membersDestroy({ slug: this.ctx.slug(), memberId: m.id }), () => this.refresh()),
     );
   }
 }

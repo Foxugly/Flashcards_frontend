@@ -188,3 +188,18 @@ describe('TransitionsSettingsComponent', () => {
     expect(req.request.body).toEqual({ from: 'to_validate', to: 'validated', allowed_roles: 'owner' });
   });
 });
+
+describe('F2 removing the proposed moderator', () => {
+  it('reloads the collection so a stale pending offer disappears', async () => {
+    const { fixture, http } = await setup(MembersSettingsComponent);
+    const reload = vi.spyOn(TestBed.inject(CollectionContext), 'reload').mockResolvedValue();
+    http.expectOne(`${BASE}/members/`).flush([
+      { id: 2, email: 'm@x.be', first_name: '', last_name: '', role: 'moderator', created_at: '' },
+    ]);
+    await settle(fixture);
+    click(fixture, '.member-remove');
+    http.expectOne(`${BASE}/members/2/`).flush(null);
+    await settle(fixture);
+    expect(reload).toHaveBeenCalled();
+  });
+});

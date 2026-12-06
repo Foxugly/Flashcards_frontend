@@ -82,6 +82,7 @@ export class CollectionsListComponent {
       next: () => {
         this.busy.set(false);
         this.reload$.next();
+        void this.auth.refreshUser(); // owned / max counts changed (review F1)
       },
       error: (err: unknown) => {
         this.busy.set(false);

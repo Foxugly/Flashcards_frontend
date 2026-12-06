@@ -139,3 +139,17 @@ describe('M4 status key', () => {
     expect(req.request.body.key).toBe('en_cours');
   });
 });
+
+describe('F1 AuthService.refreshUser', () => {
+  it('re-reads me/ and updates the counts', async () => {
+    TestBed.configureTestingModule({ providers: featureTestProviders() });
+    const auth = TestBed.inject(AuthService);
+    (auth as unknown as { startSession(r: unknown): void }).startSession({ access: 'a', user: { id: 1, max_collections: 0, owned_collections: 0 } });
+    const done = auth.refreshUser();
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/api/v1/auth/me/'))
+      .flush({ user: { id: 1, max_collections: 2, owned_collections: 1 } });
+    await done;
+    expect(auth.user()?.max_collections).toBe(2);
+  });
+});

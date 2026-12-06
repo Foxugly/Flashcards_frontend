@@ -29,6 +29,7 @@ async function setup(superuser = false, quota = { max: 0, owned: 0 }) {
     ]),
   });
   const auth = TestBed.inject(AuthService);
+  vi.spyOn(auth, 'refreshUser').mockResolvedValue();
   vi.spyOn(auth, 'user').mockReturnValue({
     is_superuser: superuser,
     max_collections: quota.max,
@@ -98,7 +99,8 @@ describe('CollectionsListComponent', () => {
     (el.querySelector('.transfer-accept button') as HTMLButtonElement).click();
     http.expectOne(`${API}/api/v1/collections/reglement-wp/transfer/accept/`).flush({ detail: 'ok' });
     await fixture.whenStable();
-    // the list is reloaded after the answer
+    // the lists and the account's counts are reloaded after the answer (F1)
     flushLists(http, [{ ...WP, role: 'owner' }]);
+    expect(TestBed.inject(AuthService).refreshUser).toHaveBeenCalled();
   });
 });

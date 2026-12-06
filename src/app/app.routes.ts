@@ -25,10 +25,14 @@ export const routes: Routes = [
         path: 'collections/new',
         // Superadmin, or an account below its collection limit (spec §11).
         canActivate: [
-          () => {
-            const user = inject(AuthService).user();
+          async () => {
+            // Fresh counts: a limit may have been raised since sign-in (review F1).
+            const auth = inject(AuthService);
+            const router = inject(Router);
+            await auth.refreshUser();
+            const user = auth.user();
             const allowed = !!user?.is_superuser || (user?.owned_collections ?? 0) < (user?.max_collections ?? 0);
-            return allowed || inject(Router).parseUrl('/collections');
+            return allowed || router.parseUrl('/collections');
           },
         ],
         loadComponent: () =>
