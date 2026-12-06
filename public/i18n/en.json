@@ -274,5 +274,8 @@
     "button": "Button",
     "roles_owner_moderator": "Owner and moderators",
     "roles_owner": "Owner only"
+  },
+  "profile": {
+    "change_password": "Change password"
   }
 }

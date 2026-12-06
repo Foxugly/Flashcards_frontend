@@ -274,5 +274,8 @@
     "button": "Bouton",
     "roles_owner_moderator": "Propriétaire et modérateurs",
     "roles_owner": "Propriétaire seul"
+  },
+  "profile": {
+    "change_password": "Changer de mot de passe"
   }
 }

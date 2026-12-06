@@ -29,6 +29,11 @@ export const routes: Routes = [
         data: { titleKey: 'collections.add' },
       },
       {
+        path: 'profile',
+        loadComponent: () => import('./features/profile/profile.component').then((m) => m.ProfileComponent),
+        data: { titleKey: 'chrome.user.profile' },
+      },
+      {
         path: 'c/:slug',
         loadComponent: () =>
           import('./features/collections/collection-shell.component').then((m) => m.CollectionShellComponent),
