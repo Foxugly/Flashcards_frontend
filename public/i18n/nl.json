@@ -1,0 +1,109 @@
+{
+  "app": {
+    "title": "Flashcards",
+    "tagline": "Meertalige kaarten van het reglement"
+  },
+  "common": {
+    "skip_to_content": "Naar de inhoud",
+    "language_switcher": {
+      "aria": "Taal wijzigen"
+    },
+    "cancel": "Annuleren",
+    "remove": "Verwijderen",
+    "save": "Opslaan",
+    "add": "Toevoegen",
+    "delete": "Verwijderen",
+    "edit": "Bewerken",
+    "yes": "Ja",
+    "no": "Nee",
+    "all": "Alle",
+    "loading": "Laden…",
+    "back": "Terug",
+    "confirm": "Bevestigen",
+    "close": "Sluiten"
+  },
+  "chrome": {
+    "nav": {
+      "collections": "Collecties",
+      "aria_main": "Hoofdnavigatie",
+      "aria_mobile": "Mobiele navigatie"
+    },
+    "theme": {
+      "toggle": "Thema wisselen"
+    },
+    "menu": {
+      "open": "Menu openen",
+      "close": "Menu sluiten"
+    },
+    "user": {
+      "logout": "Afmelden",
+      "menu_aria": "Gebruikersmenu",
+      "sign_in": "Aanmelden",
+      "profile": "Mijn profiel"
+    }
+  },
+  "footer": {
+    "version_label": "Versie {{version}}",
+    "author": "Foxugly",
+    "rights": "Alle rechten voorbehouden"
+  },
+  "login": {
+    "title": "Aanmelden",
+    "email": "E-mailadres",
+    "password": "Wachtwoord",
+    "remember": "Aangemeld blijven",
+    "submit": "Aanmelden",
+    "forgot": "Wachtwoord vergeten?",
+    "no_account": "Nog geen account?",
+    "create_account": "Account aanmaken",
+    "reason_mfa": "Meld u opnieuw aan met uw verificatiecode om de collecties te openen."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Ongeldige gegevens.",
+      "invalid_code": "Ongeldige code.",
+      "token_expired": "Uw aanmelding is verlopen, voer uw wachtwoord opnieuw in.",
+      "already_enabled": "Tweestapsverificatie is al actief, meld u aan.",
+      "locked": "Te veel ongeldige codes: tweestapsverificatie is vergrendeld, probeer het later opnieuw.",
+      "too_many": "Te veel pogingen, probeer het later opnieuw.",
+      "unavailable": "Dienst niet beschikbaar.",
+      "ack_required": "Vink « Ik heb deze codes veilig bewaard » aan voordat u deze pagina verlaat: ze worden niet meer getoond.",
+      "qr_unavailable": "QR-code niet beschikbaar, gebruik de geheime sleutel."
+    },
+    "mfa": {
+      "verify_title": "Verificatiecode",
+      "verify_intro": "Voer de 6-cijferige code van uw authenticatie-app in, of een herstelcode.",
+      "code": "Code",
+      "validate": "Bevestigen",
+      "setup_title": "Tweestapsverificatie activeren",
+      "setup_intro": "Scan deze QR-code met uw authenticatie-app en voer daarna de 6-cijferige code in.",
+      "qr_alt": "QR-code voor tweestapsverificatie",
+      "secret": "Geheime sleutel",
+      "copy": "Kopiëren",
+      "copied": "Gekopieerd",
+      "activate": "Activeren",
+      "recovery_title": "Herstelcodes",
+      "recovery_intro": "Deze codes worden niet meer getoond. Elke code werkt één keer, als u uw app kwijt bent.",
+      "recovery_ack": "Ik heb deze codes veilig bewaard",
+      "continue": "Doorgaan"
+    }
+  },
+  "mfa": {
+    "title": "Verificatie in twee stappen"
+  },
+  "collections": {
+    "title": "Mijn collecties",
+    "add": "Nieuwe collectie",
+    "empty_title": "U bent van geen enkele collectie lid",
+    "empty_subtitle": "De eigenaar van een collectie kan u als moderator toevoegen."
+  },
+  "roles": {
+    "owner": "Eigenaar",
+    "moderator": "Moderator"
+  },
+  "errors": {
+    "network": "Dienst niet beschikbaar, probeer het later opnieuw.",
+    "generic": "Er is een fout opgetreden.",
+    "throttled": "Te veel verzoeken, probeer het zo opnieuw."
+  }
+}

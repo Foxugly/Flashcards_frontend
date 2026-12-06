@@ -1,0 +1,48 @@
+<app-page-header [title]="'collections.title' | transloco" icon="pi-clone">
+  @if (isSuperuser()) {
+    <p-button
+      slot="right"
+      class="page-add"
+      routerLink="/collections/new"
+      severity="success"
+      icon="pi pi-plus"
+      [label]="'collections.add' | transloco"
+    />
+  }
+</app-page-header>
+
+@switch (state().kind) {
+  @case ('loading') {
+    <div class="collection-grid">
+      @for (i of [1, 2, 3]; track i) {
+        <p-skeleton height="6rem" />
+      }
+    </div>
+  }
+  @case ('error') {
+    <p-message severity="error" [text]="'errors.network' | transloco" role="alert" />
+  }
+  @default {
+    @if (state(); as s) {
+      @if (s.kind === 'ok' && s.items.length === 0) {
+        <app-empty-state
+          icon="pi-clone"
+          [title]="'collections.empty_title' | transloco"
+          [subtitle]="'collections.empty_subtitle' | transloco"
+        />
+      } @else if (s.kind === 'ok') {
+        <div class="collection-grid">
+          @for (c of s.items; track c.slug) {
+            <a class="collection-card" [routerLink]="['/c', c.slug]">
+              <span class="collection-card__name">{{ name(c) }}</span>
+              <span class="collection-card__meta">
+                <p-tag [value]="'roles.' + c.role | transloco" [severity]="c.role === 'owner' ? 'success' : 'info'" />
+                <span class="collection-card__langs">{{ c.languages.join(' · ').toUpperCase() }}</span>
+              </span>
+            </a>
+          }
+        </div>
+      }
+    }
+  }
+}

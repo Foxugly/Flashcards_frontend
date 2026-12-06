@@ -1,0 +1,109 @@
+{
+  "app": {
+    "title": "Flashcards",
+    "tagline": "Multilingual rule cards"
+  },
+  "common": {
+    "skip_to_content": "Skip to content",
+    "language_switcher": {
+      "aria": "Change language"
+    },
+    "cancel": "Cancel",
+    "remove": "Remove",
+    "save": "Save",
+    "add": "Add",
+    "delete": "Delete",
+    "edit": "Edit",
+    "yes": "Yes",
+    "no": "No",
+    "all": "All",
+    "loading": "Loading…",
+    "back": "Back",
+    "confirm": "Confirm",
+    "close": "Close"
+  },
+  "chrome": {
+    "nav": {
+      "collections": "Collections",
+      "aria_main": "Main navigation",
+      "aria_mobile": "Mobile navigation"
+    },
+    "theme": {
+      "toggle": "Toggle theme"
+    },
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "user": {
+      "logout": "Sign out",
+      "menu_aria": "User menu",
+      "sign_in": "Sign in",
+      "profile": "My profile"
+    }
+  },
+  "footer": {
+    "version_label": "Version {{version}}",
+    "author": "Foxugly",
+    "rights": "All rights reserved"
+  },
+  "login": {
+    "title": "Sign in",
+    "email": "Email address",
+    "password": "Password",
+    "remember": "Remember me",
+    "submit": "Sign in",
+    "forgot": "Forgot your password?",
+    "no_account": "No account yet?",
+    "create_account": "Create an account",
+    "reason_mfa": "Sign in again with your verification code to open the collections."
+  },
+  "auth": {
+    "error": {
+      "invalid_credentials": "Invalid credentials.",
+      "invalid_code": "Invalid code.",
+      "token_expired": "Your sign-in expired, enter your password again.",
+      "already_enabled": "Two-step verification is already enabled, sign in.",
+      "locked": "Too many invalid codes: two-step verification is locked, try again later.",
+      "too_many": "Too many attempts, try again later.",
+      "unavailable": "Service unavailable.",
+      "ack_required": "Tick « I have saved these codes somewhere safe » before leaving this page: they will not be shown again.",
+      "qr_unavailable": "QR code unavailable, use the secret key."
+    },
+    "mfa": {
+      "verify_title": "Verification code",
+      "verify_intro": "Enter the 6-digit code from your authenticator app, or a recovery code.",
+      "code": "Code",
+      "validate": "Verify",
+      "setup_title": "Enable two-step verification",
+      "setup_intro": "Scan this QR code with your authenticator app, then enter the 6-digit code.",
+      "qr_alt": "Two-step verification QR code",
+      "secret": "Secret key",
+      "copy": "Copy",
+      "copied": "Copied",
+      "activate": "Enable",
+      "recovery_title": "Recovery codes",
+      "recovery_intro": "These codes will not be shown again. Each works once, if you lose your app.",
+      "recovery_ack": "I have saved these codes somewhere safe",
+      "continue": "Continue"
+    }
+  },
+  "mfa": {
+    "title": "Two-step verification"
+  },
+  "collections": {
+    "title": "My collections",
+    "add": "New collection",
+    "empty_title": "You are not a member of any collection",
+    "empty_subtitle": "A collection owner can add you as a moderator."
+  },
+  "roles": {
+    "owner": "Owner",
+    "moderator": "Moderator"
+  },
+  "errors": {
+    "network": "Service unavailable, try again later.",
+    "generic": "Something went wrong.",
+    "throttled": "Too many requests, try again in a moment."
+  }
+}
