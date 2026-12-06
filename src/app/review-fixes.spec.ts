@@ -153,3 +153,19 @@ describe('F1 AuthService.refreshUser', () => {
     expect(auth.user()?.max_collections).toBe(2);
   });
 });
+
+describe('refreshUser session race', () => {
+  it('drops an answer that belongs to an ended session', async () => {
+    TestBed.configureTestingModule({ providers: featureTestProviders() });
+    const auth = TestBed.inject(AuthService);
+    const start = (u: unknown) => (auth as unknown as { startSession(r: unknown): void }).startSession({ access: 'a', user: u });
+    start({ id: 1, email: 'old@x.be', max_collections: 0, owned_collections: 0 });
+    const done = auth.refreshUser();
+    start({ id: 2, email: 'new@x.be', max_collections: 5, owned_collections: 0 });
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/api/v1/auth/me/'))
+      .flush({ user: { id: 1, email: 'old@x.be', max_collections: 0, owned_collections: 0 } });
+    await done;
+    expect(auth.user()?.email).toBe('new@x.be');
+  });
+});

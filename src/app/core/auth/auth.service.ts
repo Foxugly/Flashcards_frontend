@@ -243,9 +243,13 @@ export class AuthService {
    */
   refreshUser(): Promise<void> {
     if (!this.currentUser()) return Promise.resolve();
+    // An answer for a session that ended meanwhile (logout, other sign-in) is dropped.
+    const generation = this.generation;
     return firstValueFrom(
       this.http.get<MeResponse>(`${this.base}/me/`).pipe(
-        tap((res) => this.updateUser(res.user)),
+        tap((res) => {
+          if (generation === this.generation) this.updateUser(res.user);
+        }),
         map(() => undefined),
         catchError(() => of(undefined)),
       ),
