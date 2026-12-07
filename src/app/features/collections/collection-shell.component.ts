@@ -50,8 +50,8 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
   `,
   styles: `
     .collection-head { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); align-items: center; justify-content: space-between; margin-bottom: var(--space-4, 1rem); padding-bottom: var(--space-2, .5rem); border-bottom: 1px solid var(--p-content-border-color); }
-    .collection-head__path { display: flex; gap: var(--space-2, .5rem); align-items: baseline; }
-    .collection-actions { display: flex; gap: var(--space-2, .5rem); }
+    .collection-head__path { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); align-items: baseline; min-width: 0; }
+    .collection-actions { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); }
     .collection-actions a.is-active { background: var(--p-highlight-background); }
     .collection-head__back { color: var(--p-text-muted-color); }
     .collection-head__back::after { content: ' /'; }
