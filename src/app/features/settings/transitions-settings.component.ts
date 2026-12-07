@@ -39,19 +39,25 @@ import { SettingsTab } from './settings-base';
           </tr>
         }
       </tbody>
+      <tfoot>
+        <tr class="settings-add-row">
+          <td><p-select [options]="statusOptions()" optionLabel="label" optionValue="value" [(ngModel)]="draft.from" [ngModelOptions]="{ standalone: true }" [placeholder]="'settings.from' | transloco" [ariaLabel]="'settings.from' | transloco" /></td>
+          <td><p-select [options]="statusOptions()" optionLabel="label" optionValue="value" [(ngModel)]="draft.to" [ngModelOptions]="{ standalone: true }" [placeholder]="'settings.to' | transloco" [ariaLabel]="'settings.to' | transloco" /></td>
+          <td><p-select [options]="roleOptions" optionLabel="label" optionValue="value" [(ngModel)]="draft.allowed_roles" [ngModelOptions]="{ standalone: true }" [ariaLabel]="'settings.roles' | transloco" /></td>
+          @for (l of ctx.languages(); track l) {
+            <td><input pInputText [id]="'transition-new-label-' + l" [attr.aria-label]="('settings.button' | transloco) + ' ' + l.toUpperCase()" [placeholder]="('settings.button' | transloco) + ' ' + l.toUpperCase()" [(ngModel)]="draftLabels[l]" [ngModelOptions]="{ standalone: true }" (keydown.enter)="add()" /></td>
+          }
+          <td class="settings-row-actions"><p-button class="transition-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" (onClick)="add()" /></td>
+        </tr>
+      </tfoot>
     </table>
-    <form class="settings-inline" (ngSubmit)="add()">
-      <p-select [options]="statusOptions()" optionLabel="label" optionValue="value" name="from" [(ngModel)]="draft.from" [placeholder]="'settings.from' | transloco" />
-      <p-select [options]="statusOptions()" optionLabel="label" optionValue="value" name="to" [(ngModel)]="draft.to" [placeholder]="'settings.to' | transloco" />
-      <p-select [options]="roleOptions" optionLabel="label" optionValue="value" name="roles" [(ngModel)]="draft.allowed_roles" />
-      <p-button type="submit" class="transition-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" />
-    </form>
   `,
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class TransitionsSettingsComponent extends SettingsTab implements OnInit {
   protected readonly transitions = signal<TransitionOut[]>([]);
   protected draft: { from: string; to: string; allowed_roles: string } = { from: '', to: '', allowed_roles: 'owner_moderator' };
+  protected draftLabels: Record<string, string> = {};
   protected roleOptions: { value: string; label: string }[] = [];
 
   ngOnInit(): void {
@@ -74,14 +80,24 @@ export class TransitionsSettingsComponent extends SettingsTab implements OnInit 
     this.api.transitionsList({ slug: this.ctx.slug() }).subscribe((t) => this.transitions.set(t));
   }
 
+  /** The button labels typed in the add row (none = the target status name). */
+  private labels(): { translations?: Record<string, { label: string }> } {
+    const translations: Record<string, { label: string }> = {};
+    for (const [lang, label] of Object.entries(this.draftLabels)) if (label.trim()) translations[lang] = { label: label.trim() };
+    return Object.keys(translations).length ? { translations } : {};
+  }
+
   protected add(): void {
     if (!this.draft.from || !this.draft.to) return;
     this.run(
       this.api.transitionsCreate({
         slug: this.ctx.slug(),
-        transitionIn: { from: this.draft.from, to: this.draft.to, allowed_roles: this.draft.allowed_roles as AllowedRolesEnum },
+        transitionIn: { from: this.draft.from, to: this.draft.to, allowed_roles: this.draft.allowed_roles as AllowedRolesEnum, ...this.labels() },
       }),
-      () => this.refresh(),
+      () => {
+        this.draftLabels = {};
+        this.refresh();
+      },
       false,
     );
   }

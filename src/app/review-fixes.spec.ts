@@ -128,13 +128,13 @@ describe('M4 status key', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    for (const [id, v] of [['#status-new-key', 'En cours'], ['#status-new-name', 'En cours']]) {
+    for (const [id, v] of [['#status-new-key', 'En cours'], ['#status-new-name-fr', 'En cours']]) {
       const input = el(fixture).querySelector(id) as HTMLInputElement;
       input.value = v;
       input.dispatchEvent(new Event('input'));
     }
     fixture.detectChanges();
-    (el(fixture).querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    (el(fixture).querySelector('.status-add button') as HTMLButtonElement).click();
     const req = TestBed.inject(HttpTestingController).expectOne(`${BASE}/statuses/`);
     expect(req.request.body.key).toBe('en_cours');
   });

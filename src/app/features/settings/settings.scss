@@ -12,7 +12,10 @@
   @media (max-width: 900px) { .settings-table { display: block; overflow-x: auto; } }
   .settings-table th, .settings-table td { text-align: left; padding: .35rem .4rem; border-bottom: 1px solid var(--p-content-border-color); }
   .settings-inline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
-  .settings-row-actions { white-space: nowrap; }
+  .settings-row-actions { white-space: nowrap; text-align: right; }
+  .settings-table input[pInputText], .settings-table .p-select { width: 100%; min-width: 7rem; }
+  .settings-table td, .settings-table th { vertical-align: middle; }
+  .settings-add-row td { border-bottom: 0; padding-top: .6rem; }
   .form-field { display: grid; gap: var(--space-1, .25rem); }
   .form-check { display: inline-flex; align-items: center; gap: var(--space-2, .5rem); margin-right: var(--space-3, .75rem); }
 }

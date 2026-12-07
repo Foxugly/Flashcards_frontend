@@ -1,20 +1,17 @@
 .card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3, .75rem); margin-bottom: var(--space-3, .75rem); }
 .card-transitions { display: flex; flex-wrap: wrap; gap: var(--space-2, .5rem); }
 .form-check { display: inline-flex; align-items: center; gap: var(--space-2, .5rem); }
-.lang-pick { display: flex; gap: var(--space-1, .25rem); }
-.lang-pick button {
-  background: none; border: 1px solid transparent; border-radius: .375rem; padding: .3rem .7rem; color: inherit; cursor: pointer;
-}
-.lang-pick button.is-active { border-color: var(--p-primary-color); color: var(--p-primary-color); }
+.lang-pick { flex: 1 1 12rem; min-width: 12rem; }
 .lang-missing { color: var(--p-orange-500, #d97706); margin-left: .15rem; }
 .card-form { display: grid; gap: var(--space-4, 1rem); }
 .card-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: var(--space-3, .75rem); }
 .form-field { display: grid; gap: var(--space-1, .25rem); }
-.lang-bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2, .5rem); }
+.lang-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); padding-right: var(--space-2, .5rem); background: var(--p-content-background); border-bottom: 1px solid var(--p-content-border-color); }
 .card-answers { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2, .5rem); legend { font-weight: 600; margin-bottom: var(--space-1, .25rem); } }
 .answer-row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: var(--space-2, .5rem); }
 .answer-text { display: grid; gap: .15rem; input { width: 100%; } }
-.card-image { display: grid; gap: var(--space-2, .5rem); }
+.card-image { display: grid; gap: var(--space-2, .5rem); justify-items: center; }
+.card-image__label { justify-self: start; }
 .card-image__label { font-weight: 600; }
 .card-image img { max-width: 24rem; width: 100%; aspect-ratio: 400 / 230; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
 .card-image__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
@@ -73,3 +70,4 @@
 }
 .card-save-bar__state { color: var(--p-orange-600, #d97706); font-size: .9rem; i { font-size: .5rem; vertical-align: middle; } }
 
+:host ::ng-deep .lang-pick .p-tablist-tab-list { border-bottom: 0; }

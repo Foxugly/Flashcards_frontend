@@ -128,21 +128,23 @@
       <!-- Locked while a call is in flight: the answer replaces the form. -->
       <fieldset class="card-lock" [disabled]="busy()">
       <div class="lang-bar">
-        <div class="lang-pick" role="group" [attr.aria-label]="'cards.language' | transloco">
-          @for (l of languages(); track l) {
-            <button type="button" [attr.data-lang]="l" [class.is-active]="l === targetLang()" (click)="lang.set(l)">
-              {{ l.toUpperCase() }}
-              @if (missing(l)) {
-                <span class="lang-missing" [attr.title]="'cards.lang_missing' | transloco">•</span>
-              }
-            </button>
-          }
-        </div>
-        @if (targetLang() !== reference()) {
-          <small class="meta-hint">{{ 'cards.ref_hint_explained' | transloco: { lang: reference().toUpperCase() } }}</small>
-          <p-button class="ai-translate" icon="pi pi-sparkles" severity="help" [outlined]="true" size="small" [label]="'cards.ai_translate' | transloco: { from: reference().toUpperCase() }" [loading]="translating()" [disabled]="busy() || translating()" (onClick)="translate()" />
-        }
+        <p-tabs class="lang-pick" [value]="targetLang()" (valueChange)="lang.set($any($event))">
+          <p-tablist>
+            @for (l of languages(); track l) {
+              <p-tab [value]="l" [attr.data-lang]="l">
+                {{ l.toUpperCase() }}
+                @if (missing(l)) {
+                  <span class="lang-missing" [attr.title]="'cards.lang_missing' | transloco">•</span>
+                }
+              </p-tab>
+            }
+          </p-tablist>
+        </p-tabs>
+        <p-button class="ai-translate" icon="pi pi-sparkles" severity="help" [outlined]="true" size="small" [label]="'cards.ai_translate' | transloco: { from: reference().toUpperCase() }" [loading]="translating()" [disabled]="busy() || translating() || targetLang() === reference()" (onClick)="translate()" />
       </div>
+      @if (targetLang() !== reference()) {
+        <small class="meta-hint lang-hint">{{ 'cards.ref_hint_explained' | transloco: { lang: reference().toUpperCase() } }}</small>
+      }
 
       @if (model.texts[targetLang()]; as t) {
       <section class="card-section card-recto">
@@ -240,6 +242,9 @@
         @if (dirty()) {
           <span class="card-save-bar__state"><i class="pi pi-circle-fill"></i> {{ 'cards.unsaved' | transloco }}</span>
         }
+        <a pButton class="card-cancel" severity="secondary" [outlined]="true" [routerLink]="['/c', ctx.slug()]">
+          <span pButtonLabel>{{ 'common.cancel' | transloco }}</span>
+        </a>
         <p-button type="submit" class="card-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!dirty() && !isNew()" />
       </div>
     </form>

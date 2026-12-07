@@ -19,7 +19,7 @@ import { SettingsTab } from './settings-base';
       <thead>
         <tr>
           <th>{{ 'settings.key' | transloco }}</th>
-          @for (l of ctx.languages(); track l) { <th>{{ l.toUpperCase() }}</th> }
+          @for (l of ctx.languages(); track l) { <th>{{ 'settings.name' | transloco }} {{ l.toUpperCase() }}</th> }
           <th>{{ 'settings.color' | transloco }}</th>
           <th>{{ 'settings.allows_active' | transloco }}</th>
           <th>{{ 'settings.initial' | transloco }}</th>
@@ -40,20 +40,23 @@ import { SettingsTab } from './settings-base';
           </tr>
         }
       </tbody>
+      <tfoot>
+        <tr class="settings-add-row">
+          <td><input pInputText id="status-new-key" [attr.aria-label]="'settings.key' | transloco" [placeholder]="'settings.key' | transloco" [(ngModel)]="draftKey" [ngModelOptions]="{ standalone: true }" (keydown.enter)="add()" /></td>
+          @for (l of ctx.languages(); track l) {
+            <td><input pInputText [id]="'status-new-name-' + l" [attr.aria-label]="('settings.name' | transloco) + ' ' + l.toUpperCase()" [placeholder]="('settings.name' | transloco) + ' ' + l.toUpperCase()" [(ngModel)]="draftNames[l]" [ngModelOptions]="{ standalone: true }" (keydown.enter)="add()" /></td>
+          }
+          <td colspan="3"></td>
+          <td class="settings-row-actions"><p-button class="status-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" (onClick)="add()" /></td>
+        </tr>
+      </tfoot>
     </table>
-    <form class="settings-inline" (ngSubmit)="add()">
-      <label for="status-new-key">{{ 'settings.key' | transloco }}</label>
-      <input pInputText id="status-new-key" name="key" [(ngModel)]="draftKey" />
-      <label for="status-new-name">{{ 'settings.name' | transloco }} ({{ ctx.referenceLanguage().toUpperCase() }})</label>
-      <input pInputText id="status-new-name" name="name" [(ngModel)]="draftName" />
-      <p-button type="submit" class="status-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" />
-    </form>
   `,
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class StatusesSettingsComponent extends SettingsTab {
   protected draftKey = '';
-  protected draftName = '';
+  protected draftNames: Record<string, string> = {};
 
   protected patch(s: StatusOut, body: PatchedStatusIn): void {
     this.run(this.api.statusesUpdate({ slug: this.ctx.slug(), key: s.key, patchedStatusIn: body }));
@@ -73,19 +76,20 @@ export class StatusesSettingsComponent extends SettingsTab {
   }
 
   protected add(): void {
-    if (!this.draftKey.trim() || !this.draftName.trim()) return;
+    const translations: Record<string, { name: string }> = {};
+    for (const [lang, name] of Object.entries(this.draftNames)) if (name.trim()) translations[lang] = { name: name.trim() };
+    // The reference-language name is required; the others are optional.
+    if (!this.draftKey.trim() || !translations[this.ctx.referenceLanguage()]) return;
     const sort_order = Math.max(0, ...this.ctx.statuses().map((s) => s.sort_order)) + 10;
     this.run(
-      this.api.statusesCreate({
-        slug: this.ctx.slug(),
-        statusIn: { key: slugKey(this.draftKey), sort_order, translations: { [this.ctx.referenceLanguage()]: { name: this.draftName.trim() } } },
-      }),
+      this.api.statusesCreate({ slug: this.ctx.slug(), statusIn: { key: slugKey(this.draftKey), sort_order, translations } }),
       () => {
         this.draftKey = '';
-        this.draftName = '';
+        this.draftNames = {};
       },
     );
   }
+
 
   protected remove(s: StatusOut): void {
     this.ask('settings.delete_confirm', () => this.run(this.api.statusesDestroy({ slug: this.ctx.slug(), key: s.key })));

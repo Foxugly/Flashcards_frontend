@@ -14,6 +14,7 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { PaginatorModule, PaginatorState } from '@openng/optimus-ui/paginator';
+import { TabsModule } from '@openng/optimus-ui/tabs';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
@@ -51,7 +52,7 @@ const SIBLINGS_PAGE = 200;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule,
+    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',

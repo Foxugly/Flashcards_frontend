@@ -219,6 +219,37 @@ describe('TransitionsSettingsComponent', () => {
   });
 });
 
+describe('Settings tables — add rows aligned with the columns', () => {
+  it('categories: one header per language, the add row in the same table', async () => {
+    const { fixture } = await setup(CategoriesSettingsComponent);
+    const table = el(fixture).querySelector('.settings-table')!;
+    expect([...table.querySelectorAll('thead th')].map((t) => t.textContent!.trim()).slice(0, 3)).toEqual(['Nom FR', 'Nom NL', 'Nom EN']);
+    expect(table.querySelectorAll('tfoot td input').length).toBe(3);
+  });
+
+  it('statuses: the add row sends every language typed', async () => {
+    const { fixture, http } = await setup(StatusesSettingsComponent);
+    type(fixture, '#status-new-key', 'revue');
+    type(fixture, '#status-new-name-fr', 'Revue');
+    type(fixture, '#status-new-name-nl', 'Review');
+    click(fixture, '.status-add');
+    const req = http.expectOne(`${BASE}/statuses/`);
+    expect(req.request.body.translations).toEqual({ fr: { name: 'Revue' }, nl: { name: 'Review' } });
+  });
+
+  it('transitions: the add row carries the button labels', async () => {
+    const { fixture, http } = await setup(TransitionsSettingsComponent);
+    http.expectOne(`${BASE}/transitions/`).flush([]);
+    await settle(fixture);
+    const component = fixture.componentInstance as TransitionsSettingsComponent;
+    component['draft'] = { from: 'draft', to: 'to_validate', allowed_roles: 'owner_moderator' };
+    type(fixture, '#transition-new-label-nl', 'Ter validatie');
+    click(fixture, '.transition-add');
+    const req = http.expectOne((r) => r.method === 'POST' && r.url === `${BASE}/transitions/`);
+    expect(req.request.body.translations).toEqual({ nl: { label: 'Ter validatie' } });
+  });
+});
+
 describe('F2 removing the proposed moderator', () => {
   it('reloads the collection so a stale pending offer disappears', async () => {
     const { fixture, http } = await setup(MembersSettingsComponent);
