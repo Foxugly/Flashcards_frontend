@@ -123,6 +123,23 @@
         appendTo="body"
       />
     </div>
+    <div class="filter-field">
+      <label for="f-check">{{ 'checks.filter' | transloco }}</label>
+      <p-multiselect
+        inputId="f-check"
+        [options]="checkOptions()"
+        optionLabel="label"
+        optionValue="value"
+        [ngModel]="filters().checks"
+        (ngModelChange)="pick('checks', $event, checkOptions())"
+        [placeholder]="'common.all' | transloco"
+        [showToggleAll]="false"
+        [maxSelectedLabels]="2"
+        [selectedItemsLabel]="'common.n_selected' | transloco"
+        [showClear]="true"
+        appendTo="body"
+      />
+    </div>
     <span class="form-check filter-archived">
       <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
       <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
@@ -141,6 +158,27 @@
     }
     <p-button class="clear-filters" [text]="true" size="small" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
   </div>
+}
+
+@if (ctx.isOwner() || run()) {
+  <section class="check-bar" [attr.aria-label]="'checks.title' | transloco">
+    @if (run(); as r) {
+      @if (r.state === 'running') {
+        <span class="check-progress"><i class="pi pi-spin pi-spinner"></i> {{ 'checks.running' | transloco: { done: r.done, total: r.total } }}</span>
+      } @else {
+        <span class="check-summary">
+          {{ (r.state === 'failed' ? 'checks.interrupted' : 'checks.summary') | transloco: { ok: r.ok, doubts: r.doubts, errors: r.errors, total: r.total } }}
+        </span>
+        @if (r.doubts) {
+          <p-button class="check-show-doubts" [text]="true" size="small" icon="pi pi-filter" [label]="'checks.show_doubts' | transloco" (onClick)="update({ checks: ['doubt'] })" />
+        }
+      }
+    }
+    @if (ctx.isOwner()) {
+      <p-button class="check-all" icon="pi pi-verified" severity="help" [outlined]="true" size="small" [label]="'checks.all' | transloco" [loading]="runBusy()" [disabled]="run()?.state === 'running'" (onClick)="checkAll()" />
+    }
+    @if (runErrorKey(); as key) { <p-message severity="error" size="small" [text]="key | transloco" /> }
+  </section>
 }
 
 <section class="cards-results">
@@ -187,6 +225,9 @@
                 <td><app-lang-badges [complete]="item.languages_complete" /></td>
                 <td class="card-status-cell">
                   <app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" />
+                  @if (item.check; as v) {
+                    <i class="pi card-check" [class]="'card-check card-check--' + v + ' pi ' + checkIcon(v)" [attr.title]="'checks.verdict_' + v | transloco" [attr.aria-label]="'checks.verdict_' + v | transloco"></i>
+                  }
                   @if (item.active) {
                     <span class="card-active-mark"><i class="pi pi-check-circle"></i> {{ 'cards.active' | transloco }}</span>
                   }

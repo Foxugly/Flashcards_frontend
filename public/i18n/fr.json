@@ -168,7 +168,16 @@
     "ai_bad_output": "La traduction reçue est incomplète. Réessayez.",
     "invalid_image_prompt": "La scène à illustrer est trop longue (4000 caractères maximum).",
     "invalid_image_guidelines": "Les consignes d'illustration sont trop longues (6000 caractères maximum).",
-    "invalid_image_avoid": "La liste « À éviter » est trop longue (2000 caractères maximum)."
+    "invalid_image_avoid": "La liste « À éviter » est trop longue (2000 caractères maximum).",
+    "invalid_title": "Titre invalide (1 à 200 caractères).",
+    "invalid_document": "Fichier refusé : un PDF lisible, un fichier Markdown ou texte (UTF-8), non vide.",
+    "document_too_large": "Document trop volumineux.",
+    "document_exists": "Ce fichier est déjà un document de référence.",
+    "document_converting": "Attendez la fin de la transcription.",
+    "no_reference_documents": "Ajoutez d'abord un document de référence (Configuration › Documents de référence).",
+    "check_running": "Un contrôle est déjà en cours.",
+    "no_cards": "Aucune carte à contrôler.",
+    "documents_too_large": "Les documents de référence sont trop longs pour être contrôlés ensemble."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -341,7 +350,8 @@
     "illustrations": "Illustrations",
     "image_guidelines": "Consignes d'illustration",
     "image_guidelines_hint": "Style, cadrage et règles communes à toutes les illustrations de la collection.",
-    "image_avoid": "À éviter"
+    "image_avoid": "À éviter",
+    "tab_documents": "Documents de référence"
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -360,5 +370,40 @@
     "none": "Aucun compte trouvé",
     "inactive": "Désactivé",
     "reactivate": "Réactiver"
+  },
+  "documents": {
+    "intro": "Les cartes sont contrôlées par Claude contre ces documents. Un PDF est transcrit en Markdown (texte intégral, numérotation des articles conservée) ; vous pouvez corriger la transcription.",
+    "empty": "Aucun document de référence.",
+    "add": "Ajouter un document",
+    "title": "Titre",
+    "language": "Langue du document",
+    "file": "Fichier (PDF, Markdown ou texte, 30 Mo max.)",
+    "file_hint": "Le fichier lui-même n'est pas conservé : seule sa transcription Markdown l'est.",
+    "upload": "Envoyer",
+    "converting": "Transcription… {{done}}/{{total}} pages",
+    "failed": "Échec de la transcription",
+    "ready": "Prêt ({{n}} caractères)",
+    "open": "Voir / corriger",
+    "markdown": "Transcription Markdown",
+    "markdown_hint": "Vérifiez surtout la numérotation des articles : le contrôle des cartes s'y fie strictement.",
+    "remove_confirm": "Supprimer ce document de référence ?"
+  },
+  "checks": {
+    "title": "Contrôle des cartes",
+    "filter": "Contrôle",
+    "card": "Contrôler",
+    "all": "Contrôler toutes les cartes",
+    "all_confirm": "Contrôler toutes les cartes non archivées contre les documents de référence ? Chaque carte est envoyée à Claude (coût en tokens). Une carte en doute repasse au statut initial et est désactivée.",
+    "running": "Contrôle en cours… {{done}}/{{total}}",
+    "summary": "Dernier contrôle : {{ok}} OK, {{doubts}} en doute, {{errors}} en erreur sur {{total}}",
+    "interrupted": "Dernier contrôle interrompu : {{ok}} OK, {{doubts}} en doute, {{errors}} en erreur sur {{total}}",
+    "show_doubts": "Voir les cartes en doute",
+    "verdict_ok": "Contrôle OK",
+    "verdict_doubt": "En doute",
+    "verdict_error": "Erreur de contrôle",
+    "verdict_none": "Jamais contrôlée",
+    "checked_on": "le {{date}} par {{by}}",
+    "moved_to_draft": "La carte est repassée au statut initial.",
+    "failed": "Le contrôle n'a pas pu aboutir. Réessayez plus tard."
   }
 }

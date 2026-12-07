@@ -9,6 +9,7 @@ import { CollectionContext } from '../../core/api/collection-context';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { loadedContext } from '../../../testing/collection-context.testing';
 import { CategoriesSettingsComponent } from './categories-settings.component';
+import { DocumentsSettingsComponent } from './documents-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { SettingsComponent } from './settings.component';
@@ -57,7 +58,7 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has three tabs, the active one taken from ?tab=', async () => {
+  it('has four tabs, the active one taken from ?tab=', async () => {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
@@ -73,7 +74,7 @@ describe('SettingsComponent', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Statuts et workflow', 'Membres']);
+    expect(tabs).toEqual(['Options', 'Statuts et workflow', 'Membres', 'Documents de référence']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
   });
@@ -214,5 +215,50 @@ describe('F2 removing the proposed moderator', () => {
     http.expectOne(`${BASE}/members/2/`).flush(null);
     await settle(fixture);
     expect(reload).toHaveBeenCalled();
+  });
+});
+
+describe('Documents de référence', () => {
+  const DOC = {
+    id: 3, title: 'Règlement', language: 'fr', source_name: 'r.pdf', pages: 10, pages_done: 10,
+    state: 'ready', error: '', length: 1200, created_at: '2026-12-07T08:00:00Z', updated_at: '2026-12-07T08:00:00Z',
+  };
+
+  it('lists the documents and uploads a PDF with its title and language', async () => {
+    const { fixture, http } = await setup(DocumentsSettingsComponent);
+    http.expectOne(`${BASE}/documents/`).flush([DOC]);
+    fixture.detectChanges();
+    expect(el(fixture).textContent).toContain('Règlement');
+    expect(el(fixture).textContent).toContain('Prêt (1200 caractères)');
+    const input = el(fixture).querySelector('#doc-file') as HTMLInputElement;
+    const file = new File(['%PDF'], 'regles-2026.pdf', { type: 'application/pdf' });
+    Object.defineProperty(input, 'files', { value: [file] });
+    input.dispatchEvent(new Event('change'));
+    await settle(fixture);
+    click(fixture, '.document-add');
+    const req = http.expectOne(`${BASE}/documents/`);
+    expect(req.request.method).toBe('POST');
+    const body = req.request.body as FormData;
+    expect(body.get('title')).toBe('regles-2026');
+    expect(body.get('language')).toBe('fr');
+    req.flush({ ...DOC, id: 4, state: 'converting', pages_done: 0 }, { status: 201, statusText: 'Created' });
+    http.expectOne(`${BASE}/documents/`).flush([DOC]);
+  });
+
+  it('opens the Markdown and saves a correction', async () => {
+    const { fixture, http } = await setup(DocumentsSettingsComponent);
+    http.expectOne(`${BASE}/documents/`).flush([DOC]);
+    fixture.detectChanges();
+    click(fixture, '.document-open');
+    http.expectOne(`${BASE}/documents/3/`).flush({ ...DOC, markdown: '## 17.4.1' });
+    await settle(fixture);
+    const area = document.querySelector('.document-markdown') as HTMLTextAreaElement;
+    area.value = '## 17.4.1\nTexte corrigé';
+    area.dispatchEvent(new Event('input'));
+    await settle(fixture);
+    (document.querySelector('.document-save button') as HTMLButtonElement).click();
+    const req = http.expectOne(`${BASE}/documents/3/`);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ markdown: '## 17.4.1\nTexte corrigé' });
   });
 });

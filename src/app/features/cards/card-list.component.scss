@@ -123,3 +123,33 @@
   color: var(--p-green-600, #16a34a);
   font-size: 0.85rem;
 }
+
+.check-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--p-text-muted-color);
+}
+
+.check-bar .check-all {
+  margin-left: auto;
+}
+
+.card-check {
+  margin-left: 0.4rem;
+}
+
+.card-check--ok {
+  color: var(--p-green-600, #16a34a);
+}
+
+.card-check--doubt {
+  color: var(--p-orange-500, #f97316);
+}
+
+.card-check--error {
+  color: var(--p-red-600, #dc2626);
+}

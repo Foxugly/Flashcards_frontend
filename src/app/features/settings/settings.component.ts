@@ -8,12 +8,13 @@ import { map } from 'rxjs';
 
 import { CollectionContext } from '../../core/api/collection-context';
 import { CategoriesSettingsComponent } from './categories-settings.component';
+import { DocumentsSettingsComponent } from './documents-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
-export const SETTINGS_TABS = ['options', 'workflow', 'members'] as const;
+export const SETTINGS_TABS = ['options', 'workflow', 'members', 'documents'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 function asTab(value: string | null): SettingsTab {
@@ -21,8 +22,8 @@ function asTab(value: string | null): SettingsTab {
 }
 
 /**
- * `/c/:slug/settings`: the collection screen for its owner (spec §11), three
- * Optimus tabs — Options, Statuts et workflow, Membres. The active tab lives in
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), four
+ * Optimus tabs — Options, Statuts et workflow, Membres, Documents de référence. The active tab lives in
  * `?tab=` (PushIT model) so it can be linked to and survives a reload.
  */
 @Component({
@@ -30,7 +31,7 @@ function asTab(value: string | null): SettingsTab {
   standalone: true,
   imports: [
     TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
-    CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent,
+    CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent, DocumentsSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
@@ -61,6 +62,11 @@ function asTab(value: string | null): SettingsTab {
           <p-tabpanel value="members">
             @if (tab() === 'members') {
               <app-members-settings />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="documents">
+            @if (tab() === 'documents') {
+              <app-documents-settings />
             }
           </p-tabpanel>
         </p-tabpanels>

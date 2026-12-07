@@ -57,3 +57,39 @@ a:hover {
 .p-toast.fleet-toast {
   top: 5rem !important;
 }
+
+// Card editor: result of the latest reference check (kept global: component CSS budget).
+.card-check-result {
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  border-left: 4px solid var(--p-green-600, #16a34a);
+  background: var(--p-content-hover-background);
+}
+
+.card-check-result--doubt {
+  border-left-color: var(--p-orange-500, #f97316);
+}
+
+.card-check-result__head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  margin: 0;
+}
+
+.card-check-result__head small {
+  color: var(--p-text-muted-color);
+}
+
+.card-check-result__issues {
+  margin: 0.5rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.issue-lang,
+.issue-article {
+  font-weight: 600;
+  margin-right: 0.35rem;
+}

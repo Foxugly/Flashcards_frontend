@@ -168,7 +168,16 @@
     "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw.",
     "invalid_image_prompt": "De te illustreren scène is te lang (maximaal 4000 tekens).",
     "invalid_image_guidelines": "De illustratierichtlijnen zijn te lang (maximaal 6000 tekens).",
-    "invalid_image_avoid": "De lijst « Te vermijden » is te lang (maximaal 2000 tekens)."
+    "invalid_image_avoid": "De lijst « Te vermijden » is te lang (maximaal 2000 tekens).",
+    "invalid_title": "Ongeldige titel (1 tot 200 tekens).",
+    "invalid_document": "Bestand geweigerd: een leesbare pdf of een niet-leeg Markdown- of tekstbestand (UTF-8).",
+    "document_too_large": "Document te groot.",
+    "document_exists": "Dit bestand is al een referentiedocument.",
+    "document_converting": "Wacht tot de omzetting klaar is.",
+    "no_reference_documents": "Voeg eerst een referentiedocument toe (Configuratie › Referentiedocumenten).",
+    "check_running": "Er loopt al een controle.",
+    "no_cards": "Geen kaarten om te controleren.",
+    "documents_too_large": "De referentiedocumenten zijn te lang om samen te controleren."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -341,7 +350,8 @@
     "illustrations": "Illustraties",
     "image_guidelines": "Illustratierichtlijnen",
     "image_guidelines_hint": "Stijl, kadrering en regels die voor alle illustraties van de collectie gelden.",
-    "image_avoid": "Te vermijden"
+    "image_avoid": "Te vermijden",
+    "tab_documents": "Referentiedocumenten"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -360,5 +370,40 @@
     "none": "Geen account gevonden",
     "inactive": "Gedeactiveerd",
     "reactivate": "Heractiveren"
+  },
+  "documents": {
+    "intro": "De kaarten worden door Claude gecontroleerd aan de hand van deze documenten. Een pdf wordt omgezet naar Markdown (volledige tekst, artikelnummering behouden); u kunt de omzetting corrigeren.",
+    "empty": "Geen referentiedocumenten.",
+    "add": "Document toevoegen",
+    "title": "Titel",
+    "language": "Taal van het document",
+    "file": "Bestand (pdf, Markdown of tekst, max. 30 MB)",
+    "file_hint": "Het bestand zelf wordt niet bewaard: alleen de Markdown-omzetting.",
+    "upload": "Versturen",
+    "converting": "Omzetting… {{done}}/{{total}} pagina's",
+    "failed": "Omzetting mislukt",
+    "ready": "Klaar ({{n}} tekens)",
+    "open": "Bekijken / corrigeren",
+    "markdown": "Markdown-omzetting",
+    "markdown_hint": "Controleer vooral de artikelnummering: de controle van de kaarten volgt die strikt.",
+    "remove_confirm": "Dit referentiedocument verwijderen?"
+  },
+  "checks": {
+    "title": "Controle van de kaarten",
+    "filter": "Controle",
+    "card": "Controleren",
+    "all": "Alle kaarten controleren",
+    "all_confirm": "Alle niet-gearchiveerde kaarten controleren aan de hand van de referentiedocumenten? Elke kaart wordt naar Claude gestuurd (kost tokens). Een kaart met twijfel gaat terug naar de beginstatus en wordt gedeactiveerd.",
+    "running": "Controle bezig… {{done}}/{{total}}",
+    "summary": "Laatste controle: {{ok}} OK, {{doubts}} twijfelachtig, {{errors}} fout op {{total}}",
+    "interrupted": "Laatste controle onderbroken: {{ok}} OK, {{doubts}} twijfelachtig, {{errors}} fout op {{total}}",
+    "show_doubts": "Twijfelachtige kaarten tonen",
+    "verdict_ok": "Controle OK",
+    "verdict_doubt": "Twijfelachtig",
+    "verdict_error": "Controlefout",
+    "verdict_none": "Nooit gecontroleerd",
+    "checked_on": "op {{date}} door {{by}}",
+    "moved_to_draft": "De kaart is teruggezet naar de beginstatus.",
+    "failed": "De controle kon niet worden voltooid. Probeer later opnieuw."
   }
 }
