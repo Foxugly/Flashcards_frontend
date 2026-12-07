@@ -17,6 +17,8 @@ export interface CollectionOut {
     max_level: number;
     code_digits: number;
     last_number: number;
+    image_guidelines: string;
+    image_avoid: string;
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };
     readonly role: string;

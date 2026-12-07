@@ -165,7 +165,10 @@
     "ai_not_configured": "Translation with Claude is not configured on this server.",
     "ai_unavailable": "Claude is not answering right now. Please retry in a moment.",
     "ai_refused": "Claude declined to translate this card.",
-    "ai_bad_output": "The translation received is incomplete. Please retry."
+    "ai_bad_output": "The translation received is incomplete. Please retry.",
+    "invalid_image_prompt": "The scene to illustrate is too long (4000 characters at most).",
+    "invalid_image_guidelines": "The illustration guidelines are too long (6000 characters at most).",
+    "invalid_image_avoid": "The “Avoid” list is too long (2000 characters at most)."
   },
   "account": {
     "register_title": "Create an account",
@@ -267,7 +270,12 @@
     "count_one": "{{n}} card",
     "count_other": "{{n}} cards",
     "ai_translate": "Translate with Claude from {{from}}",
-    "ai_replace_confirm": "Replace the {{lang}} texts already written with Claude's translation? Nothing is saved before « Save »."
+    "ai_replace_confirm": "Replace the {{lang}} texts already written with Claude's translation? Nothing is saved before « Save ».",
+    "image_prompt": "Scene to illustrate",
+    "copy_image_prompt": "Copy the full prompt",
+    "image_prompt_hint": "The full prompt adds the collection's illustration guidelines and its “Avoid” list.",
+    "image_prompt_copied": "Prompt copied",
+    "image_prompt_copy_failed": "Could not copy to the clipboard."
   },
   "log": {
     "at": "Date",
@@ -331,7 +339,11 @@
     "code_digits": "Card number digits",
     "code_digits_hint": "2 → WP-01, 3 → WP-001. Applies to the next cards.",
     "code_prefix": "Card prefix",
-    "next_code": "Next card: {{code}}"
+    "next_code": "Next card: {{code}}",
+    "illustrations": "Illustrations",
+    "image_guidelines": "Illustration guidelines",
+    "image_guidelines_hint": "Style, framing and rules shared by every illustration of the collection.",
+    "image_avoid": "Avoid"
   },
   "profile": {
     "change_password": "Change password",

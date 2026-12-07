@@ -52,6 +52,14 @@ import { SettingsTab } from './settings-base';
         <small class="meta-hint">{{ 'settings.code_digits_hint' | transloco }}</small>
       </div>
       <p class="meta-hint next-code">{{ 'settings.next_code' | transloco: { code: nextCode() } }}</p>
+      <fieldset class="form-field image-settings">
+        <legend>{{ 'settings.illustrations' | transloco }}</legend>
+        <label for="gen-image-guidelines">{{ 'settings.image_guidelines' | transloco }}</label>
+        <textarea pTextarea id="gen-image-guidelines" name="image_guidelines" rows="6" [autoResize]="true" [(ngModel)]="imageGuidelines" maxlength="6000"></textarea>
+        <small class="meta-hint">{{ 'settings.image_guidelines_hint' | transloco }}</small>
+        <label for="gen-image-avoid">{{ 'settings.image_avoid' | transloco }}</label>
+        <textarea pTextarea id="gen-image-avoid" name="image_avoid" rows="3" [autoResize]="true" [(ngModel)]="imageAvoid" maxlength="2000"></textarea>
+      </fieldset>
       <p-button type="submit" class="settings-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
     </form>
   `,
@@ -64,6 +72,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected maxLevel = 3;
   protected codeDigits = 3;
   protected codePrefix = '';
+  protected imageGuidelines = '';
+  protected imageAvoid = '';
   private lastNumber = 0;
 
   ngOnInit(): void {
@@ -77,6 +87,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.codeDigits = c.code_digits;
     this.codePrefix = c.code_prefix;
     this.lastNumber = c.last_number;
+    this.imageGuidelines = c.image_guidelines;
+    this.imageAvoid = c.image_avoid;
   }
 
   /** The code the next card will get (prefix, digits and last number). */
@@ -99,7 +111,15 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.run(
       this.api.collectionsUpdate({
         slug: this.ctx.slug(),
-        patchedCollectionPatch: { languages, max_level: this.maxLevel, code_digits: this.codeDigits, code_prefix: this.codePrefix, translations: this.names },
+        patchedCollectionPatch: {
+          languages,
+          max_level: this.maxLevel,
+          code_digits: this.codeDigits,
+          code_prefix: this.codePrefix,
+          image_guidelines: this.imageGuidelines,
+          image_avoid: this.imageAvoid,
+          translations: this.names,
+        },
       }),
     );
   }

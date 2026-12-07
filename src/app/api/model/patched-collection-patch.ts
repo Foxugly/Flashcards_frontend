@@ -15,6 +15,8 @@ export interface PatchedCollectionPatch {
     max_level?: number;
     code_digits?: number;
     code_prefix?: string;
+    image_guidelines?: string;
+    image_avoid?: string;
     translations?: { [key: string]: NameText; };
 }
 
