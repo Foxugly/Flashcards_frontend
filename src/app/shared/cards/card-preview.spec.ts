@@ -14,9 +14,7 @@ const DATA: CardPreviewData = {
     { text: 'Après 18 s', correct: false },
     { text: 'Immédiatement', correct: true },
   ],
-  explanation: 'Parce que.',
-  sanction: 'Exclu pour le match',
-  reference: 'Art. 17.4.1',
+  explanation: 'Parce que. Sanction : Exclu pour le match (Art. 17.4.1)',
 };
 
 function render(data = DATA) {
@@ -33,15 +31,14 @@ function render(data = DATA) {
 describe('previewOf', () => {
   it('takes the language texts, falling back to the reference language', () => {
     const model = {
-      code: 'WP-01', category: 1, level: 2, reference: 'Art. 1', image_prompt: '',
-      texts: { fr: { title: 'Q fr', content: '', explanation: 'E fr', sanction: 'S fr' }, nl: { title: 'Q nl', content: '', explanation: '', sanction: '' } },
+      code: 'WP-01', category: 1, level: 2, image_prompt: '',
+      texts: { fr: { title: 'Q fr', content: '', explanation: 'E fr' }, nl: { title: 'Q nl', content: '', explanation: '' } },
       answers: [{ id: 1, is_correct: true, texts: { fr: { text: 'Oui' }, nl: { text: '' } } }],
     };
     const p = previewOf(model, 'nl', 'fr', 'Cat', null);
     expect(p.title).toBe('Q nl');
     expect(p.explanation).toBe('E fr');
     expect(p.options).toEqual([{ text: 'Oui', correct: true }]);
-    expect(p.reference).toBe('Art. 1');
   });
 });
 
@@ -56,7 +53,7 @@ describe('CardPreviewComponent', () => {
     expect(el.textContent).not.toContain('Art. 17.4.1');
   });
 
-  it('choosing an option turns the card: right answer, explanation, sanction, reference', () => {
+  it('choosing an option turns the card: right answer, explanation', () => {
     const { fixture, el } = render();
     (el.querySelectorAll('.preview-option')[0] as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -64,8 +61,6 @@ describe('CardPreviewComponent', () => {
     expect(el.querySelector('.preview-verdict')?.classList).toContain('is-wrong');
     expect(el.querySelector('.preview-answer')?.textContent).toContain('Immédiatement');
     expect(el.textContent).toContain('Parce que.');
-    expect(el.textContent).toContain('Exclu pour le match');
-    expect(el.textContent).toContain('Art. 17.4.1');
     (el.querySelector('.preview-again') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(el.querySelector('.card-preview')?.classList).not.toContain('is-back');

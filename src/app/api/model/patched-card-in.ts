@@ -17,7 +17,6 @@ export interface PatchedCardIn {
     translations?: { [key: string]: CardText; };
     answers?: Array<AnswerIn>;
     active?: boolean;
-    reference?: string;
     image_prompt?: string;
 }
 

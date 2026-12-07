@@ -13,8 +13,6 @@ export interface CardPreviewData {
   content: string;
   options: { text: string; correct: boolean }[];
   explanation: string;
-  sanction: string;
-  reference: string;
 }
 
 /** The editor model as a player would see it in `lang` (empty texts fall back to `ref`). */
@@ -25,7 +23,7 @@ export function previewOf(
   category: string,
   imageUrl: string | null,
 ): CardPreviewData {
-  const text = (field: 'title' | 'content' | 'explanation' | 'sanction') =>
+  const text = (field: 'title' | 'content' | 'explanation') =>
     model.texts[lang]?.[field]?.trim() ? model.texts[lang][field] : (model.texts[ref]?.[field] ?? '');
   return {
     code: model.code,
@@ -39,14 +37,12 @@ export function previewOf(
       correct: a.is_correct,
     })),
     explanation: text('explanation'),
-    sanction: text('sanction'),
-    reference: model.reference,
   };
 }
 
 /**
  * A playable card (demo): the front never marks the right option; choosing one
- * turns the card to the back (verdict, right answer, explanation, sanction, reference).
+ * turns the card to the back (verdict, right answer, explanation).
  */
 @Component({
   selector: 'app-card-preview',
@@ -105,12 +101,6 @@ export function previewOf(
         @if (d.explanation) {
           <p class="preview-content">{{ d.explanation }}</p>
         }
-        @if (d.sanction) {
-          <p class="preview-sanction"><span class="preview-label">{{ 'cards.sanction' | transloco }}</span>{{ d.sanction }}</p>
-        }
-        @if (d.reference) {
-          <p class="preview-reference"><i class="pi pi-book"></i> {{ d.reference }}</p>
-        }
         <button type="button" class="preview-again" (click)="showBack(false)">
           <i class="pi pi-replay"></i> {{ 'cards.preview_again' | transloco }}
         </button>
@@ -152,8 +142,6 @@ export function previewOf(
     .preview-verdict.is-wrong { color: var(--p-red-600, #dc2626); }
     .preview-answer { display: grid; gap: .2rem; }
     .preview-label { display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--p-text-muted-color); }
-    .preview-sanction { margin: 0; padding: .5rem .75rem; border-radius: .5rem; background: var(--p-content-hover-background); }
-    .preview-reference { margin: 0; font-size: .85rem; color: var(--p-text-muted-color); }
     .preview-again {
       justify-self: start; background: none; border: 0; padding: 0; color: var(--p-primary-color); cursor: pointer; font: inherit;
     }

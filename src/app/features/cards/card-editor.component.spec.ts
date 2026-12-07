@@ -108,10 +108,10 @@ describe('CardEditorComponent', () => {
     expect(req.request.body).toEqual({
       source: 'fr',
       target: 'nl',
-      texts: { title: 'Faute', content: 'Texte', explanation: '', sanction: '' },
+      texts: { title: 'Faute', content: 'Texte', explanation: '' },
       answers: ['Oui'],
     });
-    req.flush({ texts: { title: 'Fout', content: 'Tekst', explanation: '', sanction: '' }, answers: ['Ja'] });
+    req.flush({ texts: { title: 'Fout', content: 'Tekst', explanation: '' }, answers: ['Ja'] });
     await fixture.whenStable();
     fixture.detectChanges();
     expect((el(fixture).querySelector('#card-title-nl') as HTMLInputElement).value).toBe('Fout');
@@ -219,7 +219,7 @@ describe('CardEditorComponent', () => {
     expect(el(fixture).textContent).toContain('au moins une bonne réponse');
   });
 
-  it('follows the card: a Recto section (question, answers) then a Verso section (explanation, sanction, reference)', async () => {
+  it('follows the card: a Recto section (question, answers) then a Verso section (explanation only)', async () => {
     const { fixture } = await loaded();
     const recto = el(fixture).querySelector('.card-recto') as HTMLElement;
     const verso = el(fixture).querySelector('.card-verso') as HTMLElement;
@@ -227,8 +227,7 @@ describe('CardEditorComponent', () => {
     expect(recto.querySelector('#answer-0-fr')).not.toBeNull();
     expect(recto.querySelector('.card-image')).not.toBeNull();
     expect(verso.querySelector('#card-explanation-fr')).not.toBeNull();
-    expect(verso.querySelector('#card-sanction-fr')).not.toBeNull();
-    expect(verso.querySelector('#card-rule-reference')).not.toBeNull();
+    expect(verso.querySelectorAll('textarea, input').length).toBe(1);
     expect(recto.compareDocumentPosition(verso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 

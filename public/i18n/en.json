@@ -246,8 +246,6 @@
     "image_hint": "JPEG, PNG or WebP, 5 MB at most. One image for every language.",
     "saved": "Card saved",
     "leave_unsaved": "You have unsaved changes. Leave anyway?",
-    "rule_reference": "Rule reference",
-    "sanction": "Sanction",
     "preview": "Card preview",
     "preview_live": "Live card on the right",
     "preview_no_title": "(no question)",

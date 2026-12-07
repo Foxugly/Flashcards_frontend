@@ -194,7 +194,7 @@ export class CardEditorComponent {
         translateRequest: {
           source: ref,
           target,
-          texts: { title: src.title, content: src.content, explanation: src.explanation, sanction: src.sanction },
+          texts: { title: src.title, content: src.content, explanation: src.explanation },
           answers: this.model.answers.map((a) => a.texts[ref]?.text ?? ''),
         },
       })
@@ -222,7 +222,7 @@ export class CardEditorComponent {
   }
 
   /** The reference-language text, shown under a field while editing another language. */
-  protected refText(field: 'title' | 'content' | 'explanation' | 'sanction'): string {
+  protected refText(field: 'title' | 'content' | 'explanation'): string {
     this.revision();
     const ref = this.reference();
     return this.targetLang() === ref ? '' : (this.model.texts[ref]?.[field] ?? '');

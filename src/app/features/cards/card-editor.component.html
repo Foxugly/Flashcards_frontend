@@ -186,15 +186,6 @@
           <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="3" [autoResize]="true" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>
           @if (refText('explanation'); as r) { <small class="ref-hint">{{ r }}</small> }
         </div>
-        <div class="form-field">
-          <label [for]="'card-sanction-' + targetLang()">{{ 'cards.sanction' | transloco }}</label>
-          <textarea pTextarea [id]="'card-sanction-' + targetLang()" [name]="'sanction-' + targetLang()" rows="1" [autoResize]="true" [(ngModel)]="t.sanction" (ngModelChange)="touched()" maxlength="2000"></textarea>
-          @if (refText('sanction'); as r) { <small class="ref-hint">{{ r }}</small> }
-        </div>
-        <div class="form-field">
-          <label for="card-rule-reference">{{ 'cards.rule_reference' | transloco }}</label>
-          <input pInputText id="card-rule-reference" name="rule_reference" [(ngModel)]="model.reference" (ngModelChange)="touched()" maxlength="100" />
-        </div>
       </section>
       }
 
