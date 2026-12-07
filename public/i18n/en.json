@@ -378,6 +378,7 @@
     "title": "Title",
     "language": "Document language",
     "file": "File (PDF, Markdown or text, 30 MB max.)",
+    "choose": "Choose a file",
     "file_hint": "The file itself is not kept: only its Markdown transcription is.",
     "upload": "Upload",
     "converting": "Transcribing… {{done}}/{{total}} pages",

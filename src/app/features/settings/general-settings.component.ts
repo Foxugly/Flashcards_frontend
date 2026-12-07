@@ -7,6 +7,7 @@ import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { SelectModule } from '@openng/optimus-ui/select';
+import { TabsModule } from '@openng/optimus-ui/tabs';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 
 import { SettingsTab } from './settings-base';
@@ -14,18 +15,10 @@ import { SettingsTab } from './settings-base';
 @Component({
   selector: 'app-general-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, CheckboxModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, TextareaModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, CheckboxModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, TabsModule, TextareaModule],
   template: `
     <form class="settings-form" (ngSubmit)="save()">
       @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
-      @for (l of uiLanguages; track l.code) {
-        <div class="form-field">
-          <label [for]="'gen-name-' + l.code">{{ 'collections.name' | transloco }} ({{ l.code.toUpperCase() }})</label>
-          <input pInputText [id]="'gen-name-' + l.code" [name]="'name-' + l.code" [(ngModel)]="names[l.code].name" />
-          <label [for]="'gen-desc-' + l.code">{{ 'settings.description' | transloco }} ({{ l.code.toUpperCase() }})</label>
-          <textarea pTextarea [id]="'gen-desc-' + l.code" [name]="'desc-' + l.code" rows="2" [(ngModel)]="names[l.code].description"></textarea>
-        </div>
-      }
       <fieldset class="form-field">
         <legend>{{ 'collections.languages' | transloco }}</legend>
         @for (l of uiLanguages; track l.code) {
@@ -38,6 +31,27 @@ import { SettingsTab } from './settings-base';
         <p-select inputId="gen-reference" name="reference" [options]="referenceOptions()" optionLabel="label" optionValue="value" [(ngModel)]="reference" />
         <small class="meta-hint">{{ 'settings.languages_hint' | transloco }}</small>
       </fieldset>
+      @if (tabLanguages().length) {
+        <p-tabs class="language-tabs" [value]="activeTab()" (valueChange)="tab = $any($event)">
+          <p-tablist>
+            @for (l of tabLanguages(); track l.code) {
+              <p-tab [value]="l.code">{{ l.nativeName }}</p-tab>
+            }
+          </p-tablist>
+          <p-tabpanels>
+            @for (l of tabLanguages(); track l.code) {
+              <p-tabpanel [value]="l.code">
+                <div class="form-field">
+                  <label [for]="'gen-name-' + l.code">{{ 'collections.name' | transloco }}</label>
+                  <input pInputText [id]="'gen-name-' + l.code" [name]="'name-' + l.code" [(ngModel)]="names[l.code].name" />
+                  <label [for]="'gen-desc-' + l.code">{{ 'settings.description' | transloco }}</label>
+                  <textarea pTextarea [id]="'gen-desc-' + l.code" [name]="'desc-' + l.code" rows="2" [(ngModel)]="names[l.code].description"></textarea>
+                </div>
+              </p-tabpanel>
+            }
+          </p-tabpanels>
+        </p-tabs>
+      }
       <div class="form-field">
         <label for="gen-max-level">{{ 'collections.max_level' | transloco }}</label>
         <p-inputnumber inputId="gen-max-level" name="max_level" [(ngModel)]="maxLevel" [min]="1" [max]="10" [showButtons]="true" />
@@ -69,6 +83,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected names: Record<string, { name: string; description: string }> = {};
   protected used: Record<string, boolean> = {};
   protected reference = 'fr';
+  /** The language tab shown (falls back to the first language used). */
+  protected tab = '';
   protected maxLevel = 3;
   protected codeDigits = 3;
   protected codePrefix = '';
@@ -83,6 +99,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
       this.used[code] = c.languages.includes(code);
     }
     this.reference = c.languages[0] ?? 'fr';
+    this.tab = this.reference;
     this.maxLevel = c.max_level;
     this.codeDigits = c.code_digits;
     this.codePrefix = c.code_prefix;
@@ -99,6 +116,16 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
 
   protected upper(value: string): string {
     return (value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+
+  /** One tab per language the collection uses, in the order of the choice above. */
+  protected tabLanguages() {
+    return this.uiLanguages.filter((l) => this.used[l.code]);
+  }
+
+  protected activeTab(): string {
+    const codes: string[] = this.tabLanguages().map((l) => l.code);
+    return codes.includes(this.tab) ? this.tab : (codes[0] ?? '');
   }
 
   protected referenceOptions() {

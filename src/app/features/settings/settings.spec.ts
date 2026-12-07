@@ -58,7 +58,7 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has four tabs, the active one taken from ?tab=', async () => {
+  it('has five tabs, the active one taken from ?tab=', async () => {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
@@ -74,7 +74,7 @@ describe('SettingsComponent', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Statuts et workflow', 'Membres', 'Documents de référence']);
+    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
   });
@@ -126,6 +126,22 @@ describe('GeneralSettingsComponent', () => {
     expect(req.request.body.code_digits).toBe(3);
     expect(req.request.body.code_prefix).toBe('WP');
     expect(req.request.body.languages).toEqual(['fr', 'nl', 'en']);
+  });
+});
+
+describe('GeneralSettingsComponent — language tabs', () => {
+  it('shows the language choice first, then one tab per language used', async () => {
+    const { fixture } = await setup(GeneralSettingsComponent);
+    const form = el(fixture).querySelector('form')!;
+    const legend = form.querySelector('legend')!;
+    const tabs = form.querySelector('.language-tabs')!;
+    expect(legend.compareDocumentPosition(tabs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(Array.from(tabs.querySelectorAll('p-tab')).map((t) => t.textContent?.trim())).toEqual(['Français', 'Nederlands', 'English']);
+    (form.querySelector('#gen-lang-nl') as HTMLInputElement).click();
+    fixture.detectChanges();
+    await settle(fixture);
+    expect(tabs.querySelectorAll('p-tab').length).toBe(2);
+    expect(form.querySelector('#gen-name-nl')).toBeNull();
   });
 });
 
@@ -230,7 +246,7 @@ describe('Documents de référence', () => {
     fixture.detectChanges();
     expect(el(fixture).textContent).toContain('Règlement');
     expect(el(fixture).textContent).toContain('Prêt (1200 caractères)');
-    const input = el(fixture).querySelector('#doc-file') as HTMLInputElement;
+    const input = el(fixture).querySelector('p-fileupload input[type=file]') as HTMLInputElement;
     const file = new File(['%PDF'], 'regles-2026.pdf', { type: 'application/pdf' });
     Object.defineProperty(input, 'files', { value: [file] });
     input.dispatchEvent(new Event('change'));

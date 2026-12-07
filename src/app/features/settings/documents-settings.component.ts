@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DialogModule } from '@openng/optimus-ui/dialog';
+import { FileUpload, FileUploadModule } from '@openng/optimus-ui/fileupload';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { SelectModule } from '@openng/optimus-ui/select';
@@ -13,6 +14,8 @@ import { DocumentDetail, DocumentOut } from '../../api';
 import { SettingsTab } from './settings-base';
 
 const POLL_MS = 5000;
+/** The server refuses more (30 MB). */
+const MAX_BYTES = 30 * 1024 * 1024;
 
 /**
  * Reference documents of the collection. A PDF is transcribed to Markdown by Claude
@@ -22,7 +25,7 @@ const POLL_MS = 5000;
 @Component({
   selector: 'app-documents-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule, SelectModule, TagModule, TextareaModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, FileUploadModule, InputTextModule, MessageModule, SelectModule, TagModule, TextareaModule],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <p class="meta-hint">{{ 'documents.intro' | transloco }}</p>
@@ -71,8 +74,11 @@ const POLL_MS = 5000;
         <p-select inputId="doc-language" name="language" [options]="languageOptions()" optionLabel="label" optionValue="value" [(ngModel)]="language" />
       </div>
       <div class="form-field">
-        <label for="doc-file">{{ 'documents.file' | transloco }}</label>
-        <input id="doc-file" name="file" type="file" accept="application/pdf,.pdf,.md,.txt,text/markdown,text/plain" (change)="pick($event)" />
+        <span class="form-label">{{ 'documents.file' | transloco }}</span>
+        <p-fileupload #uploader mode="basic" name="file" [customUpload]="true" [auto]="false"
+          accept="application/pdf,.pdf,.md,.txt,text/markdown,text/plain" [maxFileSize]="maxBytes"
+          [chooseLabel]="'documents.choose' | transloco" chooseIcon="pi pi-paperclip"
+          (onSelect)="pick($event.files)" (onClear)="file = null" (uploadHandler)="upload()" />
         <small class="meta-hint">{{ 'documents.file_hint' | transloco }}</small>
       </div>
       <p-button type="submit" class="document-add" severity="success" icon="pi pi-upload" [label]="'documents.upload' | transloco" [loading]="busy()" [disabled]="!file || !title.trim()" />
@@ -93,6 +99,7 @@ const POLL_MS = 5000;
     .documents-actions { white-space: nowrap; text-align: right; }
     .documents-empty { color: var(--p-text-muted-color); }
     .document-upload { margin-top: 1.5rem; }
+    .document-upload p-fileupload { justify-self: start; }
     .document-markdown { width: 100%; font-family: ui-monospace, monospace; font-size: .85rem; }
     .document-dialog-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .75rem; }
   `,
@@ -105,6 +112,8 @@ export class DocumentsSettingsComponent extends SettingsTab implements OnInit {
   protected language = '';
   protected file: File | null = null;
   protected markdown = '';
+  protected readonly maxBytes = MAX_BYTES;
+  private readonly uploader = viewChild<FileUpload>('uploader');
   private timer: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -135,9 +144,8 @@ export class DocumentsSettingsComponent extends SettingsTab implements OnInit {
     this.timer = null;
   }
 
-  protected pick(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.file = input.files?.[0] ?? null;
+  protected pick(files: File[] | FileList): void {
+    this.file = files?.[0] ?? null;
     if (this.file && !this.title.trim()) this.title = this.file.name.replace(/\.[^.]+$/, '');
   }
 
@@ -148,6 +156,7 @@ export class DocumentsSettingsComponent extends SettingsTab implements OnInit {
       () => {
         this.file = null;
         this.title = '';
+        this.uploader()?.clear();
         this.refresh();
       },
       false,
