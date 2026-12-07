@@ -14,7 +14,7 @@ import { MembersSettingsComponent } from './members-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
-export const SETTINGS_TABS = ['options', 'workflow', 'members', 'documents'] as const;
+export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 function asTab(value: string | null): SettingsTab {
@@ -22,8 +22,8 @@ function asTab(value: string | null): SettingsTab {
 }
 
 /**
- * `/c/:slug/settings`: the collection screen for its owner (spec §11), four
- * Optimus tabs — Options, Statuts et workflow, Membres, Documents de référence. The active tab lives in
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), five
+ * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence. The active tab lives in
  * `?tab=` (PushIT model) so it can be linked to and survives a reload.
  */
 @Component({
@@ -47,7 +47,10 @@ function asTab(value: string | null): SettingsTab {
           <p-tabpanel value="options">
             @if (tab() === 'options') {
               <app-general-settings />
-              <h2 class="settings-subtitle">{{ 'settings.tab_categories' | transloco }}</h2>
+            }
+          </p-tabpanel>
+          <p-tabpanel value="categories">
+            @if (tab() === 'categories') {
               <app-categories-settings />
             }
           </p-tabpanel>

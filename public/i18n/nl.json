@@ -378,6 +378,7 @@
     "title": "Titel",
     "language": "Taal van het document",
     "file": "Bestand (pdf, Markdown of tekst, max. 30 MB)",
+    "choose": "Bestand kiezen",
     "file_hint": "Het bestand zelf wordt niet bewaard: alleen de Markdown-omzetting.",
     "upload": "Versturen",
     "converting": "Omzetting… {{done}}/{{total}} pagina's",
