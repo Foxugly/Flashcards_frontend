@@ -279,6 +279,7 @@
     "ai_translate": "Translate with Claude from {{from}}",
     "ai_replace_confirm": "Replace the {{lang}} texts already written with Claude's translation? Nothing is saved before « Save ».",
     "image_prompt": "Scene to illustrate",
+    "pager": "Card navigation",
     "image_prompt_title": "Illustration prompt",
     "copy_image_prompt": "Copy the full prompt",
     "image_prompt_hint": "The full prompt adds the collection's illustration guidelines and its “Avoid” list.",

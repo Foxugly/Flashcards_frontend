@@ -279,6 +279,7 @@
     "ai_translate": "Traduire avec Claude depuis {{from}}",
     "ai_replace_confirm": "Remplacer les textes {{lang}} déjà écrits par la traduction de Claude ? Rien n'est enregistré avant « Enregistrer ».",
     "image_prompt": "Scène à illustrer",
+    "pager": "Navigation entre les cartes",
     "image_prompt_title": "Prompt d'illustration",
     "copy_image_prompt": "Copier le prompt complet",
     "image_prompt_hint": "Le prompt complet ajoute les consignes d'illustration et la liste « À éviter » de la collection.",

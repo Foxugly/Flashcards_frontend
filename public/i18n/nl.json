@@ -279,6 +279,7 @@
     "ai_translate": "Vertalen met Claude vanuit {{from}}",
     "ai_replace_confirm": "De reeds geschreven {{lang}}-teksten vervangen door de vertaling van Claude? Niets wordt bewaard vóór « Opslaan ».",
     "image_prompt": "Te illustreren scène",
+    "pager": "Navigatie tussen de kaarten",
     "image_prompt_title": "Illustratieprompt",
     "copy_image_prompt": "Volledige prompt kopiëren",
     "image_prompt_hint": "De volledige prompt voegt de illustratierichtlijnen en de lijst « Te vermijden » van de collectie toe.",

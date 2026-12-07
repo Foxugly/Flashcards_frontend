@@ -13,6 +13,7 @@ import { Rating, RatingModule } from '@openng/optimus-ui/rating';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { PaginatorModule, PaginatorState } from '@openng/optimus-ui/paginator';
 import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
@@ -42,13 +43,15 @@ interface Transition {
  * together (one PATCH with only what changed); transitions, activation, image
  * and archive are immediate actions, disabled while the form has unsaved edits.
  */
+const SIBLINGS_PAGE = 200;
+
 @Component({
   selector: 'app-card-editor',
   standalone: true,
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule,
+    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -80,6 +83,12 @@ export class CardEditorComponent {
   /** The illustration prompt dialog; its draft is saved on its own. */
   protected readonly promptOpen = signal(false);
   protected promptDraft = '';
+  /** The collection's (non-archived) card codes, in list order: the pager at the bottom. */
+  protected readonly siblings = signal<string[]>([]);
+  protected readonly navIndex = computed(() => {
+    const code = this.card()?.code;
+    return code ? this.siblings().indexOf(code) : -1;
+  });
   protected readonly moreOpen = signal(false);
   protected readonly lang = signal<string>('');
   /** Demo modal (eye button). */
@@ -120,6 +129,10 @@ export class CardEditorComponent {
   constructor() {
     inject(DestroyRef).onDestroy(() => {
       if (this.checkTimer) clearTimeout(this.checkTimer);
+    });
+    effect(() => {
+      const slug = this.ctx.slug();
+      if (slug) untracked(() => this.loadSiblings(slug));
     });
     effect(() => {
       const code = this.code();
@@ -395,6 +408,23 @@ export class CardEditorComponent {
         error: () => this.checking.set(false),
       });
     }, CHECK_POLL_MS);
+  }
+
+  /** Every page of the list (200 codes per request), ordered by code like the list. */
+  private loadSiblings(slug: string, page = 1, acc: string[] = []): void {
+    this.api.cardsList({ slug, archived: false, page, pageSize: SIBLINGS_PAGE }).subscribe({
+      next: (res) => {
+        const codes = [...acc, ...res.results.map((c) => c.code)];
+        if (res.next && codes.length < res.count) this.loadSiblings(slug, page + 1, codes);
+        else this.siblings.set(codes);
+      },
+      error: () => this.siblings.set([]),
+    });
+  }
+
+  protected goTo(event: PaginatorState): void {
+    const code = this.siblings()[event.page ?? 0];
+    if (code && code !== this.card()?.code) void this.router.navigate(['/c', this.ctx.slug(), 'cards', code]);
   }
 
   private load(code: string): void {
