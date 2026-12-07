@@ -125,7 +125,7 @@
     "transition_not_allowed": "Vous ne pouvez pas faire passer cette carte à ce statut.",
     "status_needs_correct_answer": "Dans ce statut, la carte doit avoir au moins une bonne réponse.",
     "card_not_publishable": "Le statut de cette carte ne permet pas de l'activer.",
-    "invalid_image": "Image refusée : JPEG, PNG, WebP ou SVG simple, 5 Mo au plus.",
+    "invalid_image": "Image refusée : le fichier n’est pas une image lisible (JPEG, PNG, WebP ou SVG simple, 5 Mo au plus).",
     "language_not_in_collection": "Cette langue n'est pas utilisée par la collection.",
     "category_not_in_collection": "Cette catégorie n'appartient pas à la collection.",
     "level_out_of_range": "Ce niveau est hors limites.",
@@ -177,7 +177,10 @@
     "no_reference_documents": "Ajoutez d'abord un document de référence (Configuration › Documents de référence).",
     "check_running": "Un contrôle est déjà en cours.",
     "no_cards": "Aucune carte à contrôler.",
-    "documents_too_large": "Les documents de référence sont trop longs pour être contrôlés ensemble."
+    "documents_too_large": "Les documents de référence sont trop longs pour être contrôlés ensemble.",
+    "image_too_large": "Image refusée : 5 Mo au plus.",
+    "image_format": "Image refusée : JPEG, PNG, WebP ou SVG uniquement.",
+    "image_too_many_pixels": "Image refusée : trop de pixels (40 millions au plus)."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -284,7 +287,9 @@
     "copy_image_prompt": "Copier le prompt complet",
     "image_prompt_hint": "Le prompt complet ajoute les consignes d'illustration et la liste « À éviter » de la collection.",
     "image_prompt_copied": "Prompt copié",
-    "image_prompt_copy_failed": "Impossible de copier dans le presse-papiers."
+    "image_prompt_copy_failed": "Impossible de copier dans le presse-papiers.",
+    "clone": "Cloner",
+    "cloned": "Carte clonée"
   },
   "log": {
     "at": "Date",

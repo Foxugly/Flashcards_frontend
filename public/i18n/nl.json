@@ -125,7 +125,7 @@
     "transition_not_allowed": "U kunt deze kaart niet naar die status brengen.",
     "status_needs_correct_answer": "In deze status moet de kaart minstens één juist antwoord hebben.",
     "card_not_publishable": "De status van deze kaart laat activeren niet toe.",
-    "invalid_image": "Afbeelding geweigerd: JPEG, PNG, WebP of eenvoudige SVG, hoogstens 5 MB.",
+    "invalid_image": "Afbeelding geweigerd: het bestand is geen leesbare afbeelding (JPEG, PNG, WebP of eenvoudige SVG, hoogstens 5 MB).",
     "language_not_in_collection": "Deze taal wordt niet door de collectie gebruikt.",
     "category_not_in_collection": "Deze categorie hoort niet bij de collectie.",
     "level_out_of_range": "Dit niveau valt buiten de grenzen.",
@@ -177,7 +177,10 @@
     "no_reference_documents": "Voeg eerst een referentiedocument toe (Configuratie › Referentiedocumenten).",
     "check_running": "Er loopt al een controle.",
     "no_cards": "Geen kaarten om te controleren.",
-    "documents_too_large": "De referentiedocumenten zijn te lang om samen te controleren."
+    "documents_too_large": "De referentiedocumenten zijn te lang om samen te controleren.",
+    "image_too_large": "Afbeelding geweigerd: hoogstens 5 MB.",
+    "image_format": "Afbeelding geweigerd: alleen JPEG, PNG, WebP of SVG.",
+    "image_too_many_pixels": "Afbeelding geweigerd: te veel pixels (hoogstens 40 miljoen)."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -284,7 +287,9 @@
     "copy_image_prompt": "Volledige prompt kopiëren",
     "image_prompt_hint": "De volledige prompt voegt de illustratierichtlijnen en de lijst « Te vermijden » van de collectie toe.",
     "image_prompt_copied": "Prompt gekopieerd",
-    "image_prompt_copy_failed": "Kopiëren naar het klembord is mislukt."
+    "image_prompt_copy_failed": "Kopiëren naar het klembord is mislukt.",
+    "clone": "Klonen",
+    "cloned": "Kaart gekloond"
   },
   "log": {
     "at": "Datum",

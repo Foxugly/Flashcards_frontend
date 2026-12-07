@@ -379,3 +379,15 @@ describe('CardEditorComponent — cancel', () => {
     expect(el(fixture).querySelector('.card-save-bar .card-cancel')?.getAttribute('href')).toBe('/c/wp');
   });
 });
+
+describe('CardEditorComponent — clone', () => {
+  it('« Cloner » creates a copy and opens it', async () => {
+    const { fixture, http, router } = await loaded();
+    const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    (el(fixture).querySelector('.card-clone button') as HTMLButtonElement).click();
+    const req = http.expectOne(`${API}/api/v1/collections/wp/cards/WP-001/clone/`);
+    expect(req.request.method).toBe('POST');
+    req.flush({ ...CARD, id: 9, code: 'WP-009' });
+    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-009']);
+  });
+});
