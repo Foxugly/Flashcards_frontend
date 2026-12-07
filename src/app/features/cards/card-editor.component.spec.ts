@@ -357,3 +357,18 @@ describe('CardEditorComponent — illustration prompt', () => {
     http.expectNone(CARD_URL);
   });
 });
+
+describe('CardEditorComponent — pager', () => {
+  it('pages through the collection cards in list order', async () => {
+    const { fixture, http, router } = await loaded();
+    const list = http.expectOne((r) => r.url === `${API}/api/v1/collections/wp/cards/` && r.params.get('page') === '1');
+    expect(list.request.params.get('archived')).toBe('false');
+    list.flush({ count: 3, next: null, previous: null, results: [{ code: 'WP-000' }, { code: 'WP-001' }, { code: 'WP-002' }] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('.card-pager')?.textContent).toContain('2 / 3');
+    const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    (el(fixture).querySelector('.card-pager .p-paginator-next') as HTMLButtonElement).click();
+    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-002']);
+  });
+});

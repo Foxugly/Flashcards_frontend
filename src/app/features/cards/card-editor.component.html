@@ -243,6 +243,12 @@
         <p-button type="submit" class="card-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!dirty() && !isNew()" />
       </div>
     </form>
+    @if (navIndex() >= 0) {
+      <nav class="card-pager" [attr.aria-label]="'cards.pager' | transloco">
+        <p-paginator [rows]="1" [totalRecords]="siblings().length" [first]="navIndex()" [pageLinkSize]="5"
+          [showCurrentPageReport]="true" [currentPageReportTemplate]="'{currentPage} / {totalPages}'" (onPageChange)="goTo($event)" />
+      </nav>
+    }
   }
   </div>
   @if (live()) {
