@@ -315,3 +315,45 @@ describe('CardEditorComponent', () => {
     expect(editor().hasUnsavedChanges()).toBe(true);
   });
 });
+
+describe('CardEditorComponent — illustration prompt', () => {
+  it('opens the prompt from the AI button, copies it and saves only the scene', async () => {
+    const { fixture, http } = await loaded();
+    expect(el(fixture).querySelector('#card-image-prompt')).toBeNull();
+    type(fixture, '#card-title-fr', 'Faute modifiée'); // an edit in progress must survive
+    button(fixture, '.open-image-prompt').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
+    area.value = 'Un arbitre lève le bras.';
+    area.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    const write = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
+    (document.querySelector('.copy-image-prompt button') as HTMLButtonElement).click();
+    expect(write.mock.calls[0][0]).toContain('Un arbitre lève le bras.');
+    (document.querySelector('.save-image-prompt button') as HTMLButtonElement).click();
+    const req = http.expectOne(CARD_URL);
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({ image_prompt: 'Un arbitre lève le bras.' });
+    req.flush({ ...CARD, image_prompt: 'Un arbitre lève le bras.' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Faute modifiée');
+  });
+
+  it('cancel closes without saving', async () => {
+    const { fixture, http } = await loaded();
+    button(fixture, '.open-image-prompt').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    (document.querySelector('.cancel-image-prompt button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    http.expectNone(CARD_URL);
+  });
+});

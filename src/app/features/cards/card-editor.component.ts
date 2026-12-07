@@ -13,6 +13,7 @@ import { Rating, RatingModule } from '@openng/optimus-ui/rating';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
+import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
 
@@ -47,7 +48,7 @@ interface Transition {
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe,
+    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -76,6 +77,9 @@ export class CardEditorComponent {
   protected readonly statusMenuOpen = signal(false);
   /** A Claude translation is on its way (the form stays editable). */
   protected readonly translating = signal(false);
+  /** The illustration prompt dialog; its draft is saved on its own. */
+  protected readonly promptOpen = signal(false);
+  protected promptDraft = '';
   protected readonly moreOpen = signal(false);
   protected readonly lang = signal<string>('');
   /** Demo modal (eye button). */
@@ -160,11 +164,33 @@ export class CardEditorComponent {
     this.touched();
   }
 
-  /** Claude translates the reference texts into the language being edited; nothing is saved. */
-  /** The collection's guidelines + this card's scene + what to avoid, ready for an image generator. */
+  protected openImagePrompt(): void {
+    this.promptDraft = this.model.image_prompt;
+    this.promptOpen.set(true);
+  }
+
+  protected closeImagePrompt(): void {
+    this.promptOpen.set(false);
+  }
+
+  /** Saves only the scene: the other edits in progress stay as they are. */
+  protected saveImagePrompt(): void {
+    const image_prompt = this.promptDraft;
+    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt } }), (card) => {
+      this.card.set(card);
+      this.base.image_prompt = card.image_prompt;
+      this.model.image_prompt = card.image_prompt;
+      this.touched();
+      this.promptOpen.set(false);
+      this.notify('cards.saved');
+    });
+  }
+
+  /** The collection's guidelines + this card's scene (as being edited) + what to avoid, ready for an image generator. */
   protected copyImagePrompt(): void {
     const c = this.ctx.collection();
-    const text = fullImagePrompt(this.model.image_prompt, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
+    const scene = this.promptOpen() ? this.promptDraft : this.model.image_prompt;
+    const text = fullImagePrompt(scene, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
       scene: this.i18n.translate('cards.image_prompt'),
       avoid: this.i18n.translate('settings.image_avoid'),
     });
@@ -174,6 +200,7 @@ export class CardEditorComponent {
     );
   }
 
+  /** Claude translates the reference texts into the language being edited; nothing is saved. */
   protected translate(): void {
     const target = this.targetLang();
     const t = this.model.texts[target];
