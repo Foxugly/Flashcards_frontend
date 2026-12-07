@@ -61,6 +61,11 @@ export interface CardsArchiveRequestParams {
     slug: string;
 }
 
+export interface CardsCloneRequestParams {
+    code: string;
+    slug: string;
+}
+
 export interface CardsCreateRequestParams {
     slug: string;
     cardIn?: CardIn;
@@ -294,6 +299,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsArchive(requestParameters: CardsArchiveRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
+     * New card (next code, initial status, inactive) with the texts, answers, category, level, illustration prompt and image of this one.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/clone/
+* @param requestParameters
+     */
+    cardsClone(requestParameters: CardsCloneRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
 
     /**
      * 

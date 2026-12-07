@@ -125,7 +125,7 @@
     "transition_not_allowed": "You cannot move this card to that status.",
     "status_needs_correct_answer": "In this status the card needs at least one correct answer.",
     "card_not_publishable": "This card's status does not allow activating it.",
-    "invalid_image": "Image refused: JPEG, PNG, WebP or plain SVG, 5 MB at most.",
+    "invalid_image": "Image refused: the file is not a readable image (JPEG, PNG, WebP or plain SVG, 5 MB at most).",
     "language_not_in_collection": "The collection does not use this language.",
     "category_not_in_collection": "This category does not belong to the collection.",
     "level_out_of_range": "This level is out of range.",
@@ -177,7 +177,10 @@
     "no_reference_documents": "Add a reference document first (Settings › Reference documents).",
     "check_running": "A check is already running.",
     "no_cards": "No card to check.",
-    "documents_too_large": "The reference documents are too long to be checked together."
+    "documents_too_large": "The reference documents are too long to be checked together.",
+    "image_too_large": "Image refused: 5 MB at most.",
+    "image_format": "Image refused: JPEG, PNG, WebP or SVG only.",
+    "image_too_many_pixels": "Image refused: too many pixels (40 million at most)."
   },
   "account": {
     "register_title": "Create an account",
@@ -284,7 +287,9 @@
     "copy_image_prompt": "Copy the full prompt",
     "image_prompt_hint": "The full prompt adds the collection's illustration guidelines and its “Avoid” list.",
     "image_prompt_copied": "Prompt copied",
-    "image_prompt_copy_failed": "Could not copy to the clipboard."
+    "image_prompt_copy_failed": "Could not copy to the clipboard.",
+    "clone": "Clone",
+    "cloned": "Card cloned"
   },
   "log": {
     "at": "Date",

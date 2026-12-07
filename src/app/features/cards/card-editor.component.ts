@@ -351,8 +351,13 @@ export class CardEditorComponent {
     const file = input.files?.[0];
     input.value = '';
     if (!file) return;
-    if (!IMAGE_TYPES.includes(file.type) || file.size > IMAGE_MAX_BYTES) {
-      this.errorKey.set('errors.invalid_image');
+    // An empty type (unknown to the OS) is left to the server, which reads the bytes.
+    if (file.type && !IMAGE_TYPES.includes(file.type)) {
+      this.errorKey.set('errors.image_format');
+      return;
+    }
+    if (file.size > IMAGE_MAX_BYTES) {
+      this.errorKey.set('errors.image_too_large');
       return;
     }
     this.run(this.api.cardsImageUpload({ slug: this.ctx.slug(), code: this.code()!, image: file }), (card) => this.show(card));
@@ -370,6 +375,15 @@ export class CardEditorComponent {
       rejectLabel: this.i18n.translate('common.cancel'),
       accept: () =>
         this.run(this.api.cardsArchive({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.show(card)),
+    });
+  }
+
+  /** Copy of this card (texts, answers, image…) under the next code, then open it. */
+  protected cloneCard(): void {
+    const slug = this.ctx.slug();
+    this.run(this.api.cardsClone({ slug, code: this.code()! }), (card) => {
+      this.notify('cards.cloned');
+      void this.router.navigate(['/c', slug, 'cards', card.code]);
     });
   }
 

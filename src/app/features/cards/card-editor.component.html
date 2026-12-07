@@ -2,6 +2,7 @@
   <a slot="left" [routerLink]="['/c', ctx.slug()]"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
   <div slot="right" class="preview-buttons">
     @if (card(); as c) {
+      <p-button class="card-clone" icon="pi pi-clone" severity="secondary" [outlined]="true" [label]="'cards.clone' | transloco" [disabled]="busy() || dirty()" (onClick)="cloneCard()" />
       <p-button class="card-check-run" icon="pi pi-verified" severity="help" [outlined]="true" [label]="'checks.card' | transloco" [loading]="checking()" [disabled]="busy() || dirty() || checking() || !!c.archived" (onClick)="checkCard()" />
     }
     @if (card()) {
