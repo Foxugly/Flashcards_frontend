@@ -145,8 +145,13 @@ describe('CardEditorComponent', () => {
 
   it('the eye button opens the card in a demo modal', async () => {
     const { fixture } = await loaded();
-    expect(button(fixture, '.preview-open').textContent).toContain('Aperçu');
-    expect(button(fixture, '.preview-live').textContent).toContain('Édition + aperçu');
+    // Header actions are icons only: the name is in aria-label and the tooltip.
+    for (const sel of ['.card-clone', '.card-check-run', '.history-toggle', '.preview-open', '.preview-live']) {
+      const b = button(fixture, sel);
+      expect(b.textContent?.trim()).toBe('');
+      expect(b.getAttribute('aria-label')).toBeTruthy();
+    }
+    expect(button(fixture, '.preview-open').getAttribute('aria-label')).toBe('Aperçu de la carte');
     expect(document.querySelector('.p-dialog app-card-preview')).toBeNull();
     button(fixture, '.preview-open').click();
     fixture.detectChanges();

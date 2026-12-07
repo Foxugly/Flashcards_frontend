@@ -2,17 +2,15 @@
   <a slot="left" [routerLink]="['/c', ctx.slug()]"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
   <div slot="right" class="preview-buttons">
     @if (card(); as c) {
-      <p-button class="card-clone" icon="pi pi-clone" severity="secondary" [outlined]="true" [label]="'cards.clone' | transloco" [disabled]="busy() || dirty()" (onClick)="cloneCard()" />
-      <p-button class="card-check-run" icon="pi pi-verified" severity="help" [outlined]="true" [label]="'checks.card' | transloco" [loading]="checking()" [disabled]="busy() || dirty() || checking() || !!c.archived" (onClick)="checkCard()" />
-    }
-    @if (card()) {
-      <button pButton type="button" class="history-toggle" severity="secondary" [outlined]="view() !== 'history'" [attr.aria-pressed]="view() === 'history'" (click)="toggleHistory()">
-        <i class="pi pi-history" pButtonIcon></i><span pButtonLabel>{{ 'cards.history_tab' | transloco }}</span>
+      <p-button class="card-clone" icon="pi pi-clone" severity="secondary" [outlined]="true" [ariaLabel]="'cards.clone' | transloco" [pTooltip]="'cards.clone' | transloco" tooltipPosition="bottom" [disabled]="busy() || dirty()" (onClick)="cloneCard()" />
+      <p-button class="card-check-run" icon="pi pi-verified" severity="help" [outlined]="true" [ariaLabel]="'checks.card' | transloco" [pTooltip]="'checks.card' | transloco" tooltipPosition="bottom" [loading]="checking()" [disabled]="busy() || dirty() || checking() || !!c.archived" (onClick)="checkCard()" />
+      <button pButton type="button" class="history-toggle" severity="secondary" [outlined]="view() !== 'history'" [attr.aria-pressed]="view() === 'history'" [attr.aria-label]="'cards.history_tab' | transloco" [pTooltip]="'cards.history_tab' | transloco" tooltipPosition="bottom" (click)="toggleHistory()">
+        <i class="pi pi-history" pButtonIcon></i>
       </button>
     }
-    <p-button class="preview-open" icon="pi pi-eye" [outlined]="true" severity="secondary" [label]="'cards.preview_button' | transloco" [ariaLabel]="'cards.preview' | transloco" (onClick)="previewOpen.set(true)" />
-    <button pButton type="button" class="preview-live" severity="secondary" [outlined]="!live()" [attr.aria-pressed]="live()" [attr.aria-label]="'cards.preview_live' | transloco" (click)="toggleLive()">
-      <i class="pi pi-objects-column" pButtonIcon></i><span pButtonLabel>{{ 'cards.preview_live_button' | transloco }}</span>
+    <p-button class="preview-open" icon="pi pi-eye" [outlined]="true" severity="secondary" [ariaLabel]="'cards.preview' | transloco" [pTooltip]="'cards.preview' | transloco" tooltipPosition="bottom" (onClick)="previewOpen.set(true)" />
+    <button pButton type="button" class="preview-live" severity="secondary" [outlined]="!live()" [attr.aria-pressed]="live()" [attr.aria-label]="'cards.preview_live' | transloco" [pTooltip]="'cards.preview_live' | transloco" tooltipPosition="bottom" (click)="toggleLive()">
+      <i class="pi pi-objects-column" pButtonIcon></i>
     </button>
   </div>
 </app-page-header>
