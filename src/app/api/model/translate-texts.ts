@@ -13,6 +13,5 @@ export interface TranslateTexts {
     title?: string;
     content?: string;
     explanation?: string;
-    sanction?: string;
 }
 

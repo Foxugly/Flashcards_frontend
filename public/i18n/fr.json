@@ -246,8 +246,6 @@
     "image_hint": "JPEG, PNG ou WebP, 5 Mo au plus. Une image pour toutes les langues.",
     "saved": "Carte enregistrée",
     "leave_unsaved": "Vous avez des modifications non enregistrées. Quitter quand même ?",
-    "rule_reference": "Référence du règlement",
-    "sanction": "Sanction",
     "preview": "Aperçu de la carte",
     "preview_live": "Carte en direct à droite",
     "preview_no_title": "(sans question)",

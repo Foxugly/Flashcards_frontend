@@ -8,8 +8,7 @@ const DETAIL = {
   code: 'WP-001',
   category: 7,
   level: 1,
-  reference: 'Art. 1',
-  translations: { fr: { title: 'Faute', content: 'Texte', explanation: '', sanction: 'Exclu' } },
+  translations: { fr: { title: 'Faute', content: 'Texte', explanation: 'Exclu (Art. 1)' } },
   answers: [
     { id: 10, is_correct: true, sort_order: 1, translations: { fr: { text: 'Oui' } } },
     { id: 11, is_correct: false, sort_order: 2, translations: { fr: { text: 'Non' } } },
@@ -19,9 +18,8 @@ const DETAIL = {
 describe('card editor model', () => {
   it('fills every collection language, even missing ones', () => {
     const m = modelFromDetail(DETAIL, LANGS);
-    expect(m.texts['nl']).toEqual({ title: '', content: '', explanation: '', sanction: '' });
-    expect(m.texts['fr'].sanction).toBe('Exclu');
-    expect(m.reference).toBe('Art. 1');
+    expect(m.texts['nl']).toEqual({ title: '', content: '', explanation: '' });
+    expect(m.texts['fr'].explanation).toBe('Exclu (Art. 1)');
     expect(m.answers[0].texts['en']).toEqual({ text: '' });
   });
 
@@ -50,12 +48,11 @@ describe('card editor model', () => {
     ]);
   });
 
-  it('sends a changed rule reference and sanction', () => {
+  it('sends a changed explanation', () => {
     const base = modelFromDetail(DETAIL, LANGS);
     const edited = modelFromDetail(DETAIL, LANGS);
-    edited.reference = 'Art. 2';
-    edited.texts['nl'].sanction = 'Uitsluiting';
-    expect(cardPatch(base, edited)).toEqual({ reference: 'Art. 2', translations: { nl: { sanction: 'Uitsluiting' } } });
+    edited.texts['nl'].explanation = 'Uitsluiting';
+    expect(cardPatch(base, edited)).toEqual({ translations: { nl: { explanation: 'Uitsluiting' } } });
   });
 
   it('reordering answers changes their sort_order', () => {
@@ -73,7 +70,6 @@ describe('card editor model', () => {
     expect(newCardPayload(m)).toEqual({
       category_id: null,
       level: 1,
-      reference: '',
       image_prompt: '',
       translations: { fr: { title: 'Nouvelle' } },
       answers: [{ is_correct: true, sort_order: 1, translations: { fr: { text: 'Oui' } } }],

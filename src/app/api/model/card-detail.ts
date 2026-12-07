@@ -25,7 +25,6 @@ export interface CardDetail {
     readonly languages_complete: { [key: string]: boolean; };
     readonly correct_answers: number;
     updated_at: string;
-    reference: string;
     image_prompt: string;
     readonly translations: { [key: string]: { [key: string]: string; }; };
     answers: Array<AnswerOut>;

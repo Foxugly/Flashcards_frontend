@@ -13,6 +13,5 @@ export interface CardText {
     title?: string;
     content?: string;
     explanation?: string;
-    sanction?: string;
 }
 
