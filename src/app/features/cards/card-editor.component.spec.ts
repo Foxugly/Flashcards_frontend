@@ -100,7 +100,7 @@ describe('CardEditorComponent', () => {
 
   it('« Traduire avec Claude » fills the language being edited from the reference texts, unsaved', async () => {
     const { fixture, http, editor } = await loaded();
-    expect(el(fixture).querySelector('.ai-translate')).toBeNull(); // editing the reference language
+    expect(button(fixture, '.ai-translate').disabled).toBe(true); // editing the reference language
     (el(fixture).querySelector('.lang-pick [data-lang=nl]') as HTMLButtonElement).click();
     fixture.detectChanges();
     button(fixture, '.ai-translate').click();
@@ -370,5 +370,12 @@ describe('CardEditorComponent — pager', () => {
     const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     (el(fixture).querySelector('.card-pager .p-paginator-next') as HTMLButtonElement).click();
     expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-002']);
+  });
+});
+
+describe('CardEditorComponent — cancel', () => {
+  it('« Annuler » goes back to the collection card list', async () => {
+    const { fixture } = await loaded();
+    expect(el(fixture).querySelector('.card-save-bar .card-cancel')?.getAttribute('href')).toBe('/c/wp');
   });
 });

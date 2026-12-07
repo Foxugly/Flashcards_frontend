@@ -17,6 +17,12 @@ import { SettingsTab } from './settings-base';
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <table class="settings-table">
+      <thead>
+        <tr>
+          @for (l of ctx.languages(); track l) { <th>{{ 'settings.name' | transloco }} {{ l.toUpperCase() }}</th> }
+          <th></th>
+        </tr>
+      </thead>
       <tbody>
         @for (c of ctx.categories(); track c.id; let first = $first, last = $last, i = $index) {
           <tr>
@@ -33,14 +39,20 @@ import { SettingsTab } from './settings-base';
           </tr>
         }
       </tbody>
+      <tfoot>
+        <tr class="settings-add-row">
+          @for (l of ctx.languages(); track l) {
+            <td>
+              <input pInputText [id]="'cat-new-' + l" [attr.aria-label]="('settings.name' | transloco) + ' ' + l.toUpperCase()" [placeholder]="('settings.name' | transloco) + ' ' + l.toUpperCase()"
+                [(ngModel)]="draft[l]" [ngModelOptions]="{ standalone: true }" (keydown.enter)="add()" />
+            </td>
+          }
+          <td class="settings-row-actions">
+            <p-button class="category-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" (onClick)="add()" />
+          </td>
+        </tr>
+      </tfoot>
     </table>
-    <form class="settings-inline" (ngSubmit)="add()">
-      @for (l of ctx.languages(); track l) {
-        <label [for]="'cat-new-' + l">{{ l.toUpperCase() }}</label>
-        <input pInputText [id]="'cat-new-' + l" [name]="'new-' + l" [(ngModel)]="draft[l]" />
-      }
-      <p-button type="submit" class="category-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" />
-    </form>
   `,
   changeDetection: ChangeDetectionStrategy.Default,
 })
