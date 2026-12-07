@@ -165,7 +165,10 @@
     "ai_not_configured": "Vertalen met Claude is niet geconfigureerd op deze server.",
     "ai_unavailable": "Claude antwoordt momenteel niet. Probeer het zo meteen opnieuw.",
     "ai_refused": "Claude weigerde deze kaart te vertalen.",
-    "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw."
+    "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw.",
+    "invalid_image_prompt": "De te illustreren scène is te lang (maximaal 4000 tekens).",
+    "invalid_image_guidelines": "De illustratierichtlijnen zijn te lang (maximaal 6000 tekens).",
+    "invalid_image_avoid": "De lijst « Te vermijden » is te lang (maximaal 2000 tekens)."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -267,7 +270,12 @@
     "count_one": "{{n}} kaart",
     "count_other": "{{n}} kaarten",
     "ai_translate": "Vertalen met Claude vanuit {{from}}",
-    "ai_replace_confirm": "De reeds geschreven {{lang}}-teksten vervangen door de vertaling van Claude? Niets wordt bewaard vóór « Opslaan »."
+    "ai_replace_confirm": "De reeds geschreven {{lang}}-teksten vervangen door de vertaling van Claude? Niets wordt bewaard vóór « Opslaan ».",
+    "image_prompt": "Te illustreren scène",
+    "copy_image_prompt": "Volledige prompt kopiëren",
+    "image_prompt_hint": "De volledige prompt voegt de illustratierichtlijnen en de lijst « Te vermijden » van de collectie toe.",
+    "image_prompt_copied": "Prompt gekopieerd",
+    "image_prompt_copy_failed": "Kopiëren naar het klembord is mislukt."
   },
   "log": {
     "at": "Datum",
@@ -331,7 +339,11 @@
     "code_digits": "Cijfers van het kaartnummer",
     "code_digits_hint": "2 → WP-01, 3 → WP-001. Geldt voor de volgende kaarten.",
     "code_prefix": "Prefix van de kaarten",
-    "next_code": "Volgende kaart: {{code}}"
+    "next_code": "Volgende kaart: {{code}}",
+    "illustrations": "Illustraties",
+    "image_guidelines": "Illustratierichtlijnen",
+    "image_guidelines_hint": "Stijl, kadrering en regels die voor alle illustraties van de collectie gelden.",
+    "image_avoid": "Te vermijden"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",

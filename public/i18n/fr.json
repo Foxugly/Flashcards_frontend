@@ -165,7 +165,10 @@
     "ai_not_configured": "La traduction par Claude n'est pas configurée sur ce serveur.",
     "ai_unavailable": "Claude ne répond pas pour le moment. Réessayez dans un instant.",
     "ai_refused": "Claude a refusé de traduire cette carte.",
-    "ai_bad_output": "La traduction reçue est incomplète. Réessayez."
+    "ai_bad_output": "La traduction reçue est incomplète. Réessayez.",
+    "invalid_image_prompt": "La scène à illustrer est trop longue (4000 caractères maximum).",
+    "invalid_image_guidelines": "Les consignes d'illustration sont trop longues (6000 caractères maximum).",
+    "invalid_image_avoid": "La liste « À éviter » est trop longue (2000 caractères maximum)."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -267,7 +270,12 @@
     "count_one": "{{n}} carte",
     "count_other": "{{n}} cartes",
     "ai_translate": "Traduire avec Claude depuis {{from}}",
-    "ai_replace_confirm": "Remplacer les textes {{lang}} déjà écrits par la traduction de Claude ? Rien n'est enregistré avant « Enregistrer »."
+    "ai_replace_confirm": "Remplacer les textes {{lang}} déjà écrits par la traduction de Claude ? Rien n'est enregistré avant « Enregistrer ».",
+    "image_prompt": "Scène à illustrer",
+    "copy_image_prompt": "Copier le prompt complet",
+    "image_prompt_hint": "Le prompt complet ajoute les consignes d'illustration et la liste « À éviter » de la collection.",
+    "image_prompt_copied": "Prompt copié",
+    "image_prompt_copy_failed": "Impossible de copier dans le presse-papiers."
   },
   "log": {
     "at": "Date",
@@ -331,7 +339,11 @@
     "code_digits": "Chiffres du numéro de carte",
     "code_digits_hint": "2 → WP-01, 3 → WP-001. S'applique aux prochaines cartes.",
     "code_prefix": "Préfixe des cartes",
-    "next_code": "Prochaine carte : {{code}}"
+    "next_code": "Prochaine carte : {{code}}",
+    "illustrations": "Illustrations",
+    "image_guidelines": "Consignes d'illustration",
+    "image_guidelines_hint": "Style, cadrage et règles communes à toutes les illustrations de la collection.",
+    "image_avoid": "À éviter"
   },
   "profile": {
     "change_password": "Changer de mot de passe",

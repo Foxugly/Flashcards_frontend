@@ -1,5 +1,5 @@
 import type { CardDetail } from '../../api';
-import { cardPatch, emptyModel, modelFromDetail, newCardPayload } from './card-editor.model';
+import { cardPatch, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LANGS = ['fr', 'nl', 'en'];
 
@@ -74,8 +74,23 @@ describe('card editor model', () => {
       category_id: null,
       level: 1,
       reference: '',
+      image_prompt: '',
       translations: { fr: { title: 'Nouvelle' } },
       answers: [{ is_correct: true, sort_order: 1, translations: { fr: { text: 'Oui' } } }],
     });
+  });
+});
+
+describe('fullImagePrompt', () => {
+  const labels = { scene: 'Scène à illustrer', avoid: 'À éviter' };
+
+  it('joins the guidelines, the scene and what to avoid', () => {
+    expect(fullImagePrompt(' Deux joueurs. ', 'Style BD.', 'Pas de texte.', labels)).toBe(
+      'Style BD.\n\n**Scène à illustrer**\n\nDeux joueurs.\n\n**À éviter**\n\nPas de texte.',
+    );
+  });
+
+  it('skips empty parts', () => {
+    expect(fullImagePrompt('Scène', '', '  ', labels)).toBe('**Scène à illustrer**\n\nScène');
   });
 });

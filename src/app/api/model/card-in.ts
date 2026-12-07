@@ -18,5 +18,6 @@ export interface CardIn {
     answers?: Array<AnswerIn>;
     active?: boolean;
     reference?: string;
+    image_prompt?: string;
 }
 

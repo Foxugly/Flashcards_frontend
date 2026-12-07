@@ -26,6 +26,7 @@ export interface CardDetail {
     readonly correct_answers: number;
     updated_at: string;
     reference: string;
+    image_prompt: string;
     readonly translations: { [key: string]: { [key: string]: string; }; };
     answers: Array<AnswerOut>;
     readonly image_url: string | null;

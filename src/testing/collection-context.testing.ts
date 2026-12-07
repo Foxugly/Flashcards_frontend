@@ -8,6 +8,8 @@ export const WP_COLLECTION: CollectionOut = {
   max_level: 3,
   code_digits: 3,
   last_number: 86,
+  image_guidelines: '',
+  image_avoid: '',
   name: { fr: 'Règlement WP' },
   description: {},
   role: 'moderator',

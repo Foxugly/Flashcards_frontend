@@ -136,6 +136,15 @@
           </div>
         }
 
+        <div class="form-field card-image-prompt">
+          <label for="card-image-prompt">{{ 'cards.image_prompt' | transloco }}</label>
+          <textarea pTextarea id="card-image-prompt" name="image_prompt" rows="3" [autoResize]="true" [(ngModel)]="model.image_prompt" (ngModelChange)="touched()" maxlength="4000"></textarea>
+          <div class="card-image-prompt__actions">
+            <p-button class="copy-image-prompt" icon="pi pi-copy" size="small" severity="secondary" [outlined]="true" [label]="'cards.copy_image_prompt' | transloco" (onClick)="copyImagePrompt()" />
+            <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
+          </div>
+        </div>
+
         <div class="form-field">
           <label [for]="'card-title-' + targetLang()">{{ 'cards.title' | transloco }} ({{ targetLang().toUpperCase() }})</label>
           <input pInputText [id]="'card-title-' + targetLang()" [name]="'title-' + targetLang()" [(ngModel)]="t.title" (ngModelChange)="touched()" maxlength="250" />

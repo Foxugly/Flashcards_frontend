@@ -22,7 +22,7 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
 import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
-import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, modelFromDetail, newCardPayload } from './card-editor.model';
+import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
@@ -153,6 +153,19 @@ export class CardEditorComponent {
   }
 
   /** Claude translates the reference texts into the language being edited; nothing is saved. */
+  /** The collection's guidelines + this card's scene + what to avoid, ready for an image generator. */
+  protected copyImagePrompt(): void {
+    const c = this.ctx.collection();
+    const text = fullImagePrompt(this.model.image_prompt, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
+      scene: this.i18n.translate('cards.image_prompt'),
+      avoid: this.i18n.translate('settings.image_avoid'),
+    });
+    navigator.clipboard?.writeText(text).then(
+      () => this.notify('cards.image_prompt_copied'),
+      () => this.errorKey.set('cards.image_prompt_copy_failed'),
+    );
+  }
+
   protected translate(): void {
     const target = this.targetLang();
     const t = this.model.texts[target];
