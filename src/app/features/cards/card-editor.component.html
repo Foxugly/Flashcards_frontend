@@ -1,6 +1,9 @@
 <app-page-header [title]="isNew() ? ('cards.add' | transloco) : (code() ?? '')" icon="pi-file-edit">
   <a slot="left" [routerLink]="['/c', ctx.slug()]"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
   <div slot="right" class="preview-buttons">
+    @if (card(); as c) {
+      <p-button class="card-check-run" icon="pi pi-verified" severity="help" [outlined]="true" [label]="'checks.card' | transloco" [loading]="checking()" [disabled]="busy() || dirty() || checking() || !!c.archived" (onClick)="checkCard()" />
+    }
     @if (card()) {
       <button pButton type="button" class="history-toggle" severity="secondary" [outlined]="view() !== 'history'" [attr.aria-pressed]="view() === 'history'" (click)="toggleHistory()">
         <i class="pi pi-history" pButtonIcon></i><span pButtonLabel>{{ 'cards.history_tab' | transloco }}</span>
@@ -26,6 +29,29 @@
 } @else {
   @if (errorKey(); as key) {
     <p-message severity="error" [text]="key | transloco" role="alert" class="card-error" />
+  }
+  @if (card()?.last_check; as lc) {
+    <section class="card-check-result" [class]="'card-check-result card-check-result--' + lc.verdict" [attr.aria-label]="'checks.title' | transloco">
+      <p class="card-check-result__head">
+        <i class="pi" [class.pi-verified]="lc.verdict === 'ok'" [class.pi-exclamation-triangle]="lc.verdict !== 'ok'"></i>
+        <strong>{{ 'checks.verdict_' + lc.verdict | transloco }}</strong>
+        <small>{{ 'checks.checked_on' | transloco: { date: (lc.at | date: 'short'), by: lc.by } }}</small>
+        @if (lc.moved_to_draft) {
+          <small class="card-check-result__moved">{{ 'checks.moved_to_draft' | transloco }}</small>
+        }
+      </p>
+      @if (lc.issues.length) {
+        <ul class="card-check-result__issues">
+          @for (i of lc.issues; track $index) {
+            <li>
+              @if (i.language) { <span class="issue-lang">{{ i.language.toUpperCase() }}</span> }
+              @if (i.article) { <span class="issue-article">Art. {{ i.article }}</span> }
+              {{ i.problem }}
+            </li>
+          }
+        </ul>
+      }
+    </section>
   }
 
   @if (card(); as c) {

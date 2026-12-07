@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -26,6 +27,7 @@ import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, fullImagePro
 
 const LIVE_KEY = 'flashcards.editor.live';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+const CHECK_POLL_MS = 3000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
 
 interface Transition {
@@ -45,7 +47,7 @@ interface Transition {
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule,
+    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -64,6 +66,9 @@ export class CardEditorComponent {
   protected readonly isNew = computed(() => !this.code());
 
   protected readonly card = signal<CardDetail | null>(null);
+  /** A reference check of this card is running. */
+  protected readonly checking = signal(false);
+  private checkTimer: ReturnType<typeof setTimeout> | null = null;
   protected readonly loadFailed = signal(false);
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
@@ -109,6 +114,9 @@ export class CardEditorComponent {
   );
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      if (this.checkTimer) clearTimeout(this.checkTimer);
+    });
     effect(() => {
       const code = this.code();
       const langs = this.languages();
@@ -329,6 +337,38 @@ export class CardEditorComponent {
   }
 
   // --- internals ---------------------------------------------------------------
+
+  /** Check this card against the reference documents (Claude, in the background). */
+  protected checkCard(): void {
+    const code = this.code();
+    if (!code) return;
+    this.checking.set(true);
+    this.errorKey.set(null);
+    this.api.checksStart({ slug: this.ctx.slug(), checkRequest: { codes: [code] } }).subscribe({
+      next: (run) => this.waitForCheck(run.id, code),
+      error: (err: unknown) => {
+        this.checking.set(false);
+        this.errorKey.set(apiErrorKey(err));
+      },
+    });
+  }
+
+  private waitForCheck(runId: number, code: string): void {
+    this.checkTimer = setTimeout(() => {
+      this.api.checksLatest({ slug: this.ctx.slug() }).subscribe({
+        next: (run) => {
+          if (run && run.id === runId && run.state === 'running') {
+            this.waitForCheck(runId, code);
+            return;
+          }
+          this.checking.set(false);
+          if (run?.state === 'failed' || run?.errors) this.errorKey.set('checks.failed');
+          if (this.code() === code) this.load(code);
+        },
+        error: () => this.checking.set(false),
+      });
+    }, CHECK_POLL_MS);
+  }
 
   private load(code: string): void {
     this.loadFailed.set(false);

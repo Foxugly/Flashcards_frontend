@@ -9,6 +9,7 @@
  */
 import { AnswerOut } from './answer-out';
 import { StatusBrief } from './status-brief';
+import { CardCheck } from './card-check';
 
 
 export interface CardDetail { 
@@ -24,8 +25,10 @@ export interface CardDetail {
     readonly title: { [key: string]: string; };
     readonly languages_complete: { [key: string]: boolean; };
     readonly correct_answers: number;
+    readonly check: string | null;
     updated_at: string;
     image_prompt: string;
+    readonly last_check: CardCheck | null;
     readonly translations: { [key: string]: { [key: string]: string; }; };
     answers: Array<AnswerOut>;
     readonly image_url: string | null;

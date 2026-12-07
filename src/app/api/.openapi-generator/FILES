@@ -20,6 +20,7 @@ model/allowed-roles-enum.ts
 model/answer-in.ts
 model/answer-out.ts
 model/answer-text.ts
+model/card-check.ts
 model/card-detail.ts
 model/card-in.ts
 model/card-list-item.ts
@@ -27,11 +28,18 @@ model/card-text.ts
 model/category-in.ts
 model/category-out.ts
 model/change-log-out.ts
+model/check-issue.ts
+model/check-request.ts
+model/check-run-state-enum.ts
+model/check-run.ts
 model/collection-create.ts
 model/collection-out.ts
 model/confirm.ts
 model/deactivate.ts
 model/detail.ts
+model/document-detail.ts
+model/document-out.ts
+model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
 model/label-text.ts
@@ -54,6 +62,7 @@ model/patched-account-limit.ts
 model/patched-card-in.ts
 model/patched-category-in.ts
 model/patched-collection-patch.ts
+model/patched-document-patch.ts
 model/patched-status-in.ts
 model/patched-transition-in.ts
 model/patched-user.ts

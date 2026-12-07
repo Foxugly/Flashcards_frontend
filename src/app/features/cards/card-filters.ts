@@ -17,6 +17,8 @@ export interface CardFilters {
   /** Languages: cards missing a title in any of them. */
   missing: string[];
   image: boolean[];
+  /** Latest reference check: ok, doubt, error or none (never checked). */
+  checks: string[];
   archived: boolean;
   q: string;
   page: number;
@@ -44,6 +46,7 @@ export function filtersFromQuery(q: ParamMap): CardFilters {
     active: bools(all(q, 'active')),
     missing: all(q, 'missing'),
     image: bools(all(q, 'image')),
+    checks: all(q, 'check'),
     archived: q.get('archived') === 'true',
     q: q.get('q') ?? '',
     page: Math.max(1, int(q.get('page')) ?? 1),
@@ -61,6 +64,7 @@ export function filtersToQuery(f: CardFilters): Params {
   put('active', f.active);
   put('missing', f.missing);
   put('image', f.image);
+  put('check', f.checks);
   if (f.archived) out['archived'] = 'true';
   if (f.q) out['q'] = f.q;
   if (f.page > 1) out['page'] = String(f.page);
@@ -75,6 +79,7 @@ export function filtersToRequest(slug: string, f: CardFilters): CardsListRequest
   if (f.active.length) req.active = f.active;
   if (f.missing.length) req.missingLanguage = f.missing;
   if (f.image.length) req.hasImage = f.image;
+  if (f.checks.length) req.check = f.checks;
   if (f.archived) req.archived = true;
   if (f.q) req.q = f.q;
   return req;

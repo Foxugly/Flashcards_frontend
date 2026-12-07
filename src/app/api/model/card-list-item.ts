@@ -23,6 +23,7 @@ export interface CardListItem {
     readonly title: { [key: string]: string; };
     readonly languages_complete: { [key: string]: boolean; };
     readonly correct_answers: number;
+    readonly check: string | null;
     updated_at: string;
 }
 

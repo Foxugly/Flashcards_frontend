@@ -15,8 +15,12 @@ import { CardDetail } from '../model/models';
 import { CardIn } from '../model/models';
 import { CategoryIn } from '../model/models';
 import { CategoryOut } from '../model/models';
+import { CheckRequest } from '../model/models';
+import { CheckRun } from '../model/models';
 import { CollectionCreate } from '../model/models';
 import { CollectionOut } from '../model/models';
+import { DocumentDetail } from '../model/models';
+import { DocumentOut } from '../model/models';
 import { EmailIn } from '../model/models';
 import { MemberOut } from '../model/models';
 import { PaginatedCardListItemList } from '../model/models';
@@ -24,6 +28,7 @@ import { PaginatedChangeLogOutList } from '../model/models';
 import { PatchedCardIn } from '../model/models';
 import { PatchedCategoryIn } from '../model/models';
 import { PatchedCollectionPatch } from '../model/models';
+import { PatchedDocumentPatch } from '../model/models';
 import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
 import { StatusIn } from '../model/models';
@@ -77,6 +82,7 @@ export interface CardsListRequestParams {
     active?: Array<boolean>;
     archived?: boolean;
     category?: Array<string>;
+    check?: Array<string>;
     hasImage?: Array<boolean>;
     level?: Array<number>;
     missingLanguage?: Array<string>;
@@ -144,6 +150,15 @@ export interface ChangelogListRequestParams {
     until?: string;
 }
 
+export interface ChecksLatestRequestParams {
+    slug: string;
+}
+
+export interface ChecksStartRequestParams {
+    slug: string;
+    checkRequest?: CheckRequest;
+}
+
 export interface CollectionsCreateRequestParams {
     collectionCreate: CollectionCreate;
 }
@@ -155,6 +170,33 @@ export interface CollectionsRetrieveRequestParams {
 export interface CollectionsUpdateRequestParams {
     slug: string;
     patchedCollectionPatch?: PatchedCollectionPatch;
+}
+
+export interface DocumentsCreateRequestParams {
+    slug: string;
+    file: Blob;
+    title: string;
+    language: string;
+}
+
+export interface DocumentsDeleteRequestParams {
+    docId: number;
+    slug: string;
+}
+
+export interface DocumentsListRequestParams {
+    slug: string;
+}
+
+export interface DocumentsRetrieveRequestParams {
+    docId: number;
+    slug: string;
+}
+
+export interface DocumentsUpdateRequestParams {
+    docId: number;
+    slug: string;
+    patchedDocumentPatch?: PatchedDocumentPatch;
 }
 
 export interface MembersCreateRequestParams {
@@ -367,6 +409,22 @@ export interface CollectionsServiceInterface {
 
     /**
      * 
+     * The latest check run of the collection (progress), or null.
+     * @endpoint get /api/v1/collections/{slug}/checks/
+* @param requestParameters
+     */
+    checksLatest(requestParameters: ChecksLatestRequestParams, extraHttpRequestParams?: any): Observable<CheckRun>;
+
+    /**
+     * 
+     * Check cards against the reference documents with Claude, in the background. A card in doubt goes back to the initial status, inactive.
+     * @endpoint post /api/v1/collections/{slug}/checks/
+* @param requestParameters
+     */
+    checksStart(requestParameters: ChecksStartRequestParams, extraHttpRequestParams?: any): Observable<CheckRun>;
+
+    /**
+     * 
      * 
      * @endpoint post /api/v1/collections/
 * @param requestParameters
@@ -395,6 +453,46 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     collectionsUpdate(requestParameters: CollectionsUpdateRequestParams, extraHttpRequestParams?: any): Observable<CollectionOut>;
+
+    /**
+     * 
+     * A PDF is transcribed to Markdown by Claude in the background (state &#x60;converting&#x60;); a .md or .txt file is ready at once.
+     * @endpoint post /api/v1/collections/{slug}/documents/
+* @param requestParameters
+     */
+    documentsCreate(requestParameters: DocumentsCreateRequestParams, extraHttpRequestParams?: any): Observable<DocumentOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint delete /api/v1/collections/{slug}/documents/{doc_id}/
+* @param requestParameters
+     */
+    documentsDelete(requestParameters: DocumentsDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * POST starts Claude calls (throttled); GET is polled (not throttled).
+     * @endpoint get /api/v1/collections/{slug}/documents/
+* @param requestParameters
+     */
+    documentsList(requestParameters: DocumentsListRequestParams, extraHttpRequestParams?: any): Observable<Array<DocumentOut>>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint get /api/v1/collections/{slug}/documents/{doc_id}/
+* @param requestParameters
+     */
+    documentsRetrieve(requestParameters: DocumentsRetrieveRequestParams, extraHttpRequestParams?: any): Observable<DocumentDetail>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint patch /api/v1/collections/{slug}/documents/{doc_id}/
+* @param requestParameters
+     */
+    documentsUpdate(requestParameters: DocumentsUpdateRequestParams, extraHttpRequestParams?: any): Observable<DocumentDetail>;
 
     /**
      * 

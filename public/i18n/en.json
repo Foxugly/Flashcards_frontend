@@ -168,7 +168,16 @@
     "ai_bad_output": "The translation received is incomplete. Please retry.",
     "invalid_image_prompt": "The scene to illustrate is too long (4000 characters at most).",
     "invalid_image_guidelines": "The illustration guidelines are too long (6000 characters at most).",
-    "invalid_image_avoid": "The “Avoid” list is too long (2000 characters at most)."
+    "invalid_image_avoid": "The “Avoid” list is too long (2000 characters at most).",
+    "invalid_title": "Invalid title (1 to 200 characters).",
+    "invalid_document": "File refused: a readable PDF, or a non-empty Markdown or text file (UTF-8).",
+    "document_too_large": "Document too large.",
+    "document_exists": "This file is already a reference document.",
+    "document_converting": "Wait for the transcription to finish.",
+    "no_reference_documents": "Add a reference document first (Settings › Reference documents).",
+    "check_running": "A check is already running.",
+    "no_cards": "No card to check.",
+    "documents_too_large": "The reference documents are too long to be checked together."
   },
   "account": {
     "register_title": "Create an account",
@@ -341,7 +350,8 @@
     "illustrations": "Illustrations",
     "image_guidelines": "Illustration guidelines",
     "image_guidelines_hint": "Style, framing and rules shared by every illustration of the collection.",
-    "image_avoid": "Avoid"
+    "image_avoid": "Avoid",
+    "tab_documents": "Reference documents"
   },
   "profile": {
     "change_password": "Change password",
@@ -360,5 +370,40 @@
     "none": "No account found",
     "inactive": "Deactivated",
     "reactivate": "Reactivate"
+  },
+  "documents": {
+    "intro": "Claude checks the cards against these documents. A PDF is transcribed to Markdown (full text, article numbering kept); you can correct the transcription.",
+    "empty": "No reference documents.",
+    "add": "Add a document",
+    "title": "Title",
+    "language": "Document language",
+    "file": "File (PDF, Markdown or text, 30 MB max.)",
+    "file_hint": "The file itself is not kept: only its Markdown transcription is.",
+    "upload": "Upload",
+    "converting": "Transcribing… {{done}}/{{total}} pages",
+    "failed": "Transcription failed",
+    "ready": "Ready ({{n}} characters)",
+    "open": "View / correct",
+    "markdown": "Markdown transcription",
+    "markdown_hint": "Check the article numbering above all: the card check relies on it strictly.",
+    "remove_confirm": "Delete this reference document?"
+  },
+  "checks": {
+    "title": "Card check",
+    "filter": "Check",
+    "card": "Check",
+    "all": "Check every card",
+    "all_confirm": "Check every card that is not archived against the reference documents? Each card is sent to Claude (costs tokens). A card in doubt goes back to the initial status and is deactivated.",
+    "running": "Checking… {{done}}/{{total}}",
+    "summary": "Last check: {{ok}} OK, {{doubts}} in doubt, {{errors}} errors out of {{total}}",
+    "interrupted": "Last check interrupted: {{ok}} OK, {{doubts}} in doubt, {{errors}} errors out of {{total}}",
+    "show_doubts": "Show the cards in doubt",
+    "verdict_ok": "Check OK",
+    "verdict_doubt": "In doubt",
+    "verdict_error": "Check error",
+    "verdict_none": "Never checked",
+    "checked_on": "on {{date}} by {{by}}",
+    "moved_to_draft": "The card went back to the initial status.",
+    "failed": "The check could not finish. Try again later."
   }
 }
