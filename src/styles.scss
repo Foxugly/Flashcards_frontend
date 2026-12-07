@@ -93,3 +93,12 @@ a:hover {
   font-weight: 600;
   margin-right: 0.35rem;
 }
+
+/* Card editor: AI button right of the image; illustration prompt dialog (appended to body). */
+.card-image__row { display: flex; align-items: flex-start; gap: .5rem; }
+.card-image__row img { flex: 0 1 24rem; min-width: 0; }
+
+.image-prompt-dialog { display: grid; gap: .25rem; }
+.image-prompt-dialog textarea { width: 100%; }
+.image-prompt-dialog__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
+.image-prompt-dialog__spacer { flex: 1; }

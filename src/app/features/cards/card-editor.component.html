@@ -22,6 +22,22 @@
   }
 </p-dialog>
 
+<p-dialog [visible]="promptOpen()" (visibleChange)="$event || closeImagePrompt()" [modal]="true" [draggable]="false" [header]="'cards.image_prompt_title' | transloco" [style]="{ width: 'min(48rem, 95vw)' }" appendTo="body">
+  @if (promptOpen()) {
+    <div class="form-field image-prompt-dialog">
+      <label for="image-prompt-draft">{{ 'cards.image_prompt' | transloco }}</label>
+      <textarea pTextarea id="image-prompt-draft" class="image-prompt-draft" name="image_prompt_draft" rows="10" [autoResize]="true" [(ngModel)]="promptDraft" maxlength="4000"></textarea>
+      <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
+    </div>
+    <div class="image-prompt-dialog__actions">
+      <p-button class="copy-image-prompt" icon="pi pi-copy" severity="secondary" [outlined]="true" [label]="'cards.copy_image_prompt' | transloco" (onClick)="copyImagePrompt()" />
+      <span class="image-prompt-dialog__spacer"></span>
+      <p-button class="cancel-image-prompt" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="closeImagePrompt()" />
+      <p-button class="save-image-prompt" icon="pi pi-check" severity="success" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="busy() || promptDraft === model.image_prompt" (onClick)="saveImagePrompt()" />
+    </div>
+  }
+</p-dialog>
+
 @if (loadFailed()) {
   <p-message severity="error" [text]="'cards.not_found' | transloco" role="alert" />
 } @else if (!isNew() && !card()) {
@@ -146,9 +162,14 @@
         @if (card(); as c) {
           <div class="card-image">
             <span class="card-image__label">{{ 'cards.image' | transloco }}</span>
-            @if (c.image_url) {
-              <img [src]="c.image_url" [alt]="'cards.image' | transloco" />
-            }
+            <div class="card-image__row">
+              @if (c.image_url) {
+                <img [src]="c.image_url" [alt]="'cards.image' | transloco" />
+              }
+              <p-button class="open-image-prompt" icon="pi pi-sparkles" severity="help" [rounded]="true" [outlined]="true"
+                [ariaLabel]="'cards.image_prompt_title' | transloco" [pTooltip]="'cards.image_prompt_title' | transloco" tooltipPosition="left"
+                (onClick)="openImagePrompt()" />
+            </div>
             <div class="card-image__actions">
               <label class="p-button p-button-outlined p-button-sm image-upload" [class.p-disabled]="busy() || dirty() || c.archived">
                 <i class="pi pi-upload"></i> {{ 'cards.upload_image' | transloco }}
@@ -162,14 +183,13 @@
           </div>
         }
 
-        <div class="form-field card-image-prompt">
-          <label for="card-image-prompt">{{ 'cards.image_prompt' | transloco }}</label>
-          <textarea pTextarea id="card-image-prompt" name="image_prompt" rows="3" [autoResize]="true" [(ngModel)]="model.image_prompt" (ngModelChange)="touched()" maxlength="4000"></textarea>
-          <div class="card-image-prompt__actions">
-            <p-button class="copy-image-prompt" icon="pi pi-copy" size="small" severity="secondary" [outlined]="true" [label]="'cards.copy_image_prompt' | transloco" (onClick)="copyImagePrompt()" />
+        @if (!card()) {
+          <div class="form-field card-image-prompt">
+            <label for="card-image-prompt">{{ 'cards.image_prompt' | transloco }}</label>
+            <textarea pTextarea id="card-image-prompt" name="image_prompt" rows="3" [autoResize]="true" [(ngModel)]="model.image_prompt" (ngModelChange)="touched()" maxlength="4000"></textarea>
             <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
           </div>
-        </div>
+        }
 
         <div class="form-field">
           <label [for]="'card-title-' + targetLang()">{{ 'cards.title' | transloco }} ({{ targetLang().toUpperCase() }})</label>
