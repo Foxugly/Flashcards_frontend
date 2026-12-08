@@ -22,6 +22,10 @@ const SENSITIVE_KEYS = new Set([
   'totp_code',
   'totpcode',
   'password',
+  'key',
+  'new_password',
+  'current_password',
+  'turnstile_token',
   'recovery_codes',
   'recoverycodes',
   'secret',
@@ -37,12 +41,16 @@ const SENSITIVE_KEYS = new Set([
 const SENSITIVE_QUERY =
   /([?&](?:access|refresh|access_token|refresh_token|token|mfa_token|code|totp_code|password|returnUrl)=)[^&#\s"']*/gi;
 
-/** Masks sensitive query parameters in a string containing a URL. */
+/** Mailed links (`/:lang/confirm/:key`, `/:lang/reset/:key`): the key opens the account. */
+const SENSITIVE_PATH = /(\/(?:confirm|reset)\/)[^/?#\s"']+/gi;
+
+/** Masks sensitive query parameters and link keys in a string containing a URL. */
 export function scrubUrl(value: string): string;
 export function scrubUrl(value: string | undefined): string | undefined;
 export function scrubUrl(value: string | undefined): string | undefined {
   if (!value) return value;
-  return value.replace(SENSITIVE_QUERY, (_m, prefix: string) => `${prefix}${FILTERED}`);
+  const mask = (_m: string, prefix: string) => `${prefix}${FILTERED}`;
+  return value.replace(SENSITIVE_QUERY, mask).replace(SENSITIVE_PATH, mask);
 }
 
 /** Deep copy with every sensitive key masked; JSON strings are parsed, scrubbed, re-serialised. */
@@ -95,6 +103,11 @@ export function scrubEvent<T extends Event>(event: T): T {
   }
   for (const ex of event.exception?.values ?? []) {
     if (ex.value) ex.value = scrubUrl(ex.value);
+    // An inline script's frames carry the page URL, link key included.
+    for (const frame of ex.stacktrace?.frames ?? []) {
+      frame.filename = scrubUrl(frame.filename);
+      frame.abs_path = scrubUrl(frame.abs_path);
+    }
   }
   if (event.message) event.message = scrubUrl(event.message);
   return event;
