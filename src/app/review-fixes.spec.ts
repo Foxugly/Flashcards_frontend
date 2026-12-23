@@ -39,7 +39,7 @@ describe('I1 card editor', () => {
       id: 1, code: 'WP-001', category: null, level: 1, active: false, archived: false, has_image: false,
       status: { key: 'draft', name: {}, color: '#000000', allows_active: false }, title: {}, languages_complete: {},
       correct_answers: 0, updated_at: '', translations: { fr: { title: 'A', content: '', explanation: '' } },
-      answers: [], image_url: null, available_transitions: [], created_at: '',
+      answers: [], image_url: null, image_prompt: '', available_transitions: [], created_at: '',
     });
     await harness.fixture.whenStable();
     harness.detectChanges();

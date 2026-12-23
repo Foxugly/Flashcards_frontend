@@ -33,6 +33,9 @@
       <span class="image-prompt-dialog__spacer"></span>
       <p-button class="cancel-image-prompt" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="closeImagePrompt()" />
       <p-button class="save-image-prompt" icon="pi pi-check" severity="success" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="busy() || promptDraft === model.image_prompt" (onClick)="saveImagePrompt()" />
+      @if (card() && !card()!.archived) {
+        <p-button class="save-generate-image-prompt" icon="pi pi-sparkles" severity="help" [label]="'cards.illus_save_generate' | transloco" [disabled]="busy() || !promptDraft.trim()" (onClick)="saveImagePrompt(true)" />
+      }
     </div>
   }
 </p-dialog>
@@ -162,16 +165,9 @@
 
         @if (card(); as c) {
           <div class="card-image">
-            <span class="card-image__label">{{ 'cards.image' | transloco }}</span>
-            <div class="card-image__row">
-              @if (c.image_url) {
-                <img [src]="c.image_url" [alt]="'cards.image' | transloco" />
-              }
-              <p-button class="open-image-prompt" icon="pi pi-sparkles" severity="help" [rounded]="true" [outlined]="true"
-                [ariaLabel]="'cards.image_prompt_title' | transloco" [pTooltip]="'cards.image_prompt_title' | transloco" tooltipPosition="left"
-                (onClick)="openImagePrompt()" />
-            </div>
+            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [archived]="c.archived" [disabled]="busy() || dirty()" (used)="show($event)" (adapted)="openAdaptedScene($event)" />
             <div class="card-image__actions">
+              <p-button class="open-image-prompt" icon="pi pi-align-left" severity="secondary" [outlined]="true" size="small" [label]="'cards.image_prompt_title' | transloco" (onClick)="openImagePrompt()" />
               <label class="p-button p-button-outlined p-button-sm image-upload" [class.p-disabled]="busy() || dirty() || c.archived">
                 <i class="pi pi-upload"></i> {{ 'cards.upload_image' | transloco }}
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" hidden (change)="uploadImage($event)" [disabled]="busy() || dirty() || c.archived" />

@@ -61,9 +61,22 @@ export const API_ERROR_CODES = [
   'no_pending_transfer',
   'owner_must_transfer',
   'invalid_password',
+  'image_ai_not_configured',
+  'image_ai_refused',
+  'image_ai_unavailable',
+  'image_scene_missing',
+  'image_running',
+  'image_not_retouchable',
+  'image_not_ready',
+  'interrupted',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);
+
+/** Same, for an error code stored by the server (a failed background job). */
+export function errorCodeKey(code: string): string {
+  return KNOWN.has(code) ? `errors.${code}` : 'errors.generic';
+}
 
 /** Transloco key of the message for a failed API call (never the raw `detail`). */
 export function apiErrorKey(err: unknown): string {
