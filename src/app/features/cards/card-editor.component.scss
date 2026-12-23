@@ -10,7 +10,7 @@
 .card-answers { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-2, .5rem); legend { font-weight: 600; margin-bottom: var(--space-1, .25rem); } }
 .answer-row { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: var(--space-2, .5rem); }
 .answer-text { display: grid; gap: .15rem; input { width: 100%; } }
-.card-image { display: grid; gap: var(--space-2, .5rem); }
+.card-image { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, .5rem); }
 .card-image__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
 .image-upload { cursor: pointer; width: fit-content; }
 
