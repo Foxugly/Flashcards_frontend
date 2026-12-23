@@ -201,6 +201,15 @@ export interface CollectionsCreateRequestParams {
     collectionCreate: CollectionCreate;
 }
 
+export interface CollectionsImagePlanDeleteRequestParams {
+    slug: string;
+}
+
+export interface CollectionsImagePlanUploadRequestParams {
+    slug: string;
+    image?: Blob;
+}
+
 export interface CollectionsRetrieveRequestParams {
     slug: string;
 }
@@ -516,6 +525,22 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     collectionsCreate(requestParameters: CollectionsCreateRequestParams, extraHttpRequestParams?: any): Observable<CollectionOut>;
+
+    /**
+     * 
+     * The reference plan sent to the image generator.
+     * @endpoint delete /api/v1/collections/{slug}/image-plan/
+* @param requestParameters
+     */
+    collectionsImagePlanDelete(requestParameters: CollectionsImagePlanDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * The reference plan sent to the image generator.
+     * @endpoint post /api/v1/collections/{slug}/image-plan/
+* @param requestParameters
+     */
+    collectionsImagePlanUpload(requestParameters: CollectionsImagePlanUploadRequestParams, extraHttpRequestParams?: any): Observable<CollectionOut>;
 
     /**
      * 

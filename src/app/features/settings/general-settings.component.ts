@@ -10,12 +10,13 @@ import { SelectModule } from '@openng/optimus-ui/select';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 
+import { ImagePlanSettingsComponent } from './image-plan-settings.component';
 import { SettingsTab } from './settings-base';
 
 @Component({
   selector: 'app-general-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, CheckboxModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, TabsModule, TextareaModule],
+  imports: [FormsModule, ImagePlanSettingsComponent, TranslocoPipe, ButtonModule, CheckboxModule, InputNumberModule, InputTextModule, MessageModule, SelectModule, TabsModule, TextareaModule],
   template: `
     <form class="settings-form" (ngSubmit)="save()">
       @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
@@ -73,6 +74,7 @@ import { SettingsTab } from './settings-base';
         <small class="meta-hint">{{ 'settings.image_guidelines_hint' | transloco }}</small>
         <label for="gen-image-avoid">{{ 'settings.image_avoid' | transloco }}</label>
         <textarea pTextarea id="gen-image-avoid" name="image_avoid" rows="3" [autoResize]="true" [(ngModel)]="imageAvoid" maxlength="2000"></textarea>
+        <app-image-plan-settings />
       </fieldset>
       <p-button type="submit" class="settings-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
     </form>

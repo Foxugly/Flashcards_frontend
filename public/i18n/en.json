@@ -384,6 +384,10 @@
     "image_guidelines": "Illustration guidelines",
     "image_guidelines_hint": "Style, framing and rules shared by every illustration of the collection.",
     "image_avoid": "Avoid",
+    "image_plan": "Reference plan",
+    "image_plan_hint": "JPEG, PNG or WebP image (5 MB at most) sent with every illustration generated or retouched: its dimensions, positions and colours are followed. Saved as soon as you choose the file.",
+    "image_plan_format": "The plan must be a JPEG, PNG or WebP image.",
+    "image_plan_remove_confirm": "Remove the reference plan? The next illustrations will be generated without it.",
     "tab_documents": "Reference documents"
   },
   "profile": {

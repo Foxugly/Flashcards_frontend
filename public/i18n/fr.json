@@ -384,6 +384,10 @@
     "image_guidelines": "Consignes d'illustration",
     "image_guidelines_hint": "Style, cadrage et règles communes à toutes les illustrations de la collection.",
     "image_avoid": "À éviter",
+    "image_plan": "Plan de référence",
+    "image_plan_hint": "Image JPEG, PNG ou WebP (5 Mo maximum) jointe à chaque illustration générée ou retouchée : dimensions, positions et couleurs en sont reprises. Enregistrée dès le choix du fichier.",
+    "image_plan_format": "Le plan doit être une image JPEG, PNG ou WebP.",
+    "image_plan_remove_confirm": "Retirer le plan de référence ? Les prochaines illustrations seront générées sans lui.",
     "tab_documents": "Documents de référence"
   },
   "profile": {
