@@ -445,4 +445,62 @@ describe('CardEditorComponent — illustrations', () => {
     expect(document.querySelector('.image-prompt-draft')).toBeNull();
     expect(el(fixture).querySelector('.illus-running')).not.toBeNull();
   });
+
+  it('a scene adapted for the previous card never opens on the next one', async () => {
+    const { fixture, harness, http } = await loaded();
+    http.expectOne(IMAGES).flush([]);
+    fixture.detectChanges();
+    type(fixture, '.illus-instruction', 'Plus loin');
+    button(fixture, '.illus-adapt').click();
+    const late = http.expectOne(`${CARD_URL}image-scene/adapt/`);
+    fixture.detectChanges();
+    expect(button(fixture, '.open-image-prompt').disabled).toBe(true); // its draft would be replaced
+    await harness.navigateByUrl('/c/wp/cards/WP-002');
+    fixture.detectChanges();
+    if (!late.cancelled) late.flush({ scene: 'Scène de WP-001' }); // WP-002 is still loading
+    http.expectOne(CARD_URL.replace('WP-001', 'WP-002')).flush({ ...CARD, code: 'WP-002' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+  });
+
+  it('changing card closes the scene dialog, and a late save generates nothing', async () => {
+    const { fixture, harness, http } = await loaded();
+    http.expectOne(IMAGES).flush([]);
+    button(fixture, '.open-image-prompt').click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
+    area.value = 'Scène de WP-001';
+    area.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (document.querySelector('.save-generate-image-prompt button') as HTMLButtonElement).click();
+    const save = http.expectOne(CARD_URL);
+    await harness.navigateByUrl('/c/wp/cards/WP-002');
+    fixture.detectChanges();
+    http.expectOne(CARD_URL.replace('WP-001', 'WP-002')).flush({ ...CARD, code: 'WP-002', image_prompt: 'La sienne' });
+    save.flush({ ...CARD, image_prompt: 'Scène de WP-001' });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    http.expectNone((r) => r.url.endsWith('/images/generate/'));
+    http.expectOne(IMAGES.replace('WP-001', 'WP-002'));
+  });
+
+  it('what is typed while « use » is in flight stays', async () => {
+    const { fixture, http } = await loaded();
+    http.expectOne(IMAGES).flush([image({})]);
+    fixture.detectChanges();
+    (el(fixture).querySelector('button.illus-thumb') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    button(fixture, '.illus-use').click();
+    type(fixture, '#card-title-fr', 'Corrigé entre-temps');
+    http.expectOne(`${IMAGES}1/use/`).flush({ ...CARD, image_url: 'http://api.test/media/1.jpg' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Corrigé entre-temps');
+    http.expectOne(IMAGES);
+  });
 });

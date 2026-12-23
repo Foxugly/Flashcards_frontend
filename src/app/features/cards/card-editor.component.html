@@ -165,9 +165,9 @@
 
         @if (card(); as c) {
           <div class="card-image">
-            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [archived]="c.archived" [disabled]="busy() || dirty()" (used)="show($event)" (adapted)="openAdaptedScene($event)" />
+            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [archived]="c.archived" [disabled]="busy() || dirty()" (used)="imageChosen($event)" (adapted)="openAdaptedScene($event, c.code)" />
             <div class="card-image__actions">
-              <p-button class="open-image-prompt" icon="pi pi-align-left" severity="secondary" [outlined]="true" size="small" [label]="'cards.image_prompt_title' | transloco" (onClick)="openImagePrompt()" />
+              <p-button class="open-image-prompt" icon="pi pi-align-left" severity="secondary" [outlined]="true" size="small" [label]="'cards.image_prompt_title' | transloco" [disabled]="!!gallery()?.adapting()" (onClick)="openImagePrompt()" />
               <label class="p-button p-button-outlined p-button-sm image-upload" [class.p-disabled]="busy() || dirty() || c.archived">
                 <i class="pi pi-upload"></i> {{ 'cards.upload_image' | transloco }}
                 <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" hidden (change)="uploadImage($event)" [disabled]="busy() || dirty() || c.archived" />

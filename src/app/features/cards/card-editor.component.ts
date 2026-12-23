@@ -85,7 +85,7 @@ export class CardEditorComponent {
   /** The illustration prompt dialog; its draft is saved on its own. */
   protected readonly promptOpen = signal(false);
   protected promptDraft = '';
-  private readonly gallery = viewChild(CardIllustrationsComponent);
+  protected readonly gallery = viewChild(CardIllustrationsComponent);
   /** The collection's (non-archived) card codes, in list order: the pager at the bottom. */
   protected readonly siblings = signal<string[]>([]);
   protected readonly navIndex = computed(() => {
@@ -144,6 +144,7 @@ export class CardEditorComponent {
       // Only the code and the languages drive a (re)load: the rest is untracked.
       untracked(() => {
         if (!this.lang()) this.lang.set(langs[0]);
+        this.promptOpen.set(false); // its draft belongs to the card we leave
         if (code) this.load(code);
         else this.reset(emptyModel(langs));
       });
@@ -186,9 +187,15 @@ export class CardEditorComponent {
   }
 
   /** The scene Claude rewrote: reviewed in the dialog, saved from there. */
-  protected openAdaptedScene(scene: string): void {
+  protected openAdaptedScene(scene: string, code: string): void {
+    if (code !== this.code()) return; // already on another card
     this.promptDraft = scene;
     this.promptOpen.set(true);
+  }
+
+  /** Only the image changed: what was typed meanwhile stays. */
+  protected imageChosen(card: CardDetail): void {
+    if (card.code === this.code()) this.card.set(card);
   }
 
   protected closeImagePrompt(): void {
@@ -204,6 +211,7 @@ export class CardEditorComponent {
       return;
     }
     this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt } }), (card) => {
+      if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
       this.base.image_prompt = card.image_prompt;
       this.model.image_prompt = card.image_prompt;
@@ -465,7 +473,7 @@ export class CardEditorComponent {
   }
 
   /** The server's version replaces the form (after load, save or any action). */
-  protected show(card: CardDetail): void {
+  private show(card: CardDetail): void {
     this.card.set(card);
     this.reset(modelFromDetail(card, this.languages()));
   }

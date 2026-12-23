@@ -48,7 +48,8 @@ export class CardIllustrationsComponent {
   protected readonly selectedId = signal<number | null>(null);
   protected readonly instruction = signal('');
   protected readonly busy = signal(false);
-  protected readonly adapting = signal(false);
+  /** Read by the editor: its scene dialog waits for the answer. */
+  readonly adapting = signal(false);
   protected readonly zoomed = signal(false);
   private readonly actionError = signal<string | null>(null);
 
@@ -138,7 +139,6 @@ export class CardIllustrationsComponent {
 
   private start(call: Observable<CardImageOut>): void {
     this.act(call, this.busy, (row) => {
-      this.instruction.set('');
       this.rows.update((rows) => [row, ...rows.filter((r) => r.id !== row.id)]);
       this.poll();
     });
@@ -166,7 +166,11 @@ export class CardIllustrationsComponent {
         const waited = new Set(this.rows().filter((r) => r.state === 'running').map((r) => r.id));
         const finished = rows.find((r) => waited.has(r.id) && r.state === 'ready');
         this.rows.set(rows);
-        if (finished) this.selectedId.set(finished.id);
+        if (finished) {
+          this.selectedId.set(finished.id);
+          // Carried out: a failed retouch keeps its instruction, to try again.
+          if (finished.instruction && finished.instruction === this.instruction().trim()) this.instruction.set('');
+        }
         this.poll();
       },
       error: (err: unknown) => {

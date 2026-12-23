@@ -123,6 +123,7 @@ describe('CardIllustrationsComponent', () => {
   it('retouches the selected image with the instruction', async () => {
     const { fixture, http } = setup([row(2, { in_use: true })]);
     expect(btn(fixture, '.illus-retouch').disabled).toBe(true); // no instruction yet
+    await Promise.resolve(); // ngModel's first (empty) write
     instruct(fixture, ' Plus loin ');
     btn(fixture, '.illus-retouch').click();
     const req = http.expectOne(`${BASE}images/2/retouch/`);
@@ -130,7 +131,34 @@ describe('CardIllustrationsComponent', () => {
     req.flush(RUNNING);
     fixture.detectChanges();
     await Promise.resolve(); // ngModel writes in a microtask
-    expect((root(fixture).querySelector('.illus-instruction') as HTMLTextAreaElement).value).toBe('');
+    const text = () => (root(fixture).querySelector('.illus-instruction') as HTMLTextAreaElement).value;
+    expect(text()).toBe(' Plus loin '); // kept: Gemini has not answered yet
+    vi.advanceTimersByTime(3000);
+    http.expectOne(LIST).flush([row(3, { origin: 'retouched', instruction: 'Plus loin' }), row(2, { in_use: true })]);
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(text()).toBe('');
+  });
+
+  it('a failed retouch, or a generation, keeps the instruction', async () => {
+    const { fixture, http } = setup([row(2, { in_use: true })]);
+    const text = () => (root(fixture).querySelector('.illus-instruction') as HTMLTextAreaElement).value;
+    await Promise.resolve(); // ngModel's first (empty) write
+    instruct(fixture, 'Plus loin');
+    btn(fixture, '.illus-retouch').click();
+    http.expectOne(`${BASE}images/2/retouch/`).flush(RUNNING);
+    vi.advanceTimersByTime(3000);
+    http.expectOne(LIST).flush([row(3, { state: 'failed', url: null, error: 'image_ai_unavailable', instruction: 'Plus loin' }), row(2, { in_use: true })]);
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(text()).toBe('Plus loin');
+    btn(fixture, '.illus-generate').click();
+    http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
+    vi.advanceTimersByTime(3000);
+    http.expectOne(LIST).flush([row(3), row(2, { in_use: true })]);
+    fixture.detectChanges();
+    await Promise.resolve();
+    expect(text()).toBe('Plus loin');
   });
 
   it('an SVG cannot be retouched: disabled, with the reason', () => {
