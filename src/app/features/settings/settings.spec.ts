@@ -156,6 +156,46 @@ describe('GeneralSettingsComponent — card codes', () => {
   });
 });
 
+describe('GeneralSettingsComponent — reference plan', () => {
+  function choose(f: ComponentFixture<unknown>, file: File) {
+    const input = el(f).querySelector('.image-plan input[type=file]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [file], configurable: true });
+    input.dispatchEvent(new Event('change'));
+    f.detectChanges();
+  }
+
+  it('uploads a plan, and keeps the texts being typed', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    expect(el(fixture).querySelector('.image-plan img')).toBeNull();
+    expect(el(fixture).querySelector('.image-plan-remove')).toBeNull();
+    type(fixture, '#gen-image-avoid', 'Pas de texte.');
+    choose(fixture, new File(['x'], 'plan.png', { type: 'image/png' }));
+    const req = http.expectOne(`${BASE}/image-plan/`);
+    expect(req.request.method).toBe('POST');
+    expect((req.request.body as FormData).get('image')).toBeInstanceOf(File);
+    req.flush({});
+    await settle(fixture);
+    expect((el(fixture).querySelector('#gen-image-avoid') as HTMLTextAreaElement).value).toBe('Pas de texte.');
+  });
+
+  it('refuses an SVG before sending it', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    choose(fixture, new File(['x'], 'plan.svg', { type: 'image/svg+xml' }));
+    http.expectNone(`${BASE}/image-plan/`);
+    expect(el(fixture).querySelector('.image-plan [role=alert]')?.textContent).toContain('JPEG');
+  });
+
+  it('shows the plan and removes it', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    const ctx = TestBed.inject(CollectionContext);
+    ctx.collection.set({ ...ctx.collection()!, image_plan_url: 'https://x.test/plan.png' });
+    fixture.detectChanges();
+    expect(el(fixture).querySelector('.image-plan img')?.getAttribute('src')).toBe('https://x.test/plan.png');
+    click(fixture, '.image-plan-remove');
+    expect(http.expectOne(`${BASE}/image-plan/`).request.method).toBe('DELETE');
+  });
+});
+
 describe('MembersSettingsComponent', () => {
   it('lists members and adds one by email; shows user_not_found', async () => {
     const { fixture, http } = await setup(MembersSettingsComponent);

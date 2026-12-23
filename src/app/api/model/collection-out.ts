@@ -19,6 +19,7 @@ export interface CollectionOut {
     last_number: number;
     image_guidelines: string;
     image_avoid: string;
+    readonly image_plan_url: string | null;
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };
     readonly role: string;

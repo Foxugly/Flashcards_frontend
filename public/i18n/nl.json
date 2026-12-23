@@ -384,6 +384,10 @@
     "image_guidelines": "Illustratierichtlijnen",
     "image_guidelines_hint": "Stijl, kadrering en regels die voor alle illustraties van de collectie gelden.",
     "image_avoid": "Te vermijden",
+    "image_plan": "Referentieplan",
+    "image_plan_hint": "JPEG-, PNG- of WebP-afbeelding (maximaal 5 MB) die met elke gegenereerde of bijgewerkte illustratie wordt meegestuurd: afmetingen, posities en kleuren worden eruit overgenomen. Opgeslagen zodra u het bestand kiest.",
+    "image_plan_format": "Het plan moet een JPEG-, PNG- of WebP-afbeelding zijn.",
+    "image_plan_remove_confirm": "Het referentieplan verwijderen? De volgende illustraties worden zonder dit plan gemaakt.",
     "tab_documents": "Referentiedocumenten"
   },
   "profile": {

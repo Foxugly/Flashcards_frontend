@@ -10,6 +10,7 @@ export const WP_COLLECTION: CollectionOut = {
   last_number: 86,
   image_guidelines: '',
   image_avoid: '',
+  image_plan_url: null,
   name: { fr: 'Règlement WP' },
   description: {},
   role: 'moderator',
