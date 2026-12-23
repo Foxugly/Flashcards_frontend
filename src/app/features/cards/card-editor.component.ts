@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -26,6 +26,7 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
 import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
+import { CardIllustrationsComponent } from './card-illustrations.component';
 import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
@@ -52,7 +53,7 @@ const SIBLINGS_PAGE = 200;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
+    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -84,6 +85,7 @@ export class CardEditorComponent {
   /** The illustration prompt dialog; its draft is saved on its own. */
   protected readonly promptOpen = signal(false);
   protected promptDraft = '';
+  protected readonly gallery = viewChild(CardIllustrationsComponent);
   /** The collection's (non-archived) card codes, in list order: the pager at the bottom. */
   protected readonly siblings = signal<string[]>([]);
   protected readonly navIndex = computed(() => {
@@ -142,6 +144,7 @@ export class CardEditorComponent {
       // Only the code and the languages drive a (re)load: the rest is untracked.
       untracked(() => {
         if (!this.lang()) this.lang.set(langs[0]);
+        this.promptOpen.set(false); // its draft belongs to the card we leave
         if (code) this.load(code);
         else this.reset(emptyModel(langs));
       });
@@ -183,20 +186,39 @@ export class CardEditorComponent {
     this.promptOpen.set(true);
   }
 
+  /** The scene Claude rewrote: reviewed in the dialog, saved from there. */
+  protected openAdaptedScene(scene: string, code: string): void {
+    if (code !== this.code()) return; // already on another card
+    this.promptDraft = scene;
+    this.promptOpen.set(true);
+  }
+
+  /** Only the image changed: what was typed meanwhile stays. */
+  protected imageChosen(card: CardDetail): void {
+    if (card.code === this.code()) this.card.set(card);
+  }
+
   protected closeImagePrompt(): void {
     this.promptOpen.set(false);
   }
 
   /** Saves only the scene: the other edits in progress stay as they are. */
-  protected saveImagePrompt(): void {
+  protected saveImagePrompt(generate = false): void {
     const image_prompt = this.promptDraft;
+    if (generate && image_prompt === this.card()?.image_prompt) {
+      this.promptOpen.set(false);
+      this.gallery()?.generate();
+      return;
+    }
     this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt } }), (card) => {
+      if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
       this.base.image_prompt = card.image_prompt;
       this.model.image_prompt = card.image_prompt;
       this.touched();
       this.promptOpen.set(false);
       this.notify('cards.saved');
+      if (generate) this.gallery()?.generate();
     });
   }
 

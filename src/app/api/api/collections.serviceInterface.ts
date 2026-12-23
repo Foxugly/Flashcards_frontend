@@ -12,6 +12,7 @@ import { HttpHeaders }                                       from '@angular/comm
 import { Observable }                                        from 'rxjs';
 
 import { CardDetail } from '../model/models';
+import { CardImageOut } from '../model/models';
 import { CardIn } from '../model/models';
 import { CategoryIn } from '../model/models';
 import { CategoryOut } from '../model/models';
@@ -31,6 +32,9 @@ import { PatchedCollectionPatch } from '../model/models';
 import { PatchedDocumentPatch } from '../model/models';
 import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
+import { RetouchRequest } from '../model/models';
+import { SceneAdaptRequest } from '../model/models';
+import { SceneAdaptResponse } from '../model/models';
 import { StatusIn } from '../model/models';
 import { StatusOut } from '../model/models';
 import { TransferOut } from '../model/models';
@@ -82,6 +86,29 @@ export interface CardsImageUploadRequestParams {
     image?: Blob;
 }
 
+export interface CardsImagesGenerateRequestParams {
+    code: string;
+    slug: string;
+}
+
+export interface CardsImagesListRequestParams {
+    code: string;
+    slug: string;
+}
+
+export interface CardsImagesRetouchRequestParams {
+    code: string;
+    imageId: number;
+    slug: string;
+    retouchRequest: RetouchRequest;
+}
+
+export interface CardsImagesUseRequestParams {
+    code: string;
+    imageId: number;
+    slug: string;
+}
+
 export interface CardsListRequestParams {
     slug: string;
     active?: Array<boolean>;
@@ -105,6 +132,12 @@ export interface CardsRestoreRequestParams {
 export interface CardsRetrieveRequestParams {
     code: string;
     slug: string;
+}
+
+export interface CardsSceneAdaptRequestParams {
+    code: string;
+    slug: string;
+    sceneAdaptRequest: SceneAdaptRequest;
 }
 
 export interface CardsTransitionRequestParams {
@@ -334,6 +367,38 @@ export interface CollectionsServiceInterface {
 
     /**
      * 
+     * Gemini draws the card\&#39;s saved scene in the background (state &#x60;running&#x60;). The card keeps its image until &#x60;use&#x60;.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/images/generate/
+* @param requestParameters
+     */
+    cardsImagesGenerate(requestParameters: CardsImagesGenerateRequestParams, extraHttpRequestParams?: any): Observable<CardImageOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint get /api/v1/collections/{slug}/cards/{code}/images/
+* @param requestParameters
+     */
+    cardsImagesList(requestParameters: CardsImagesListRequestParams, extraHttpRequestParams?: any): Observable<Array<CardImageOut>>;
+
+    /**
+     * 
+     * Gemini changes this image as the instruction asks, in the background; the original stays. Not available for an SVG.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/images/{image_id}/retouch/
+* @param requestParameters
+     */
+    cardsImagesRetouch(requestParameters: CardsImagesRetouchRequestParams, extraHttpRequestParams?: any): Observable<CardImageOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/images/{image_id}/use/
+* @param requestParameters
+     */
+    cardsImagesUse(requestParameters: CardsImagesUseRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
      * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
      * @endpoint get /api/v1/collections/{slug}/cards/
 * @param requestParameters
@@ -355,6 +420,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsRetrieve(requestParameters: CardsRetrieveRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
+     * Claude rewrites the scene to illustrate as the instruction asks. Nothing is saved.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/image-scene/adapt/
+* @param requestParameters
+     */
+    cardsSceneAdapt(requestParameters: CardsSceneAdaptRequestParams, extraHttpRequestParams?: any): Observable<SceneAdaptResponse>;
 
     /**
      * 

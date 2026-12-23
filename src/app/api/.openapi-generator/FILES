@@ -22,6 +22,8 @@ model/answer-out.ts
 model/answer-text.ts
 model/card-check.ts
 model/card-detail.ts
+model/card-image-out.ts
+model/card-image-state-enum.ts
 model/card-in.ts
 model/card-list-item.ts
 model/card-text.ts
@@ -55,6 +57,7 @@ model/mfa-token.ts
 model/model-error.ts
 model/models.ts
 model/name-text.ts
+model/origin-enum.ts
 model/paginated-account-out-list.ts
 model/paginated-card-list-item-list.ts
 model/paginated-change-log-out-list.ts
@@ -69,6 +72,9 @@ model/patched-user.ts
 model/refresh-request.ts
 model/register.ts
 model/reset-confirm.ts
+model/retouch-request.ts
+model/scene-adapt-request.ts
+model/scene-adapt-response.ts
 model/status-brief.ts
 model/status-in.ts
 model/status-name.ts

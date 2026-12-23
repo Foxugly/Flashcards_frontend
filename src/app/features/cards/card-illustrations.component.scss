@@ -1,0 +1,26 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, .5rem); min-width: 0; width: 100%; }
+.illus-head, .illus-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
+.illus-head { justify-content: space-between; }
+.illus-title { font-weight: 600; }
+.illus-current { margin: 0; display: grid; gap: .25rem; justify-items: center; }
+.illus-main { max-width: 32rem; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
+.illus-current figcaption { font-size: .85rem; color: var(--ink-muted, var(--p-text-muted-color)); text-align: center; overflow-wrap: anywhere; }
+.illus-actions { justify-content: center; }
+.illus-adjust { display: grid; gap: .25rem; }
+.illus-instruction { width: 100%; }
+.illus-adjust .illus-actions { justify-content: flex-start; }
+.illus-note { font-style: italic; }
+
+.illus-strip { list-style: none; margin: 0; padding: .25rem; display: flex; gap: var(--space-2, .5rem); overflow-x: auto; }
+.illus-strip li { flex: 0 0 9rem; display: grid; }
+.illus-thumb, .illus-running {
+  display: grid; gap: .25rem; align-content: start; justify-items: center; padding: .25rem;
+  border: 2px solid var(--p-content-border-color); border-radius: .5rem; background: transparent; color: inherit; font: inherit; font-size: .8rem;
+}
+.illus-thumb { cursor: pointer; }
+.illus-thumb[aria-pressed='true'] { border-color: var(--accent); }
+.illus-thumb:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.illus-thumb img { width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .25rem; background: var(--p-content-hover-background); }
+.illus-running { align-content: center; min-height: 6rem; border-style: dashed; }
+.illus-badge { color: var(--accent); font-weight: 600; }
+.illus-zoomed { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
