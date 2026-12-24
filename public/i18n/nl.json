@@ -167,7 +167,7 @@
     "ai_refused": "Claude weigerde deze kaart te vertalen.",
     "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw.",
     "invalid_image_prompt": "De te illustreren scène is te lang (maximaal 4000 tekens).",
-    "invalid_image_guidelines": "De illustratierichtlijnen zijn te lang (maximaal 6000 tekens).",
+    "invalid_image_guidelines": "De illustratierichtlijnen zijn te lang (maximaal 12000 tekens).",
     "invalid_image_avoid": "De lijst « Te vermijden » is te lang (maximaal 2000 tekens).",
     "invalid_title": "Ongeldige titel (1 tot 200 tekens).",
     "invalid_document": "Bestand geweigerd: een leesbare pdf of een niet-leeg Markdown- of tekstbestand (UTF-8).",
