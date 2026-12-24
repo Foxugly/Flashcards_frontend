@@ -167,7 +167,7 @@
     "ai_refused": "Claude a refusé de traduire cette carte.",
     "ai_bad_output": "La traduction reçue est incomplète. Réessayez.",
     "invalid_image_prompt": "La scène à illustrer est trop longue (4000 caractères maximum).",
-    "invalid_image_guidelines": "Les consignes d'illustration sont trop longues (6000 caractères maximum).",
+    "invalid_image_guidelines": "Les consignes d'illustration sont trop longues (12000 caractères maximum).",
     "invalid_image_avoid": "La liste « À éviter » est trop longue (2000 caractères maximum).",
     "invalid_title": "Titre invalide (1 à 200 caractères).",
     "invalid_document": "Fichier refusé : un PDF lisible, un fichier Markdown ou texte (UTF-8), non vide.",

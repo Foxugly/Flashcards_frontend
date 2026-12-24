@@ -167,7 +167,7 @@
     "ai_refused": "Claude declined to translate this card.",
     "ai_bad_output": "The translation received is incomplete. Please retry.",
     "invalid_image_prompt": "The scene to illustrate is too long (4000 characters at most).",
-    "invalid_image_guidelines": "The illustration guidelines are too long (6000 characters at most).",
+    "invalid_image_guidelines": "The illustration guidelines are too long (12000 characters at most).",
     "invalid_image_avoid": "The “Avoid” list is too long (2000 characters at most).",
     "invalid_title": "Invalid title (1 to 200 characters).",
     "invalid_document": "File refused: a readable PDF, or a non-empty Markdown or text file (UTF-8).",
