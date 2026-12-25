@@ -28,6 +28,7 @@ export interface CardDetail {
     readonly check: string | null;
     updated_at: string;
     image_prompt: string;
+    decor: number | null;
     readonly last_check: CardCheck | null;
     readonly translations: { [key: string]: { [key: string]: string; }; };
     answers: Array<AnswerOut>;

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
@@ -19,7 +19,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
 
-import { CardDetail, CollectionsService } from '../../api';
+import { CardDetail, CollectionsService, DecorOut, SceneCheckResponse } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
@@ -66,6 +66,7 @@ export class CardEditorComponent {
   private readonly confirm = inject(ConfirmationService);
   private readonly toast = inject(MessageService);
   private readonly i18n = inject(TranslocoService);
+  private readonly injector = inject(Injector);
 
   /** Route param; absent on `/cards/new`. */
   readonly code = input<string>();
@@ -85,6 +86,10 @@ export class CardEditorComponent {
   /** The illustration prompt dialog; its draft is saved on its own. */
   protected readonly promptOpen = signal(false);
   protected promptDraft = '';
+  protected decorDraft: number | null = null;
+  protected readonly decors = signal<DecorOut[]>([]);
+  /** Claude's objections to the scene, and its correction. */
+  protected readonly conflict = signal<SceneCheckResponse | null>(null);
   protected readonly gallery = viewChild(CardIllustrationsComponent);
   /** The collection's (non-archived) card codes, in list order: the pager at the bottom. */
   protected readonly siblings = signal<string[]>([]);
@@ -182,15 +187,48 @@ export class CardEditorComponent {
   }
 
   protected openImagePrompt(): void {
-    this.promptDraft = this.model.image_prompt;
+    this.openPrompt(this.model.image_prompt);
+  }
+
+  private openPrompt(scene: string, conflict: SceneCheckResponse | null = null): void {
+    this.promptDraft = scene;
+    this.decorDraft = this.card()?.decor ?? null;
+    this.conflict.set(conflict);
     this.promptOpen.set(true);
+    this.api.decorsList({ slug: this.ctx.slug() }).subscribe({
+      next: (decors) => this.decors.set(decors),
+      error: () => this.decors.set([]),
+    });
+  }
+
+  /** The saved scene contradicts its context: shown in the dialog, with the correction. */
+  protected openConflict(conflict: SceneCheckResponse, code: string): void {
+    if (code === this.code()) this.openPrompt(this.card()?.image_prompt ?? '', conflict);
+  }
+
+  protected takeCorrection(): void {
+    this.promptDraft = this.conflict()!.scene;
+  }
+
+  protected decorOptions(): { value: number; label: string }[] {
+    return this.decors().map((d) => ({
+      value: d.id,
+      label: d.image_url ? d.name : `${d.name} (${this.i18n.translate('decors.to_validate')})`,
+    }));
+  }
+
+  protected draftDecor(): DecorOut | null {
+    return this.decors().find((d) => d.id === this.decorDraft) ?? null;
+  }
+
+  protected promptChanged(): boolean {
+    return this.promptDraft !== this.model.image_prompt || this.decorDraft !== (this.card()?.decor ?? null);
   }
 
   /** The scene Claude rewrote: reviewed in the dialog, saved from there. */
   protected openAdaptedScene(scene: string, code: string): void {
     if (code !== this.code()) return; // already on another card
-    this.promptDraft = scene;
-    this.promptOpen.set(true);
+    this.openPrompt(scene);
   }
 
   /** Only the image changed: what was typed meanwhile stays. */
@@ -202,15 +240,20 @@ export class CardEditorComponent {
     this.promptOpen.set(false);
   }
 
-  /** Saves only the scene: the other edits in progress stay as they are. */
+  /** Saves only the scene and its decor: the other edits in progress stay as they are. */
   protected saveImagePrompt(generate = false): void {
     const image_prompt = this.promptDraft;
-    if (generate && image_prompt === this.card()?.image_prompt) {
+    const decor = this.decorDraft;
+    const saved = this.card()?.decor ?? null;
+    const conflict = this.conflict();
+    // The objections were read: as it was, or with Claude's own correction, it goes.
+    const force = !!conflict && decor === saved && (image_prompt === this.card()?.image_prompt || image_prompt === conflict.scene);
+    if (generate && image_prompt === this.card()?.image_prompt && decor === saved) {
       this.promptOpen.set(false);
-      this.gallery()?.generate();
+      this.gallery()?.generate(force);
       return;
     }
-    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt } }), (card) => {
+    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt, ...(decor === saved ? {} : { decor }) } }), (card) => {
       if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
       this.base.image_prompt = card.image_prompt;
@@ -218,7 +261,10 @@ export class CardEditorComponent {
       this.touched();
       this.promptOpen.set(false);
       this.notify('cards.saved');
-      if (generate) this.gallery()?.generate();
+      // The gallery reads the saved scene from its inputs: let them follow first.
+      if (generate) {
+        afterNextRender(() => { if (this.code() === card.code) this.gallery()?.generate(force); }, { injector: this.injector });
+      }
     });
   }
 
@@ -229,7 +275,7 @@ export class CardEditorComponent {
     const text = fullImagePrompt(scene, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
       scene: this.i18n.translate('cards.image_prompt'),
       avoid: this.i18n.translate('settings.image_avoid'),
-    });
+    }, this.promptOpen() ? (this.draftDecor()?.prompt ?? '') : '');
     navigator.clipboard?.writeText(text).then(
       () => this.notify('cards.image_prompt_copied'),
       () => this.errorKey.set('cards.image_prompt_copy_failed'),

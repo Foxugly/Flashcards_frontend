@@ -1,0 +1,20 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3, .75rem); }
+.decor-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-2, .5rem); }
+.decor-list li { display: grid; }
+.decor-tile { display: grid; gap: .25rem; align-content: start; padding: .35rem; text-align: left; font: inherit; color: inherit; background: transparent; border: 2px solid var(--p-content-border-color); border-radius: .5rem; cursor: pointer; }
+.decor-tile img, .decor-tile__empty { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .25rem; background: var(--p-content-hover-background); }
+.decor-tile__empty { display: grid; place-items: center; }
+.decor-tile[aria-pressed='true'], .decor-version[aria-pressed='true'] { border-color: var(--accent); }
+.decor-tile:focus-visible, .decor-version:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.decor-todo { font-weight: 600; }
+.decor-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3, .75rem); padding: var(--space-3, .75rem); border: 1px solid var(--p-content-border-color); border-radius: .5rem; }
+.decor-editor figure { margin: 0; display: grid; gap: .25rem; }
+.decor-editor figcaption { font-size: .85rem; color: var(--ink-muted, var(--p-text-muted-color)); }
+.decor-main { width: 100%; max-width: 48rem; height: auto; border-radius: .5rem; }
+.decor-version { padding: .2rem .6rem; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 1px solid var(--p-content-border-color); border-radius: .375rem; cursor: pointer; }
+.decor-problems ul { margin: 0; padding-left: 1.2rem; }
+.decor-running { margin: 0; }
+.decor-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, .5rem); }
+.decor-sliders { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .35rem .75rem; align-items: center; max-width: 48rem; }
+.decor-sliders input { width: 100%; }
+.decor-preview { width: 100%; max-width: 48rem; height: auto; border-radius: .5rem; }

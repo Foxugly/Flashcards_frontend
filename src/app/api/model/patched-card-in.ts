@@ -18,5 +18,6 @@ export interface PatchedCardIn {
     answers?: Array<AnswerIn>;
     active?: boolean;
     image_prompt?: string;
+    decor?: number | null;
 }
 

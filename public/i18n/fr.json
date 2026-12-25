@@ -188,7 +188,14 @@
     "image_running": "Une image est déjà en cours de génération. Attends qu'elle soit prête.",
     "image_not_retouchable": "Cette image ne peut pas être retouchée.",
     "image_not_ready": "Cette image ne peut pas être utilisée.",
-    "interrupted": "La génération a été interrompue. Relance-la."
+    "interrupted": "La génération a été interrompue. Relance-la.",
+    "invalid_view": "Ce point de vue n'est pas possible.",
+    "invalid_decor": "Un décor a un nom de 1 à 80 caractères et un texte de 4000 au plus.",
+    "decor_name_taken": "Un autre décor porte déjà ce nom.",
+    "too_many_decors": "40 décors au plus.",
+    "decor_image_not_ready": "Cette image n'est pas terminée.",
+    "decor_not_in_collection": "Ce décor n'existe plus.",
+    "decor_not_ready": "Ce décor n'a pas encore d'image validée (Configuration → Décors)."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -291,7 +298,7 @@
     "pager": "Navigation entre les cartes",
     "image_prompt_title": "Prompt d'illustration",
     "copy_image_prompt": "Copier le prompt complet",
-    "image_prompt_hint": "Le prompt complet ajoute les consignes d'illustration et la liste « À éviter » de la collection.",
+    "image_prompt_hint": "Le prompt complet ajoute les consignes d'illustration, le décor et la liste « À éviter » de la collection.",
     "image_prompt_copied": "Prompt copié",
     "image_prompt_copy_failed": "Impossible de copier dans le presse-papiers.",
     "clone": "Cloner",
@@ -315,7 +322,16 @@
     "illus_retouch_n": "Retoucher l'image {{n}}",
     "illus_no_svg": "Un SVG ne peut pas être retouché : génère d'abord une image. « Adapter la scène » reste possible.",
     "illus_help": "« Adapter la scène » réécrit la description, à relire avant de générer. « Retoucher » modifie seulement l'image choisie.",
-    "illus_save_generate": "Enregistrer et générer"
+    "illus_save_generate": "Enregistrer et générer",
+    "illus_checking": "Vérification de la scène…",
+    "illus_to_verify": "À vérifier",
+    "illus_verified": "Vérifiée automatiquement",
+    "illus_decor_outdated": "Dessinée sur une ancienne version du décor.",
+    "decor": "Décor",
+    "decor_none": "Sans décor",
+    "conflict_title": "La scène contredit son contexte :",
+    "conflict_take": "Prendre cette correction",
+    "conflict_generate": "Générer ainsi"
   },
   "log": {
     "at": "Date",
@@ -388,7 +404,8 @@
     "image_plan_hint": "Image JPEG, PNG ou WebP (5 Mo maximum) jointe à chaque illustration générée ou retouchée : dimensions, positions et couleurs en sont reprises. Enregistrée dès le choix du fichier.",
     "image_plan_format": "Le plan doit être une image JPEG, PNG ou WebP.",
     "image_plan_remove_confirm": "Retirer le plan de référence ? Les prochaines illustrations seront générées sans lui.",
-    "tab_documents": "Documents de référence"
+    "tab_documents": "Documents de référence",
+    "tab_decors": "Décors"
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -443,5 +460,45 @@
     "checked_on": "le {{date}} par {{by}}",
     "moved_to_draft": "La carte est repassée au statut initial.",
     "failed": "Le contrôle n'a pas pu aboutir. Réessayez plus tard."
+  },
+  "decors": {
+    "intro": "Un décor est une vue vide du bassin. Les scènes des cartes sont dessinées sur l'image que tu as validée.",
+    "add": "Ajouter un décor",
+    "new_name": "Nom du nouveau décor",
+    "name": "Nom",
+    "prompt": "Prompt du décor",
+    "prompt_hint": "Le lieu et la vue seulement : le style général est dans Options, les joueurs dans chaque carte.",
+    "copy": "Copier",
+    "copied": "Copié",
+    "clean": "Clean",
+    "generate": "Générer (± 0,10 $)",
+    "validate": "Valider la version {{n}}",
+    "to_validate": "à valider",
+    "validated": "validé",
+    "outdated": "modifié depuis la validation",
+    "cards": "{{n}} carte(s)",
+    "version": "Version {{n}}",
+    "in_service": "utilisée par les cartes",
+    "not_in_service": "non utilisée",
+    "no_image": "Pas encore d'image : génère-la, puis valide-la.",
+    "running": "Gemini dessine le décor…",
+    "leave_confirm": "Abandonner les modifications non enregistrées ?",
+    "delete": "Supprimer le décor",
+    "delete_confirm": "Supprimer ce décor ? Ses cartes gardent leurs images mais n'ont plus de décor.",
+    "viewpoint": "Point de vue",
+    "view_x": "Caméra : longueur (0 = but gauche, 25 = but droit)",
+    "view_y": "Caméra : largeur (0 = table, 20 = bancs)",
+    "view_z": "Caméra : hauteur (m ; 0,1 = moitié sous l'eau)",
+    "view_target_x": "Regarde vers : longueur",
+    "view_target_y": "Regarde vers : largeur",
+    "view_target_z": "Regarde vers : hauteur",
+    "view_zoom": "Zoom",
+    "view_hint": "Dessin à l'échelle (terrain 25 × 20 m) : Gemini l'habille quand tu cliques Générer.",
+    "preview": "Aperçu du point de vue",
+    "base": "Image de base",
+    "base_upload": "Ma propre image de base",
+    "base_remove": "Revenir au point de vue",
+    "base_hint": "Ton image remplace le dessin à l'échelle : ses lignes ne sont pas contrôlées.",
+    "base_format": "L'image de base doit être en JPEG, PNG ou WebP."
   }
 }

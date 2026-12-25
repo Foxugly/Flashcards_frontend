@@ -58,7 +58,7 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has five tabs, the active one taken from ?tab=', async () => {
+  it('has six tabs, the active one taken from ?tab=', async () => {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
@@ -74,7 +74,7 @@ describe('SettingsComponent', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence']);
+    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
   });

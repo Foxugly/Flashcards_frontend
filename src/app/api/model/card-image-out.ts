@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { ImageProblem } from './image-problem';
 import { CardImageStateEnum } from './card-image-state-enum';
 import { OriginEnum } from './origin-enum';
 
@@ -22,6 +23,9 @@ export interface CardImageOut {
     instruction: string;
     readonly in_use: boolean;
     readonly can_retouch: boolean;
+    review: string;
+    problems: Array<ImageProblem>;
+    readonly decor_outdated: boolean;
     created_by?: string | null;
     created_at: string;
 }

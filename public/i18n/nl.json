@@ -188,7 +188,14 @@
     "image_running": "Er wordt al een afbeelding gegenereerd. Wacht tot ze klaar is.",
     "image_not_retouchable": "Deze afbeelding kan niet worden bijgewerkt.",
     "image_not_ready": "Deze afbeelding kan niet worden gebruikt.",
-    "interrupted": "Het genereren werd onderbroken. Start het opnieuw."
+    "interrupted": "Het genereren werd onderbroken. Start het opnieuw.",
+    "invalid_view": "Dit standpunt is niet mogelijk.",
+    "invalid_decor": "Een decor heeft een naam van 1 tot 80 tekens en een tekst van maximaal 4000.",
+    "decor_name_taken": "Een ander decor heeft deze naam al.",
+    "too_many_decors": "Maximaal 40 decors.",
+    "decor_image_not_ready": "Deze afbeelding is niet klaar.",
+    "decor_not_in_collection": "Dit decor bestaat niet meer.",
+    "decor_not_ready": "Dit decor heeft nog geen goedgekeurde afbeelding (Configuratie → Decors)."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -291,7 +298,7 @@
     "pager": "Navigatie tussen de kaarten",
     "image_prompt_title": "Illustratieprompt",
     "copy_image_prompt": "Volledige prompt kopiëren",
-    "image_prompt_hint": "De volledige prompt voegt de illustratierichtlijnen en de lijst « Te vermijden » van de collectie toe.",
+    "image_prompt_hint": "De volledige prompt voegt de illustratierichtlijnen, het decor en de lijst « Te vermijden » van de collectie toe.",
     "image_prompt_copied": "Prompt gekopieerd",
     "image_prompt_copy_failed": "Kopiëren naar het klembord is mislukt.",
     "clone": "Klonen",
@@ -315,7 +322,16 @@
     "illus_retouch_n": "Afbeelding {{n}} bijwerken",
     "illus_no_svg": "Een SVG kan niet worden bijgewerkt: genereer eerst een afbeelding. « Scène aanpassen » blijft mogelijk.",
     "illus_help": "« Scène aanpassen » herschrijft de beschrijving, die je naleest vóór het genereren. « Bijwerken » wijzigt alleen de gekozen afbeelding.",
-    "illus_save_generate": "Opslaan en genereren"
+    "illus_save_generate": "Opslaan en genereren",
+    "illus_checking": "Scène wordt gecontroleerd…",
+    "illus_to_verify": "Na te kijken",
+    "illus_verified": "Automatisch gecontroleerd",
+    "illus_decor_outdated": "Getekend op een oude versie van het decor.",
+    "decor": "Decor",
+    "decor_none": "Zonder decor",
+    "conflict_title": "De scène spreekt haar context tegen:",
+    "conflict_take": "Deze correctie overnemen",
+    "conflict_generate": "Zo genereren"
   },
   "log": {
     "at": "Datum",
@@ -388,7 +404,8 @@
     "image_plan_hint": "JPEG-, PNG- of WebP-afbeelding (maximaal 5 MB) die met elke gegenereerde of bijgewerkte illustratie wordt meegestuurd: afmetingen, posities en kleuren worden eruit overgenomen. Opgeslagen zodra u het bestand kiest.",
     "image_plan_format": "Het plan moet een JPEG-, PNG- of WebP-afbeelding zijn.",
     "image_plan_remove_confirm": "Het referentieplan verwijderen? De volgende illustraties worden zonder dit plan gemaakt.",
-    "tab_documents": "Referentiedocumenten"
+    "tab_documents": "Referentiedocumenten",
+    "tab_decors": "Decors"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -443,5 +460,45 @@
     "checked_on": "op {{date}} door {{by}}",
     "moved_to_draft": "De kaart is teruggezet naar de beginstatus.",
     "failed": "De controle kon niet worden voltooid. Probeer later opnieuw."
+  },
+  "decors": {
+    "intro": "Een decor is een leeg beeld van het zwembad. De scènes van de kaarten worden getekend op de afbeelding die je hebt goedgekeurd.",
+    "add": "Decor toevoegen",
+    "new_name": "Naam van het nieuwe decor",
+    "name": "Naam",
+    "prompt": "Prompt van het decor",
+    "prompt_hint": "Alleen de plaats en het beeld: de algemene stijl staat in Opties, de spelers op elke kaart.",
+    "copy": "Kopiëren",
+    "copied": "Gekopieerd",
+    "clean": "Clean",
+    "generate": "Genereren (± $ 0,10)",
+    "validate": "Versie {{n}} goedkeuren",
+    "to_validate": "goed te keuren",
+    "validated": "goedgekeurd",
+    "outdated": "gewijzigd sinds de goedkeuring",
+    "cards": "{{n}} kaart(en)",
+    "version": "Versie {{n}}",
+    "in_service": "gebruikt door de kaarten",
+    "not_in_service": "niet gebruikt",
+    "no_image": "Nog geen afbeelding: genereer ze en keur ze goed.",
+    "running": "Gemini tekent het decor…",
+    "leave_confirm": "Niet-opgeslagen wijzigingen verwerpen?",
+    "delete": "Decor verwijderen",
+    "delete_confirm": "Dit decor verwijderen? De kaarten behouden hun afbeeldingen maar hebben geen decor meer.",
+    "viewpoint": "Standpunt",
+    "view_x": "Camera: lengte (0 = linkerdoel, 25 = rechterdoel)",
+    "view_y": "Camera: breedte (0 = tafel, 20 = banken)",
+    "view_z": "Camera: hoogte (m; 0,1 = half onder water)",
+    "view_target_x": "Kijkt naar: lengte",
+    "view_target_y": "Kijkt naar: breedte",
+    "view_target_z": "Kijkt naar: hoogte",
+    "view_zoom": "Zoom",
+    "view_hint": "Tekening op schaal (veld 25 × 20 m): Gemini kleedt ze aan wanneer je op Genereren klikt.",
+    "preview": "Voorbeeld van het standpunt",
+    "base": "Basisafbeelding",
+    "base_upload": "Mijn eigen basisafbeelding",
+    "base_remove": "Terug naar het standpunt",
+    "base_hint": "Je afbeelding vervangt de tekening op schaal: de lijnen worden niet gecontroleerd.",
+    "base_format": "De basisafbeelding moet JPEG, PNG of WebP zijn."
   }
 }

@@ -1,0 +1,140 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+
+import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { loadedContext } from '../../../testing/collection-context.testing';
+import { DecorsSettingsComponent } from './decors-settings.component';
+
+const LIST = `${API}/api/v1/collections/wp/decors/`;
+const VIEW = { x: 1, y: 2, z: 3, target_x: 12, target_y: 10, target_z: 0, zoom: 1 };
+const version = (id: number, over: Record<string, unknown> = {}) => ({
+  id, url: `http://api.test/media/${id}.jpg`, state: 'ready', error: '', problems: [], current: false, created_at: '2026-12-25T10:00:00Z', ...over,
+});
+const decor = (over: Record<string, unknown> = {}) => ({
+  id: 5, name: 'Banc', prompt: 'Le banc.', view: VIEW, base_url: null, image_url: 'http://api.test/media/1.jpg', outdated: false, cards: 3,
+  images: [version(1, { current: true })], ...over,
+});
+
+function setup(rows: unknown[] = [decor()]) {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({ providers: [...featureTestProviders(), loadedContext('owner')] });
+  vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation((c) => {
+    c.accept?.();
+    return TestBed.inject(ConfirmationService);
+  });
+  const fixture = TestBed.createComponent(DecorsSettingsComponent);
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne(LIST).flush(rows);
+  fixture.detectChanges();
+  return { fixture, http };
+}
+const root = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement;
+const btn = (f: ComponentFixture<unknown>, cls: string) => root(f).querySelector(`${cls} button`) as HTMLButtonElement;
+function press(f: ComponentFixture<unknown>, cls: string) {
+  btn(f, cls).click();
+  f.detectChanges();
+}
+async function open(f: ComponentFixture<unknown>, n = 0) {
+  (root(f).querySelectorAll('.decor-tile')[n] as HTMLButtonElement).click();
+  f.detectChanges();
+  await Promise.resolve(); // ngModel writes in a microtask
+}
+const prompt = (f: ComponentFixture<unknown>) => root(f).querySelector('#decor-prompt') as HTMLTextAreaElement;
+async function write(f: ComponentFixture<unknown>, text: string) {
+  prompt(f).value = text;
+  prompt(f).dispatchEvent(new Event('input'));
+  f.detectChanges();
+  await Promise.resolve();
+}
+
+describe('DecorsSettingsComponent', () => {
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] }));
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    vi.useRealTimers();
+  });
+
+  it('copies the text, and « Clean » empties it without saving', async () => {
+    const { fixture } = setup();
+    await open(fixture);
+    expect(prompt(fixture).value).toBe('Le banc.');
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    press(fixture, '.decor-copy');
+    expect(writeText).toHaveBeenCalledWith('Le banc.');
+    press(fixture, '.decor-clean');
+    await Promise.resolve();
+    expect(prompt(fixture).value).toBe('');
+    expect(btn(fixture, '.decor-save').disabled).toBe(false);
+  });
+
+  it('saves the edits before drawing, waits, then lets the owner validate the new version', async () => {
+    const { fixture, http } = setup();
+    await open(fixture);
+    await write(fixture, 'Plus près.');
+    press(fixture, '.decor-generate');
+    const save = http.expectOne(`${LIST}5/`);
+    expect(save.request.body).toEqual({ name: 'Banc', prompt: 'Plus près.', view: VIEW });
+    const edited = { prompt: 'Plus près.', outdated: true };
+    save.flush(decor(edited));
+    const old = version(1, { current: true });
+    const running = decor({ ...edited, images: [version(2, { state: 'running', url: null }), old] });
+    http.expectOne(`${LIST}5/generate/`).flush(running);
+    fixture.detectChanges();
+    expect(btn(fixture, '.decor-generate').disabled).toBe(true);
+    vi.advanceTimersByTime(3000);
+    const problems = [{ kind: 'field', severity: 'error', detail: 'Ligne incomplète.' }];
+    http.expectOne(LIST).flush([decor({ ...edited, images: [version(2, { problems }), old] })]);
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-main')!.getAttribute('src')).toContain('/2.jpg');
+    expect(root(fixture).querySelector('.decor-problems')!.textContent).toContain('Ligne incomplète.');
+    press(fixture, '.decor-validate');
+    http.expectOne(`${LIST}5/images/2/validate/`).flush(decor({ images: [version(2, { current: true }), version(1)] }));
+    fixture.detectChanges();
+    expect(btn(fixture, '.decor-validate')).toBeNull();
+    vi.advanceTimersByTime(60000); // no more polling
+  });
+
+  it('a new viewpoint is previewed, then saved', async () => {
+    const { fixture, http } = setup();
+    await open(fixture);
+    press(fixture, '.decor-view-toggle');
+    vi.advanceTimersByTime(350);
+    http.expectOne(`${LIST}preview/`).flush(new Blob(['x']));
+    const zoom = root(fixture).querySelector('#view-zoom') as HTMLInputElement;
+    zoom.value = '2';
+    zoom.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(350);
+    const req = http.expectOne(`${LIST}preview/`);
+    expect(req.request.body).toEqual({ ...VIEW, zoom: 2 });
+    req.flush(new Blob(['y']));
+    await vi.waitFor(() => {
+      vi.advanceTimersByTime(10);
+      fixture.detectChanges();
+      expect(root(fixture).querySelector('.decor-preview')?.getAttribute('src')).toMatch(/^data:/); // the CSP refuses blob:
+    });
+    expect(btn(fixture, '.decor-save').disabled).toBe(false);
+  });
+
+  it('adds and deletes a decor', async () => {
+    const { fixture, http } = setup([]);
+    await Promise.resolve();
+    const name = root(fixture).querySelector('.decor-new-name') as HTMLInputElement;
+    name.value = ' Tribune ';
+    name.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    press(fixture, '.decor-add');
+    const req = http.expectOne(LIST);
+    expect(req.request.body).toEqual({ name: 'Tribune' });
+    req.flush(decor({ id: 9, name: 'Tribune', image_url: null, images: [] }));
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-tile')!.textContent).toContain('à valider');
+    press(fixture, '.decor-delete');
+    const del = http.expectOne(`${LIST}9/`);
+    expect(del.request.method).toBe('DELETE');
+    del.flush(null);
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-tile')).toBeNull();
+  });
+});

@@ -8,7 +8,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 
-import { CardDetail, CardImageOut, CollectionsService } from '../../api';
+import { CardDetail, CardImageOut, CollectionsService, SceneCheckResponse } from '../../api';
 import { apiErrorKey, errorCodeKey } from '../../shared/cards/api-errors';
 
 const POLL_MS = 3000;
@@ -35,6 +35,8 @@ export class CardIllustrationsComponent {
   readonly imageUrl = input<string | null>(null);
   /** The saved scene. */
   readonly scene = input('');
+  /** The saved decor. */
+  readonly decor = input<number | null>(null);
   readonly archived = input(false);
   /** The form has unsaved edits, or an action is in flight. */
   readonly disabled = input(false);
@@ -43,6 +45,8 @@ export class CardIllustrationsComponent {
   readonly used = output<CardDetail>();
   /** A scene rewritten by Claude, to review before saving. */
   readonly adapted = output<string>();
+  /** The scene contradicts its context: nothing was generated. */
+  readonly conflict = output<SceneCheckResponse>();
 
   protected readonly rows = signal<CardImageOut[]>([]);
   protected readonly selectedId = signal<number | null>(null);
@@ -50,6 +54,8 @@ export class CardIllustrationsComponent {
   protected readonly busy = signal(false);
   /** Read by the editor: its scene dialog waits for the answer. */
   readonly adapting = signal(false);
+  /** Claude compares the scene with its context, before anything is drawn. */
+  protected readonly checking = signal(false);
   protected readonly zoomed = signal(false);
   private readonly actionError = signal<string | null>(null);
 
@@ -63,7 +69,7 @@ export class CardIllustrationsComponent {
     const images = this.images();
     return images.find((r) => r.id === this.selectedId()) ?? images.find((r) => r.in_use) ?? null;
   });
-  protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy());
+  protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy() || this.checking());
   protected readonly canGenerate = computed(() => !this.locked() && !this.running() && !!this.scene().trim());
   protected readonly canRetouch = computed(
     () => !this.locked() && !this.running() && !!this.selected()?.can_retouch && !!this.instruction().trim(),
@@ -95,6 +101,7 @@ export class CardIllustrationsComponent {
           this.instruction.set('');
           this.busy.set(false);
           this.adapting.set(false);
+          this.checking.set(false);
           this.zoomed.set(false);
           this.actionError.set(null);
         }
@@ -108,9 +115,33 @@ export class CardIllustrationsComponent {
     this.selectedId.set(id);
   }
 
-  /** Also called by the editor, right after it saved a new scene. */
-  generate(): void {
-    this.start(this.api.cardsImagesGenerate(this.target()));
+  /**
+   * Also called by the editor, right after it saved a new scene. A contradiction stops
+   * it; a check that could not run does not. `force`: the editor has seen the problems.
+   */
+  generate(force = false): void {
+    const draw = (): void => this.start(this.api.cardsImagesGenerate(this.target()));
+    if (force) {
+      draw();
+      return;
+    }
+    this.checking.set(true);
+    this.actionError.set(null);
+    const sceneCheckRequest = { scene: this.scene(), decor: this.decor() };
+    this.api
+      .cardsSceneCheck({ ...this.target(), sceneCheckRequest })
+      .pipe(takeUntil(this.left$))
+      .subscribe({
+        next: (res) => {
+          this.checking.set(false);
+          if (res.problems.length) this.conflict.emit(res);
+          else draw();
+        },
+        error: () => {
+          this.checking.set(false);
+          draw();
+        },
+      });
   }
 
   protected retouch(): void {

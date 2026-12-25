@@ -188,7 +188,14 @@
     "image_running": "An image is already being generated. Wait until it is ready.",
     "image_not_retouchable": "This image cannot be retouched.",
     "image_not_ready": "This image cannot be used.",
-    "interrupted": "The generation was interrupted. Start it again."
+    "interrupted": "The generation was interrupted. Start it again.",
+    "invalid_view": "This viewpoint is not possible.",
+    "invalid_decor": "A decor has a name of 1 to 80 characters and a text of 4000 at most.",
+    "decor_name_taken": "Another decor already has this name.",
+    "too_many_decors": "40 decors at most.",
+    "decor_image_not_ready": "This image is not finished.",
+    "decor_not_in_collection": "This decor no longer exists.",
+    "decor_not_ready": "This decor has no validated image yet (Settings → Decors)."
   },
   "account": {
     "register_title": "Create an account",
@@ -291,7 +298,7 @@
     "pager": "Card navigation",
     "image_prompt_title": "Illustration prompt",
     "copy_image_prompt": "Copy the full prompt",
-    "image_prompt_hint": "The full prompt adds the collection's illustration guidelines and its “Avoid” list.",
+    "image_prompt_hint": "The full prompt adds the collection's illustration guidelines, the decor and the “Avoid” list.",
     "image_prompt_copied": "Prompt copied",
     "image_prompt_copy_failed": "Could not copy to the clipboard.",
     "clone": "Clone",
@@ -315,7 +322,16 @@
     "illus_retouch_n": "Retouch image {{n}}",
     "illus_no_svg": "An SVG cannot be retouched: generate an image first. “Adapt the scene” still works.",
     "illus_help": "“Adapt the scene” rewrites the description, to review before generating. “Retouch” only changes the selected image.",
-    "illus_save_generate": "Save and generate"
+    "illus_save_generate": "Save and generate",
+    "illus_checking": "Checking the scene…",
+    "illus_to_verify": "To verify",
+    "illus_verified": "Checked automatically",
+    "illus_decor_outdated": "Drawn on an old version of the decor.",
+    "decor": "Decor",
+    "decor_none": "No decor",
+    "conflict_title": "The scene contradicts its context:",
+    "conflict_take": "Take this correction",
+    "conflict_generate": "Generate as it is"
   },
   "log": {
     "at": "Date",
@@ -388,7 +404,8 @@
     "image_plan_hint": "JPEG, PNG or WebP image (5 MB at most) sent with every illustration generated or retouched: its dimensions, positions and colours are followed. Saved as soon as you choose the file.",
     "image_plan_format": "The plan must be a JPEG, PNG or WebP image.",
     "image_plan_remove_confirm": "Remove the reference plan? The next illustrations will be generated without it.",
-    "tab_documents": "Reference documents"
+    "tab_documents": "Reference documents",
+    "tab_decors": "Decors"
   },
   "profile": {
     "change_password": "Change password",
@@ -443,5 +460,45 @@
     "checked_on": "on {{date}} by {{by}}",
     "moved_to_draft": "The card went back to the initial status.",
     "failed": "The check could not finish. Try again later."
+  },
+  "decors": {
+    "intro": "A decor is an empty view of the pool. The cards' scenes are drawn on the image you validated.",
+    "add": "Add a decor",
+    "new_name": "Name of the new decor",
+    "name": "Name",
+    "prompt": "Decor prompt",
+    "prompt_hint": "The place and the view only: the general style is in Options, the players in each card.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "clean": "Clean",
+    "generate": "Generate (± $0.10)",
+    "validate": "Validate version {{n}}",
+    "to_validate": "to validate",
+    "validated": "validated",
+    "outdated": "changed since validation",
+    "cards": "{{n}} card(s)",
+    "version": "Version {{n}}",
+    "in_service": "used by the cards",
+    "not_in_service": "not used",
+    "no_image": "No image yet: generate it, then validate it.",
+    "running": "Gemini is drawing the decor…",
+    "leave_confirm": "Discard the unsaved changes?",
+    "delete": "Delete the decor",
+    "delete_confirm": "Delete this decor? Its cards keep their images but no longer have a decor.",
+    "viewpoint": "Viewpoint",
+    "view_x": "Camera: length (0 = left goal, 25 = right goal)",
+    "view_y": "Camera: width (0 = table, 20 = benches)",
+    "view_z": "Camera: height (m; 0.1 = half under water)",
+    "view_target_x": "Looks at: length",
+    "view_target_y": "Looks at: width",
+    "view_target_z": "Looks at: height",
+    "view_zoom": "Zoom",
+    "view_hint": "Drawing to scale (field 25 × 20 m): Gemini dresses it when you click Generate.",
+    "preview": "Preview of the viewpoint",
+    "base": "Base image",
+    "base_upload": "My own base image",
+    "base_remove": "Back to the viewpoint",
+    "base_hint": "Your image replaces the drawing to scale: its lines are not checked.",
+    "base_format": "The base image must be JPEG, PNG or WebP."
   }
 }

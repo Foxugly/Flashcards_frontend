@@ -93,10 +93,11 @@ export function cloneModel(m: CardModel): CardModel {
   return structuredClone(m);
 }
 
-/** The full image-generation prompt: collection guidelines, the card's scene, what to avoid. */
-export function fullImagePrompt(scene: string, guidelines: string, avoid: string, labels: { scene: string; avoid: string }): string {
+/** The full image-generation prompt: collection guidelines, the decor, the card's scene, what to avoid. */
+export function fullImagePrompt(scene: string, guidelines: string, avoid: string, labels: { scene: string; avoid: string }, decor = ''): string {
   const parts: string[] = [];
   if (guidelines.trim()) parts.push(guidelines.trim());
+  if (decor.trim()) parts.push(decor.trim());
   if (scene.trim()) parts.push(`**${labels.scene}**\n\n${scene.trim()}`);
   if (avoid.trim()) parts.push(`**${labels.avoid}**\n\n${avoid.trim()}`);
   return parts.join('\n\n');
