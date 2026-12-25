@@ -69,6 +69,13 @@ export const API_ERROR_CODES = [
   'image_not_retouchable',
   'image_not_ready',
   'interrupted',
+  'invalid_view',
+  'invalid_decor',
+  'decor_name_taken',
+  'too_many_decors',
+  'decor_image_not_ready',
+  'decor_not_in_collection',
+  'decor_not_ready',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

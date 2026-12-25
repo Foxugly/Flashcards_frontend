@@ -1,0 +1,112 @@
+<p class="meta-hint">{{ 'decors.intro' | transloco }}</p>
+@if (errorKey(); as key) {
+  <p-message severity="error" [text]="key | transloco" role="alert" />
+}
+
+@if (decors(); as all) {
+  <ul class="decor-list">
+    @for (d of all; track d.id) {
+      <li>
+        <button type="button" class="decor-tile" [attr.aria-pressed]="d.id === openId()" (click)="open(d)">
+          @if (d.image_url ?? d.images[0]?.url; as url) {
+            <img [src]="url" alt="" loading="lazy" />
+          } @else {
+            <span class="decor-tile__empty"><i class="pi pi-image" aria-hidden="true"></i></span>
+          }
+          <span>{{ d.name }}</span>
+          <small [class.decor-todo]="!d.image_url || d.outdated">
+            {{ (!d.image_url ? 'decors.to_validate' : d.outdated ? 'decors.outdated' : 'decors.validated') | transloco }} · {{ 'decors.cards' | transloco: { n: d.cards } }}
+          </small>
+        </button>
+      </li>
+    }
+  </ul>
+  <div class="settings-inline">
+    <input pInputText class="decor-new-name" maxlength="80" [attr.aria-label]="'decors.new_name' | transloco" [placeholder]="'decors.new_name' | transloco" [ngModel]="newName()" (ngModelChange)="newName.set($event)" />
+    <p-button class="decor-add" icon="pi pi-plus" size="small" [outlined]="true" [label]="'decors.add' | transloco" [disabled]="busy() || !newName().trim()" (onClick)="add()" />
+  </div>
+} @else if (!errorKey()) {
+  <p>{{ 'common.loading' | transloco }}</p>
+}
+
+@if (decor(); as d) {
+  <section class="decor-editor" [attr.aria-label]="d.name">
+    @if (shown(); as s) {
+      <figure>
+        <a [href]="s.url" target="_blank" rel="noopener"><img class="decor-main" [src]="s.url" [alt]="d.name" /></a>
+        <figcaption>
+          {{ 'decors.version' | transloco: { n: s.number } }} · {{ s.created_at | date: 'short' }} ·
+          {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}
+        </figcaption>
+      </figure>
+      @if (s.problems.length) {
+        <p-message severity="warn" class="decor-problems">
+          <ul>@for (p of s.problems; track $index) { <li>{{ p.detail }}</li> }</ul>
+        </p-message>
+      }
+    } @else {
+      <p class="meta-hint">{{ 'decors.no_image' | transloco }}</p>
+    }
+    @if (versions().length > 1) {
+      <div class="settings-inline decor-versions">
+        @for (v of versions(); track v.id) {
+          <button type="button" class="decor-version" [attr.aria-pressed]="v.id === shown()?.id" (click)="imageId.set(v.id)">
+            {{ 'decors.version' | transloco: { n: v.number } }} @if (v.current) { <i class="pi pi-check" aria-hidden="true"></i> }
+          </button>
+        }
+      </div>
+    }
+    @if (running()) {
+      <p role="status" class="decor-running"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'decors.running' | transloco }}</p>
+    } @else if (failure(); as key) {
+      <p-message severity="error" [text]="key | transloco" />
+    }
+
+    <div class="form-field">
+      <label for="decor-name">{{ 'decors.name' | transloco }}</label>
+      <input pInputText id="decor-name" maxlength="80" [ngModel]="name()" (ngModelChange)="name.set($event)" />
+    </div>
+    <div class="form-field">
+      <label for="decor-prompt">{{ 'decors.prompt' | transloco }}</label>
+      <textarea pTextarea id="decor-prompt" rows="6" maxlength="4000" [autoResize]="true" [ngModel]="prompt()" (ngModelChange)="prompt.set($event); copied.set(false)"></textarea>
+      <small class="meta-hint">{{ 'decors.prompt_hint' | transloco }}</small>
+    </div>
+    <div class="settings-inline">
+      <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [outlined]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
+      <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [outlined]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
+      <p-button class="decor-save" icon="pi pi-save" size="small" [label]="'common.save' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
+      <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
+      @if (shown() && !shown()!.current) {
+        <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: shown()!.number }" [disabled]="busy()" (onClick)="validate()" />
+      }
+    </div>
+
+    <div class="settings-inline">
+      @if (!d.base_url) {
+        <p-button class="decor-view-toggle" [icon]="viewOpen() ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" severity="secondary" [text]="true" size="small" [label]="'decors.viewpoint' | transloco" (onClick)="toggleView()" />
+      }
+      <label class="p-button p-button-outlined p-button-sm" [class.p-disabled]="busy()">
+        <i class="pi pi-upload"></i> {{ 'decors.base_upload' | transloco }}
+        <input class="decor-base" type="file" [accept]="accept" hidden (change)="uploadBase($event)" [disabled]="busy()" />
+      </label>
+      @if (d.base_url) {
+        <p-button class="decor-base-remove" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [label]="'decors.base_remove' | transloco" [disabled]="busy()" (onClick)="removeBase()" />
+      }
+      <p-button class="decor-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.delete' | transloco" [disabled]="busy() || running()" (onClick)="remove()" />
+    </div>
+    @if (d.base_url; as url) {
+      <figure><img class="decor-preview" [src]="url" [alt]="'decors.base' | transloco" /><figcaption>{{ 'decors.base_hint' | transloco }}</figcaption></figure>
+    } @else if (viewOpen() && view()) {
+      <div class="decor-view">
+        <div class="decor-sliders">
+          @for (f of viewFields; track f.key) {
+            <label [for]="'view-' + f.key">{{ 'decors.view_' + f.key | transloco }} <output>{{ view()![f.key] }}</output></label>
+            <input type="range" [id]="'view-' + f.key" [min]="f.min" [max]="f.max" [step]="f.step" [value]="view()![f.key]" (input)="setView(f.key, $any($event.target).value)" />
+          }
+        </div>
+        @if (preview(); as url) { <img class="decor-preview" [src]="url" [alt]="'decors.preview' | transloco" /> }
+        <small class="meta-hint">{{ 'decors.view_hint' | transloco }}</small>
+      </div>
+    }
+  </section>
+}

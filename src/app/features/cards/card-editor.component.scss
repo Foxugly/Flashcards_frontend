@@ -68,3 +68,6 @@
 .card-save-bar__state { color: var(--p-orange-600, #d97706); font-size: .9rem; i { font-size: .5rem; vertical-align: middle; } }
 
 :host ::ng-deep .lang-pick .p-tablist-tab-list { border-bottom: 0; }
+.image-prompt-decor { width: 100%; max-width: 20rem; }
+.scene-conflict ul { margin: .25rem 0; padding-left: 1.2rem; }
+.scene-conflict__fix { white-space: pre-line; }

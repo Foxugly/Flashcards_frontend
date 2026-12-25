@@ -23,7 +23,18 @@
 
 <p-dialog [visible]="promptOpen()" (visibleChange)="$event || closeImagePrompt()" [modal]="true" [draggable]="false" [header]="'cards.image_prompt_title' | transloco" [style]="{ width: 'min(48rem, 95vw)' }" appendTo="body">
   @if (promptOpen()) {
+    @if (conflict(); as k) {
+      <p-message class="scene-conflict" severity="warn">
+        <strong>{{ 'cards.conflict_title' | transloco }}</strong>
+        <ul>@for (p of k.problems; track $index) { <li>{{ p }}</li> }</ul>
+        <p class="scene-conflict__fix">{{ k.scene }}</p>
+        <p-button class="take-correction" icon="pi pi-pencil" size="small" [outlined]="true" [label]="'cards.conflict_take' | transloco" [disabled]="promptDraft === k.scene" (onClick)="takeCorrection()" />
+      </p-message>
+    }
     <div class="form-field image-prompt-dialog">
+      <label for="image-prompt-decor">{{ 'cards.decor' | transloco }}</label>
+      <p-select inputId="image-prompt-decor" name="image_prompt_decor" [options]="decorOptions()" optionLabel="label" optionValue="value" [showClear]="true" [placeholder]="'cards.decor_none' | transloco" [(ngModel)]="decorDraft" appendTo="body" />
+      @if (draftDecor()?.image_url; as url) { <img class="image-prompt-decor" [src]="url" alt="" /> }
       <label for="image-prompt-draft">{{ 'cards.image_prompt' | transloco }}</label>
       <textarea pTextarea id="image-prompt-draft" class="image-prompt-draft" name="image_prompt_draft" rows="10" [autoResize]="true" [(ngModel)]="promptDraft" maxlength="4000"></textarea>
       <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
@@ -32,9 +43,9 @@
       <p-button class="copy-image-prompt" icon="pi pi-copy" severity="secondary" [outlined]="true" [label]="'cards.copy_image_prompt' | transloco" (onClick)="copyImagePrompt()" />
       <span class="image-prompt-dialog__spacer"></span>
       <p-button class="cancel-image-prompt" severity="secondary" [text]="true" [label]="'common.cancel' | transloco" (onClick)="closeImagePrompt()" />
-      <p-button class="save-image-prompt" icon="pi pi-check" severity="success" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="busy() || promptDraft === model.image_prompt" (onClick)="saveImagePrompt()" />
+      <p-button class="save-image-prompt" icon="pi pi-check" severity="success" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="busy() || !promptChanged()" (onClick)="saveImagePrompt()" />
       @if (card() && !card()!.archived) {
-        <p-button class="save-generate-image-prompt" icon="pi pi-sparkles" severity="help" [label]="'cards.illus_save_generate' | transloco" [disabled]="busy() || !promptDraft.trim()" (onClick)="saveImagePrompt(true)" />
+        <p-button class="save-generate-image-prompt" icon="pi pi-sparkles" severity="help" [label]="(conflict() ? 'cards.conflict_generate' : 'cards.illus_save_generate') | transloco" [disabled]="busy() || !promptDraft.trim()" (onClick)="saveImagePrompt(true)" />
       }
     </div>
   }
@@ -165,7 +176,7 @@
 
         @if (card(); as c) {
           <div class="card-image">
-            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [archived]="c.archived" [disabled]="busy() || dirty()" (used)="imageChosen($event)" (adapted)="openAdaptedScene($event, c.code)" />
+            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [decor]="c.decor" [archived]="c.archived" [disabled]="busy() || dirty()" (used)="imageChosen($event)" (adapted)="openAdaptedScene($event, c.code)" (conflict)="openConflict($event, c.code)" />
             <div class="card-image__actions">
               <p-button class="open-image-prompt" icon="pi pi-align-left" severity="secondary" [outlined]="true" size="small" [label]="'cards.image_prompt_title' | transloco" [disabled]="!!gallery()?.adapting()" (onClick)="openImagePrompt()" />
               <label class="p-button p-button-outlined p-button-sm image-upload" [class.p-disabled]="busy() || dirty() || c.archived">

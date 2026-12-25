@@ -10,7 +10,7 @@ const LIST = `${BASE}images/`;
 function row(id: number, over: Record<string, unknown> = {}) {
   return {
     id, url: `http://api.test/media/${id}.jpg`, origin: 'generated', state: 'ready', error: '', parent: null,
-    scene: '', instruction: '', in_use: false, can_retouch: true, created_by: 'm@x.be', created_at: '2026-12-24T10:00:00Z',
+    scene: '', instruction: '', in_use: false, can_retouch: true, review: '', problems: [], decor_outdated: false, created_by: 'm@x.be', created_at: '2026-12-24T10:00:00Z',
     ...over,
   };
 }
@@ -34,6 +34,11 @@ const root = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement;
 const btn = (f: ComponentFixture<unknown>, cls: string) => root(f).querySelector(`${cls} button`) as HTMLButtonElement;
 const thumbs = (f: ComponentFixture<unknown>) => [...root(f).querySelectorAll('button.illus-thumb')] as HTMLButtonElement[];
 const pressed = (f: ComponentFixture<unknown>) => thumbs(f).map((t) => t.getAttribute('aria-pressed'));
+
+/** Claude finds nothing against the scene. */
+function checked(http: HttpTestingController) {
+  http.expectOne(`${BASE}image-scene/check/`).flush({ problems: [], scene: 'Une scène' });
+}
 
 function instruct(f: ComponentFixture<unknown>, text: string) {
   const area = root(f).querySelector('.illus-instruction') as HTMLTextAreaElement;
@@ -72,6 +77,7 @@ describe('CardIllustrationsComponent', () => {
   it('generates, polls every 3 s, then selects the new image without using it', () => {
     const { fixture, http } = setup([SVG]);
     btn(fixture, '.illus-generate').click();
+    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING, { status: 202, statusText: 'Accepted' });
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-running')).not.toBeNull();
@@ -112,9 +118,42 @@ describe('CardIllustrationsComponent', () => {
     expect(root(fixture).querySelector('.illus-error')).toBeNull();
   });
 
+  it('a scene that contradicts its context stops before anything is drawn', () => {
+    const { fixture, http } = setup([SVG], { decor: 7 });
+    const conflict = vi.fn();
+    fixture.componentInstance.conflict.subscribe(conflict);
+    btn(fixture, '.illus-generate').click();
+    fixture.detectChanges();
+    expect(btn(fixture, '.illus-generate').disabled).toBe(true);
+    const req = http.expectOne(`${BASE}image-scene/check/`);
+    expect(req.request.body).toEqual({ scene: 'Une scène', decor: 7 });
+    const answer = { problems: ['La table est loin.'], scene: 'Corrigée' };
+    req.flush(answer);
+    expect(conflict).toHaveBeenCalledWith(answer);
+    http.expectNone(`${BASE}images/generate/`);
+    fixture.componentInstance.generate(true); // seen by the editor: no second check
+    http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
+  });
+
+  it('a check that cannot run does not block the generation', () => {
+    const { fixture, http } = setup([SVG]);
+    btn(fixture, '.illus-generate').click();
+    http.expectOne(`${BASE}image-scene/check/`).flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
+    http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
+  });
+
+  it('lists what the automatic check doubts, and an old decor', () => {
+    const problems = [{ kind: 'caps', severity: 'error', detail: 'Un bonnet rouge de trop.' }];
+    const { fixture } = setup([row(2, { in_use: true, review: 'doubt', problems, decor_outdated: true })]);
+    expect(root(fixture).querySelector('.illus-review')!.textContent).toContain('Un bonnet rouge de trop.');
+    expect(root(fixture).querySelector('.illus-doubt')).not.toBeNull();
+    expect(root(fixture).querySelector('.illus-outdated')).not.toBeNull();
+  });
+
   it('an API refusal is shown', () => {
     const { fixture, http } = setup([SVG]);
     btn(fixture, '.illus-generate').click();
+    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush({ code: 'image_ai_not_configured' }, { status: 503, statusText: 'x' });
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-error')!.textContent).toContain('configur');
@@ -153,6 +192,7 @@ describe('CardIllustrationsComponent', () => {
     await Promise.resolve();
     expect(text()).toBe('Plus loin');
     btn(fixture, '.illus-generate').click();
+    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
     vi.advanceTimersByTime(3000);
     http.expectOne(LIST).flush([row(3), row(2, { in_use: true })]);

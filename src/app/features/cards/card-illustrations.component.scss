@@ -24,3 +24,5 @@
 .illus-running { align-content: center; min-height: 6rem; border-style: dashed; }
 .illus-badge { color: var(--accent); font-weight: 600; }
 .illus-zoomed { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
+.illus-ok, .illus-outdated { text-align: center; }
+.illus-review ul { margin: .25rem 0 0; padding-left: 1.2rem; }

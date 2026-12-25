@@ -38,12 +38,17 @@ model/collection-create.ts
 model/collection-out.ts
 model/confirm.ts
 model/deactivate.ts
+model/decor-image.ts
+model/decor-in.ts
+model/decor-out.ts
+model/decor-view.ts
 model/detail.ts
 model/document-detail.ts
 model/document-out.ts
 model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
+model/image-problem.ts
 model/label-text.ts
 model/languages-enum.ts
 model/login-response.ts
@@ -65,6 +70,7 @@ model/patched-account-limit.ts
 model/patched-card-in.ts
 model/patched-category-in.ts
 model/patched-collection-patch.ts
+model/patched-decor-in.ts
 model/patched-document-patch.ts
 model/patched-status-in.ts
 model/patched-transition-in.ts
@@ -75,6 +81,8 @@ model/reset-confirm.ts
 model/retouch-request.ts
 model/scene-adapt-request.ts
 model/scene-adapt-response.ts
+model/scene-check-request.ts
+model/scene-check-response.ts
 model/status-brief.ts
 model/status-in.ts
 model/status-name.ts

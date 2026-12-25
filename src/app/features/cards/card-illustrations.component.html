@@ -1,7 +1,10 @@
 <div class="illus-head">
   <span class="illus-title">{{ 'cards.illus_title' | transloco }}</span>
-  <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'cards.illus_generate' | transloco" [loading]="busy()" [disabled]="!canGenerate()" (onClick)="generate()" />
+  <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'cards.illus_generate' | transloco" [loading]="busy() || checking()" [disabled]="!canGenerate()" (onClick)="generate()" />
 </div>
+@if (checking()) {
+  <small class="meta-hint" role="status">{{ 'cards.illus_checking' | transloco }}</small>
+}
 @if (!scene().trim()) {
   <small class="meta-hint">{{ 'cards.illus_needs_scene' | transloco }}</small>
 }
@@ -18,6 +21,17 @@
       @if (s.instruction) { <span class="illus-note">« {{ s.instruction }} »</span> }
     </figcaption>
   </figure>
+  @if (s.review === 'doubt') {
+    <p-message class="illus-review" severity="warn">
+      <strong>{{ 'cards.illus_to_verify' | transloco }}</strong>
+      <ul>@for (p of s.problems; track $index) { <li>{{ p.detail }}</li> }</ul>
+    </p-message>
+  } @else if (s.review === 'ok') {
+    <small class="illus-ok"><i class="pi pi-check-circle" aria-hidden="true"></i> {{ 'cards.illus_verified' | transloco }}</small>
+  }
+  @if (s.decor_outdated) {
+    <small class="illus-outdated">{{ 'cards.illus_decor_outdated' | transloco }}</small>
+  }
   <div class="illus-actions">
     <p-button class="illus-zoom" icon="pi pi-search-plus" severity="secondary" [text]="true" size="small" [label]="'cards.illus_zoom' | transloco" (onClick)="zoomed.set(true)" />
     @if (!s.in_use) {
@@ -38,6 +52,7 @@
         <button type="button" class="illus-thumb" [attr.aria-pressed]="selected()?.id === r.id" (click)="select(r.id)">
           <img [src]="r.url" alt="" loading="lazy" />
           <span>{{ 'cards.illus_image' | transloco: { n: r.number } }}</span>
+          @if (r.review === 'doubt') { <span class="illus-doubt"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'cards.illus_to_verify' | transloco }}</span> }
           @if (r.in_use) { <span class="illus-badge"><i class="pi pi-check" aria-hidden="true"></i> {{ 'cards.illus_in_use' | transloco }}</span> }
         </button>
       </li>

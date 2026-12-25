@@ -20,6 +20,9 @@ import { CheckRequest } from '../model/models';
 import { CheckRun } from '../model/models';
 import { CollectionCreate } from '../model/models';
 import { CollectionOut } from '../model/models';
+import { DecorIn } from '../model/models';
+import { DecorOut } from '../model/models';
+import { DecorView } from '../model/models';
 import { DocumentDetail } from '../model/models';
 import { DocumentOut } from '../model/models';
 import { EmailIn } from '../model/models';
@@ -29,12 +32,15 @@ import { PaginatedChangeLogOutList } from '../model/models';
 import { PatchedCardIn } from '../model/models';
 import { PatchedCategoryIn } from '../model/models';
 import { PatchedCollectionPatch } from '../model/models';
+import { PatchedDecorIn } from '../model/models';
 import { PatchedDocumentPatch } from '../model/models';
 import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
 import { RetouchRequest } from '../model/models';
 import { SceneAdaptRequest } from '../model/models';
 import { SceneAdaptResponse } from '../model/models';
+import { SceneCheckRequest } from '../model/models';
+import { SceneCheckResponse } from '../model/models';
 import { StatusIn } from '../model/models';
 import { StatusOut } from '../model/models';
 import { TransferOut } from '../model/models';
@@ -140,6 +146,12 @@ export interface CardsSceneAdaptRequestParams {
     sceneAdaptRequest: SceneAdaptRequest;
 }
 
+export interface CardsSceneCheckRequestParams {
+    code: string;
+    slug: string;
+    sceneCheckRequest: SceneCheckRequest;
+}
+
 export interface CardsTransitionRequestParams {
     code: string;
     slug: string;
@@ -217,6 +229,53 @@ export interface CollectionsRetrieveRequestParams {
 export interface CollectionsUpdateRequestParams {
     slug: string;
     patchedCollectionPatch?: PatchedCollectionPatch;
+}
+
+export interface DecorsBaseDeleteRequestParams {
+    decorId: number;
+    slug: string;
+}
+
+export interface DecorsBaseUploadRequestParams {
+    decorId: number;
+    slug: string;
+    image?: Blob;
+}
+
+export interface DecorsCreateRequestParams {
+    slug: string;
+    decorIn: DecorIn;
+}
+
+export interface DecorsDeleteRequestParams {
+    decorId: number;
+    slug: string;
+}
+
+export interface DecorsGenerateRequestParams {
+    decorId: number;
+    slug: string;
+}
+
+export interface DecorsListRequestParams {
+    slug: string;
+}
+
+export interface DecorsPreviewRequestParams {
+    slug: string;
+    decorView: DecorView;
+}
+
+export interface DecorsUpdateRequestParams {
+    decorId: number;
+    slug: string;
+    patchedDecorIn?: PatchedDecorIn;
+}
+
+export interface DecorsValidateRequestParams {
+    decorId: number;
+    imageId: number;
+    slug: string;
 }
 
 export interface DocumentsCreateRequestParams {
@@ -440,6 +499,14 @@ export interface CollectionsServiceInterface {
 
     /**
      * 
+     * Claude looks for what contradicts the guidelines, the decor or the card, and proposes the scene corrected. Nothing is saved.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/image-scene/check/
+* @param requestParameters
+     */
+    cardsSceneCheck(requestParameters: CardsSceneCheckRequestParams, extraHttpRequestParams?: any): Observable<SceneCheckResponse>;
+
+    /**
+     * 
      * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
      * @endpoint post /api/v1/collections/{slug}/cards/{code}/transition/
 * @param requestParameters
@@ -564,6 +631,78 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     collectionsUpdate(requestParameters: CollectionsUpdateRequestParams, extraHttpRequestParams?: any): Observable<CollectionOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint delete /api/v1/collections/{slug}/decors/{decor_id}/base/
+* @param requestParameters
+     */
+    decorsBaseDelete(requestParameters: DecorsBaseDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * The owner\&#39;s own drawing, used instead of the view.
+     * @endpoint post /api/v1/collections/{slug}/decors/{decor_id}/base/
+* @param requestParameters
+     */
+    decorsBaseUpload(requestParameters: DecorsBaseUploadRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/decors/
+* @param requestParameters
+     */
+    decorsCreate(requestParameters: DecorsCreateRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint delete /api/v1/collections/{slug}/decors/{decor_id}/
+* @param requestParameters
+     */
+    decorsDelete(requestParameters: DecorsDeleteRequestParams, extraHttpRequestParams?: any): Observable<{}>;
+
+    /**
+     * 
+     * Gemini draws the decor\&#39;s saved text and view in the background. The validated image stays in service until another one is validated.
+     * @endpoint post /api/v1/collections/{slug}/decors/{decor_id}/generate/
+* @param requestParameters
+     */
+    decorsGenerate(requestParameters: DecorsGenerateRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint get /api/v1/collections/{slug}/decors/
+* @param requestParameters
+     */
+    decorsList(requestParameters: DecorsListRequestParams, extraHttpRequestParams?: any): Observable<Array<DecorOut>>;
+
+    /**
+     * 
+     * The to-scale drawing of a view, while it is being chosen.
+     * @endpoint post /api/v1/collections/{slug}/decors/preview/
+* @param requestParameters
+     */
+    decorsPreview(requestParameters: DecorsPreviewRequestParams, extraHttpRequestParams?: any): Observable<Blob>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint patch /api/v1/collections/{slug}/decors/{decor_id}/
+* @param requestParameters
+     */
+    decorsUpdate(requestParameters: DecorsUpdateRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/decors/{decor_id}/images/{image_id}/validate/
+* @param requestParameters
+     */
+    decorsValidate(requestParameters: DecorsValidateRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
 
     /**
      * 

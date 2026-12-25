@@ -18,5 +18,6 @@ export interface CardIn {
     answers?: Array<AnswerIn>;
     active?: boolean;
     image_prompt?: string;
+    decor?: number | null;
 }
 

@@ -29,6 +29,7 @@ const CARD = {
   answers: [{ id: 10, is_correct: true, sort_order: 1, translations: { fr: { text: 'Oui' } } }],
   image_url: null,
   image_prompt: '',
+  decor: null,
   available_transitions: [
     { id: 2, to: 'validated', label: { fr: 'Valider' } },
     { id: 3, to: 'draft', label: {} },
@@ -439,11 +440,58 @@ describe('CardEditorComponent — illustrations', () => {
     expect(req.request.body).toEqual({ image_prompt: 'Scène adaptée' });
     http.expectNone(`${IMAGES}generate/`);
     req.flush({ ...CARD, image_prompt: 'Scène adaptée' });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const check = http.expectOne(`${CARD_URL}image-scene/check/`);
+    expect(check.request.body).toEqual({ scene: 'Scène adaptée', decor: null }); // the scene just saved
+    check.flush({ problems: [], scene: 'Scène adaptée' });
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
     await fixture.whenStable();
     fixture.detectChanges();
     expect(document.querySelector('.image-prompt-draft')).toBeNull();
     expect(el(fixture).querySelector('.illus-running')).not.toBeNull();
+  });
+
+  it('a contradiction opens the dialog; the correction and a decor are saved, then drawn', async () => {
+    const { fixture, http } = await loaded();
+    const refresh = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    const press = (cls: string) => (document.querySelector(`${cls} button`) as HTMLButtonElement).click();
+    http.expectOne(IMAGES).flush([]);
+    button(fixture, '.open-image-prompt').click();
+    http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([
+      { id: 5, name: 'Banc', prompt: 'Le banc.', view: null, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [] },
+    ]);
+    await refresh();
+    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
+    area.value = 'Table au loin.';
+    area.dispatchEvent(new Event('input'));
+    const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
+    editor.decorDraft = 5;
+    await refresh();
+    press('.save-generate-image-prompt');
+    const saved = http.expectOne(CARD_URL);
+    expect(saved.request.body).toEqual({ image_prompt: 'Table au loin.', decor: 5 });
+    saved.flush({ ...CARD, image_prompt: 'Table au loin.', decor: 5 });
+    await refresh();
+    const check = http.expectOne(`${CARD_URL}image-scene/check/`);
+    expect(check.request.body).toEqual({ scene: 'Table au loin.', decor: 5 });
+    check.flush({ problems: ['La table est au premier plan.'], scene: 'Table devant.' });
+    await refresh();
+    http.expectNone(`${IMAGES}generate/`);
+    expect(document.querySelector('.scene-conflict')!.textContent).toContain('La table est au premier plan.');
+    press('.take-correction');
+    await refresh();
+    press('.save-generate-image-prompt');
+    const again = http.expectOne(CARD_URL);
+    expect(again.request.body).toEqual({ image_prompt: 'Table devant.' });
+    again.flush({ ...CARD, image_prompt: 'Table devant.', decor: 5 });
+    await refresh();
+    http.expectNone(`${CARD_URL}image-scene/check/`); // its own correction is not judged again
+    http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
   });
 
   it('a scene adapted for the previous card never opens on the next one', async () => {
