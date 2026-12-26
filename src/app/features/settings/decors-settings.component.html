@@ -37,6 +37,7 @@
         <figcaption>
           {{ 'decors.version' | transloco: { n: s.number } }} · {{ s.created_at | date: 'short' }} ·
           {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}
+          <p-button class="decor-version-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.version_delete' | transloco: { n: s.number }" [disabled]="busy() || running()" (onClick)="removeVersion()" />
         </figcaption>
       </figure>
       @if (s.problems.length) {

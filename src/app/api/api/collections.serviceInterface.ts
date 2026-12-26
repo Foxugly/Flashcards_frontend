@@ -263,6 +263,12 @@ export interface DecorsGenerateRequestParams {
     slug: string;
 }
 
+export interface DecorsImageDeleteRequestParams {
+    decorId: number;
+    imageId: number;
+    slug: string;
+}
+
 export interface DecorsListRequestParams {
     slug: string;
 }
@@ -685,6 +691,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     decorsGenerate(requestParameters: DecorsGenerateRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * Deletes this version and its file for good. Without its version in service, the decor waits for another one to be validated.
+     * @endpoint delete /api/v1/collections/{slug}/decors/{decor_id}/images/{image_id}/
+* @param requestParameters
+     */
+    decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
 
     /**
      * 
