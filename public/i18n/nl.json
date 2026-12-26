@@ -164,7 +164,7 @@
     "invalid_number": "Een kaartnummer begint bij 1.",
     "ai_not_configured": "Vertalen met Claude is niet geconfigureerd op deze server.",
     "ai_unavailable": "Claude antwoordt momenteel niet. Probeer het zo meteen opnieuw.",
-    "ai_refused": "Claude weigerde deze kaart te vertalen.",
+    "ai_refused": "Claude weigerde deze tekst te vertalen.",
     "ai_bad_output": "De ontvangen vertaling is onvolledig. Probeer opnieuw.",
     "invalid_image_prompt": "De te illustreren scène is te lang (maximaal 4000 tekens).",
     "invalid_image_guidelines": "De illustratierichtlijnen zijn te lang (maximaal 12000 tekens).",
@@ -364,6 +364,8 @@
     }
   },
   "settings": {
+    "categories_translate": "Ontbrekende namen vertalen met Claude vanuit {{from}}",
+    "categories_translate_hint": "Reeds geschreven namen veranderen niet. Je kunt elke naam daarna verbeteren.",
     "saved": "Opgeslagen",
     "tab_members": "Leden",
     "tab_categories": "Categorieën",

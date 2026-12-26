@@ -227,6 +227,30 @@ describe('CategoriesSettingsComponent', () => {
     await settle(fixture);
     expect(el(fixture).textContent).toContain('Des cartes utilisent encore cette catégorie');
   });
+
+  it('offers to translate the missing names, and nothing when all are there', async () => {
+    const { fixture, http } = await setup(CategoriesSettingsComponent);
+    const ctx = TestBed.inject(CollectionContext);
+    const show = async (name: Record<string, string>) => {
+      ctx.categories.set([{ id: 7, sort_order: 0, name }]);
+      fixture.detectChanges();
+      await settle(fixture);
+    };
+    const button = () => el(fixture).querySelector('.category-translate');
+    await show({ fr: 'Ballon', nl: 'Bal', en: 'Ball' });
+    expect(button()).toBeNull();
+    await show({ nl: 'Bal' }); // no reference name to translate from
+    expect(button()).toBeNull();
+    await show({ fr: 'Ballon', nl: 'Bal' });
+    expect(button()!.textContent).toContain('FR');
+    click(fixture, '.category-translate');
+    const req = http.expectOne(`${BASE}/categories/translate/`);
+    expect(req.request.method).toBe('POST');
+    expect((el(fixture).querySelector('.category-translate button') as HTMLButtonElement).disabled).toBe(true);
+    req.flush(...bad('ai_unavailable'));
+    await settle(fixture);
+    expect(el(fixture).textContent).toContain('Claude ne répond pas');
+  });
 });
 
 describe('StatusesSettingsComponent', () => {

@@ -164,7 +164,7 @@
     "invalid_number": "A card number starts at 1.",
     "ai_not_configured": "Translation with Claude is not configured on this server.",
     "ai_unavailable": "Claude is not answering right now. Please retry in a moment.",
-    "ai_refused": "Claude declined to translate this card.",
+    "ai_refused": "Claude declined to translate this text.",
     "ai_bad_output": "The translation received is incomplete. Please retry.",
     "invalid_image_prompt": "The scene to illustrate is too long (4000 characters at most).",
     "invalid_image_guidelines": "The illustration guidelines are too long (12000 characters at most).",
@@ -364,6 +364,8 @@
     }
   },
   "settings": {
+    "categories_translate": "Translate the missing names with Claude from {{from}}",
+    "categories_translate_hint": "Names already written do not change. You can correct each name afterwards.",
     "saved": "Saved",
     "tab_members": "Members",
     "tab_categories": "Categories",

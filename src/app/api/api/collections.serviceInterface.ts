@@ -189,6 +189,10 @@ export interface CategoriesListRequestParams {
     slug: string;
 }
 
+export interface CategoriesTranslateRequestParams {
+    slug: string;
+}
+
 export interface CategoriesUpdateRequestParams {
     categoryId: number;
     slug: string;
@@ -572,6 +576,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     categoriesList(requestParameters: CategoriesListRequestParams, extraHttpRequestParams?: any): Observable<Array<CategoryOut>>;
+
+    /**
+     * 
+     * Claude translates and saves the names that are missing, from the reference language. A name already written is never replaced.
+     * @endpoint post /api/v1/collections/{slug}/categories/translate/
+* @param requestParameters
+     */
+    categoriesTranslate(requestParameters: CategoriesTranslateRequestParams, extraHttpRequestParams?: any): Observable<Array<CategoryOut>>;
 
     /**
      * 
