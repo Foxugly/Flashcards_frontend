@@ -314,6 +314,8 @@
     "illus_zoom": "Enlarge",
     "illus_use": "Use this image",
     "illus_in_use": "In use",
+    "illus_delete_confirm": "Permanently delete image {{n}}? Its file is erased.",
+    "illus_delete_used_confirm": "Permanently delete image {{n}}? The card is using it: it will have no illustration until you choose another one.",
     "illus_running": "In progress…",
     "illus_instruction": "Instruction",
     "illus_instruction_hint": "E.g. the blue player should be further away",

@@ -314,6 +314,8 @@
     "illus_zoom": "Vergroten",
     "illus_use": "Deze afbeelding gebruiken",
     "illus_in_use": "In gebruik",
+    "illus_delete_confirm": "Afbeelding {{n}} definitief verwijderen? Het bestand wordt gewist.",
+    "illus_delete_used_confirm": "Afbeelding {{n}} definitief verwijderen? De kaart gebruikt ze: de kaart heeft dan geen illustratie tot je een andere kiest.",
     "illus_running": "Bezig…",
     "illus_instruction": "Instructie",
     "illus_instruction_hint": "Bv.: de blauwe speler moet verder weg staan",
