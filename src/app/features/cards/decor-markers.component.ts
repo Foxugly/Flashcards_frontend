@@ -4,8 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
-import { DecorView, Marker, MarkerElement, MarkerShape } from '../../api';
-import { HEIGHT, SIZE, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
+import { DecorView, Marker, MarkerElement, MarkerShape, Terrain } from '../../api';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
 import { paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
@@ -52,6 +52,8 @@ export class DecorMarkersComponent {
   /** What the collection offers to place. */
   readonly elements = input<MarkerElement[]>([]);
   readonly shapes = input<MarkerShape[]>([]);
+  /** The terrain the picture shows. */
+  readonly terrain = input.required<Terrain>();
   readonly markersChange = output<Marker[]>();
 
   protected readonly height = HEIGHT;
@@ -62,15 +64,16 @@ export class DecorMarkersComponent {
   /** Width / height: `field.SIZE` until the picture is there. */
   protected readonly aspect = signal(2752 / 1536);
   protected readonly selected = signal<string | null>(null);
-  protected readonly split = computed(() => isSplit(this.view()));
+  private readonly land = computed<Land>(() => ({ terrain: this.terrain(), shapes: this.shapes() }));
+  protected readonly split = computed(() => isSplit(this.view(), this.terrain()));
   protected readonly canPaste = signal(readClipboard() !== null);
   /** Far to near, the letters never on top of each other (like the server's picture). */
   protected readonly figures = computed<Figure[]>(() => {
     const height = WIDTH / this.aspect();
     const figures = this.markers()
-      .filter((m) => !outside(this.view(), this.aspect(), m, this.shapes()))
+      .filter((m) => !outside(this.view(), this.aspect(), m, this.land()))
       .map((marker) => {
-        const s = project(this.view(), this.aspect(), marker, this.shapes());
+        const s = project(this.view(), this.aspect(), marker, this.land());
         const metre = s.metre * WIDTH;
         const y = s.y * height;
         const size = this.sizeOf(marker);
@@ -100,7 +103,7 @@ export class DecorMarkersComponent {
   }
 
   protected isOutside(m: Marker): boolean {
-    return outside(this.view(), this.aspect(), m, this.shapes());
+    return outside(this.view(), this.aspect(), m, this.land());
   }
 
   protected sizeOf(m: Marker): number {
@@ -108,7 +111,7 @@ export class DecorMarkersComponent {
   }
 
   protected add(element: MarkerElement): void {
-    const marker = added(this.view(), this.aspect(), this.markers(), element, this.shapes());
+    const marker = added(this.view(), this.aspect(), this.markers(), element, this.land());
     if (!marker) return;
     this.markersChange.emit([...this.markers(), marker]);
     this.selected.set(marker.ref);
@@ -130,7 +133,7 @@ export class DecorMarkersComponent {
   /** Back into the picture (another decor, another viewpoint). */
   protected bringBack(m: Marker): void {
     const others = this.markers().filter((o) => o.ref !== m.ref);
-    const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: this.sizeOf(m), text: m.text }, this.shapes());
+    const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: this.sizeOf(m), text: m.text }, this.land());
     if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0 });
   }
 
@@ -182,7 +185,7 @@ export class DecorMarkersComponent {
 
   /** A marker always stays in the picture. */
   private move(marker: Marker, dx: number, dy: number): void {
-    const next = dragged(this.view(), this.aspect(), marker, dx, dy, this.shapes());
+    const next = dragged(this.view(), this.aspect(), marker, dx, dy, this.land());
     if (!this.isOutside(next)) this.change(marker.ref, { x: next.x, y: next.y });
   }
 }

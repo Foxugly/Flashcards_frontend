@@ -37,6 +37,7 @@ model/check-run-state-enum.ts
 model/check-run.ts
 model/collection-create.ts
 model/collection-out.ts
+model/color-enum.ts
 model/confirm.ts
 model/deactivate.ts
 model/decor-image.ts
@@ -50,6 +51,7 @@ model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
 model/image-problem.ts
+model/kind-enum.ts
 model/label-text.ts
 model/languages-enum.ts
 model/login-response.ts
@@ -92,6 +94,16 @@ model/status-brief.ts
 model/status-in.ts
 model/status-name.ts
 model/status-out.ts
+model/style-enum.ts
+model/terrain-ground.ts
+model/terrain-hall.ts
+model/terrain-line.ts
+model/terrain-object.ts
+model/terrain-pool.ts
+model/terrain-preview.ts
+model/terrain-segment.ts
+model/terrain-zone.ts
+model/terrain.ts
 model/token-refresh-response.ts
 model/token-response.ts
 model/transfer-brief.ts

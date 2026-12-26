@@ -1,5 +1,6 @@
 import { CollectionContext } from '../app/core/api/collection-context';
 import type { CategoryOut, CollectionOut, StatusOut } from '../app/api';
+import { WATER_POLO } from './water-polo-terrain.testing';
 
 export const WP_COLLECTION: CollectionOut = {
   slug: 'wp',
@@ -14,6 +15,7 @@ export const WP_COLLECTION: CollectionOut = {
   marker_shapes: [],
   preset: 'water-polo',
   ai_texts: [],
+  terrain: WATER_POLO,
   image_plan_url: null,
   name: { fr: 'Règlement WP' },
   description: {},

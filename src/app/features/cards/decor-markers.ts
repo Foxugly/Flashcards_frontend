@@ -1,11 +1,9 @@
-import { DecorView, Marker, MarkerElement, MarkerShape } from '../../api';
+import { DecorView, Marker, MarkerElement, MarkerShape, Terrain } from '../../api';
 import { shapeOf } from './shapes';
 
 /** The server's numbers (`apps/illustrations/markers.py`, `field.py`). */
 export const TEXT_MAX = 300;
-const DECK = 0.3;
 const NEAR = 0.4;
-const LIMITS = { x: [-14, 39], y: [-12, 34] } as const;
 export const HEIGHT = [-1.8, 3] as const;
 /** Metres from the foot (or the water) to the top. */
 export const SIZE = [0.05, 3] as const;
@@ -42,25 +40,30 @@ function axes(view: DecorView): { forward: Vec; right: Vec; up: Vec } {
 }
 
 type Shapes = readonly MarkerShape[];
+/** Where the markers are: the terrain of the picture, and the outlines they take. */
+export interface Land {
+  terrain: Terrain;
+  shapes: Shapes;
+}
 
-function plane(m: Marker, shapes: Shapes): number {
-  return m.z + (shapeOf(shapes, m.kind).deck ? DECK : 0);
+function plane(m: Marker, land: Land): number {
+  return m.z + (shapeOf(land.shapes, m.kind).deck ? land.terrain.ground.z : 0);
 }
 
 /** Where a marker's foot is in the picture; `aspect` = its width / its height. */
-export function project(view: DecorView, aspect: number, m: Marker, shapes: Shapes): Spot {
+export function project(view: DecorView, aspect: number, m: Marker, land: Land): Spot {
   const { forward, right, up } = axes(view);
-  const v: Vec = [m.x - view.x, m.y - view.y, plane(m, shapes) - view.z];
+  const v: Vec = [m.x - view.x, m.y - view.y, plane(m, land) - view.z];
   const depth = dot(v, forward);
   const metre = view.zoom / Math.max(depth, 1e-3);
   return { x: 0.5 + metre * dot(v, right), y: 0.5 - metre * dot(v, up) * aspect, metre, depth };
 }
 
 /** The marker moved by a part of the picture's width and height; unchanged towards the sky. */
-export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, dy: number, shapes: Shapes): Marker {
+export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, dy: number, land: Land): Marker {
   const { forward, right, up } = axes(view);
-  const from = project(view, aspect, m, shapes);
-  const drop = plane(m, shapes) - view.z;
+  const from = project(view, aspect, m, land);
+  const drop = plane(m, land) - view.z;
   const across = (from.x + dx - 0.5) / view.zoom;
   let depth: number;
   if (Math.abs(drop) < FLAT) {
@@ -73,12 +76,13 @@ export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, 
   }
   // `right` is level: only `forward` and `up` bring it to the height of its plane.
   const climbed = (drop - forward[2] * depth) / up[2];
+  const { low, high } = land.terrain.hall;
   const at = (i: 0 | 1): number => [view.x, view.y][i] + forward[i] * depth + right[i] * across * depth + up[i] * climbed;
-  return { ...m, x: round(clamp(at(0), LIMITS.x)), y: round(clamp(at(1), LIMITS.y)) };
+  return { ...m, x: round(clamp(at(0), [low[0], high[0]])), y: round(clamp(at(1), [low[1], high[1]])) };
 }
 
 /** A new marker near the middle of the picture, with the first free letter; null after Z. */
-export function added(view: DecorView, aspect: number, markers: readonly Marker[], element: Omit<MarkerElement, 'name'>, shapes: Shapes): Marker | null {
+export function added(view: DecorView, aspect: number, markers: readonly Marker[], element: Omit<MarkerElement, 'name'>, land: Land): Marker | null {
   const ref = [...LETTERS].find((l) => !markers.some((m) => m.ref === l));
   if (!ref) return null;
   // Each next one a little aside: they do not hide each other.
@@ -86,9 +90,9 @@ export function added(view: DecorView, aspect: number, markers: readonly Marker[
   const x = 0.5 + (((n * 3) % 7) - 3) * 0.08;
   const y = 0.6 + ((n % 3) - 1) * 0.08;
   const start: Marker = { ref, kind: element.kind, x: view.target_x, y: view.target_y, z: 0, size: element.size, text: element.text };
-  const from = project(view, aspect, start, shapes);
-  const flat = Math.abs(plane(start, shapes) - view.z) < FLAT;
-  return dragged(view, aspect, start, x - from.x, flat ? 0 : y - from.y, shapes);
+  const from = project(view, aspect, start, land);
+  const flat = Math.abs(plane(start, land) - view.z) < FLAT;
+  return dragged(view, aspect, start, x - from.x, flat ? 0 : y - from.y, land);
 }
 
 export function sizeOf(m: Marker, shapes: Shapes): number {
@@ -99,17 +103,17 @@ export function inRange(size: number | null): number | null {
   return size !== null && size >= SIZE[0] && size <= SIZE[1] ? size : null;
 }
 
-export function outside(view: DecorView, aspect: number, m: Marker, shapes: Shapes): boolean {
-  const s = project(view, aspect, m, shapes);
+export function outside(view: DecorView, aspect: number, m: Marker, land: Land): boolean {
+  const s = project(view, aspect, m, land);
   return !(s.depth > NEAR && s.x >= 0 && s.x < 1 && s.y >= 0 && s.y < 1);
 }
 
 /** What the server would refuse to draw. */
-export function incomplete(view: DecorView, aspect: number, markers: readonly Marker[], shapes: Shapes): boolean {
-  return markers.some((m) => !m.text.trim() || outside(view, aspect, m, shapes));
+export function incomplete(view: DecorView, aspect: number, markers: readonly Marker[], land: Land): boolean {
+  return markers.some((m) => !m.text.trim() || outside(view, aspect, m, land));
 }
 
 /** Half under water: the whole body of a swimmer shows. */
-export function isSplit(view: DecorView): boolean {
-  return view.z < 0.5;
+export function isSplit(view: DecorView, terrain: Terrain): boolean {
+  return view.z < 0.5 && terrain.pool !== null;
 }

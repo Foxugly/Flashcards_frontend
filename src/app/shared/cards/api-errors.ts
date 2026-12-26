@@ -71,6 +71,8 @@ export const API_ERROR_CODES = [
   'shape_in_use',
   'invalid_ai_texts',
   'invalid_preset',
+  'invalid_terrain',
+  'terrain_locked',
   'markers_incomplete',
   'markers_need_view',
   'image_running',

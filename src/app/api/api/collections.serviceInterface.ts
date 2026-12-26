@@ -43,6 +43,7 @@ import { SceneCheckRequest } from '../model/models';
 import { SceneCheckResponse } from '../model/models';
 import { StatusIn } from '../model/models';
 import { StatusOut } from '../model/models';
+import { TerrainPreview } from '../model/models';
 import { TransferOut } from '../model/models';
 import { TransferPropose } from '../model/models';
 import { TransitionIn } from '../model/models';
@@ -353,6 +354,11 @@ export interface StatusesUpdateRequestParams {
     key: string;
     slug: string;
     patchedStatusIn?: PatchedStatusIn;
+}
+
+export interface TerrainPreviewRequestParams {
+    slug: string;
+    terrainPreview: TerrainPreview;
 }
 
 export interface TransferAcceptRequestParams {
@@ -839,6 +845,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     statusesUpdate(requestParameters: StatusesUpdateRequestParams, extraHttpRequestParams?: any): Observable<StatusOut>;
+
+    /**
+     * 
+     * A terrain in perspective, while it is being changed.
+     * @endpoint post /api/v1/collections/{slug}/terrain/preview/
+* @param requestParameters
+     */
+    terrainPreview(requestParameters: TerrainPreviewRequestParams, extraHttpRequestParams?: any): Observable<Blob>;
 
     /**
      * 

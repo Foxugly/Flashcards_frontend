@@ -10,6 +10,7 @@ import { Subject, Subscription, catchError, of, switchMap, timer } from 'rxjs';
 
 import { DecorOut, DecorView } from '../../api';
 import { errorCodeKey } from '../../shared/cards/api-errors';
+import { asDataUrl } from '../../shared/cards/data-url';
 import { sameView } from './decor-viewpoint';
 import { DecorViewpointComponent } from './decor-viewpoint.component';
 import { SettingsTab } from './settings-base';
@@ -277,14 +278,4 @@ export class DecorsSettingsComponent extends SettingsTab {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
   }
-}
-
-/** The site's CSP allows `data:` images, not `blob:` ones. */
-function asDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(blob);
-  });
 }
