@@ -9,6 +9,7 @@
  */
 import { MarkerElement } from './marker-element';
 import { MarkerShape } from './marker-shape';
+import { Terrain } from './terrain';
 import { NameText } from './name-text';
 import { PresetEnum } from './preset-enum';
 
@@ -23,6 +24,7 @@ export interface PatchedCollectionPatch {
     marker_elements?: Array<MarkerElement>;
     marker_shapes?: Array<MarkerShape>;
     preset?: PresetEnum;
+    terrain?: Terrain | null;
     ai_texts?: { [key: string]: string | null; };
     translations?: { [key: string]: NameText; };
 }

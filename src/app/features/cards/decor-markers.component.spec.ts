@@ -3,12 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DecorView, Marker } from '../../api';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
 import { SHAPES } from '../../../testing/shapes.testing';
+import { WATER_POLO } from '../../../testing/water-polo-terrain.testing';
 import { added, dragged, incomplete, outside, project } from './decor-markers';
 import { DecorMarkersComponent } from './decor-markers.component';
 
 const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5, target_z: -1.1, zoom: 1.1 };
 /** The backdrop half under water. */
 const SPLIT: DecorView = { x: 8.2, y: 8, z: 0.12, target_x: 0, target_y: 10.8, target_z: -0.05, zoom: 0.6 };
+const LAND = { terrain: WATER_POLO, shapes: SHAPES };
 const ASPECT = 2752 / 1536;
 const SWIMMER = { name: 'Joueur', kind: 'water', size: 0.38, text: 'joueur, bonnet bleu' };
 const PANEL = { name: 'Panneau', kind: 'object', size: 1.1, text: '' };
@@ -20,27 +22,27 @@ function marker(ref = 'A', over: Partial<Marker> = {}): Marker {
 describe('decor markers maths', () => {
   it('puts a marker where the server draws it', () => {
     // Printed by the server's `markers.place` for the same view.
-    const a = project(VIEW, ASPECT, marker(), SHAPES);
+    const a = project(VIEW, ASPECT, marker(), LAND);
     expect([a.x, a.y, a.metre].map((n) => +n.toFixed(5))).toEqual([0.75513, 0.54234, 0.0433]);
-    const n = project(VIEW, ASPECT, marker('N', { kind: 'standing', x: 17.4, y: 22.4 }), SHAPES);
+    const n = project(VIEW, ASPECT, marker('N', { kind: 'standing', x: 17.4, y: 22.4 }), LAND);
     expect([n.x, n.y, n.metre].map((v) => +v.toFixed(5))).toEqual([0.5452, 0.92148, 0.0884]);
   });
 
   it('follows the pointer, on the water, on the deck and in the air', () => {
     for (const m of [marker(), marker('B', { kind: 'standing' }), marker('C', { kind: 'object', z: 1.5 })]) {
-      const from = project(VIEW, ASPECT, m, SHAPES);
-      const to = project(VIEW, ASPECT, dragged(VIEW, ASPECT, m, -0.2, 0.1, SHAPES), SHAPES);
+      const from = project(VIEW, ASPECT, m, LAND);
+      const to = project(VIEW, ASPECT, dragged(VIEW, ASPECT, m, -0.2, 0.1, LAND), LAND);
       expect(to.x).toBeCloseTo(from.x - 0.2, 2);
       expect(to.y).toBeCloseTo(from.y + 0.1, 2);
       expect(to.metre).toBeGreaterThan(from.metre); // nearer, so larger
     }
-    expect(dragged(VIEW, ASPECT, marker(), 0, -0.9, SHAPES)).toEqual(marker()); // the sky
+    expect(dragged(VIEW, ASPECT, marker(), 0, -0.9, LAND)).toEqual(marker()); // the sky
   });
 
   it('with the camera on the water, down brings nearer without a leap', () => {
     const m = marker('A', { x: 3, y: 10 });
-    const from = project(SPLIT, ASPECT, m, SHAPES);
-    const to = project(SPLIT, ASPECT, dragged(SPLIT, ASPECT, m, 0.1, 0.1, SHAPES), SHAPES);
+    const from = project(SPLIT, ASPECT, m, LAND);
+    const to = project(SPLIT, ASPECT, dragged(SPLIT, ASPECT, m, 0.1, 0.1, LAND), LAND);
     expect(to.x).toBeCloseTo(from.x + 0.1, 1);
     expect(to.depth / from.depth).toBeCloseTo(Math.exp(-0.4), 1);
   });
@@ -48,18 +50,18 @@ describe('decor markers maths', () => {
   it('adds inside the picture, with the first free letter, up to Z', () => {
     for (const view of [VIEW, SPLIT]) {
       const markers: Marker[] = [];
-      for (let i = 0; i < 26; i++) markers.push(added(view, ASPECT, markers, SWIMMER, SHAPES)!);
+      for (let i = 0; i < 26; i++) markers.push(added(view, ASPECT, markers, SWIMMER, LAND)!);
       expect(markers.map((m) => m.ref).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
-      expect(markers.filter((m) => outside(view, ASPECT, m, SHAPES))).toEqual([]);
-      expect(added(view, ASPECT, markers, SWIMMER, SHAPES)).toBeNull();
-      expect(added(view, ASPECT, markers.filter((m) => m.ref !== 'C'), SWIMMER, SHAPES)!.ref).toBe('C');
+      expect(markers.filter((m) => outside(view, ASPECT, m, LAND))).toEqual([]);
+      expect(added(view, ASPECT, markers, SWIMMER, LAND)).toBeNull();
+      expect(added(view, ASPECT, markers.filter((m) => m.ref !== 'C'), SWIMMER, LAND)!.ref).toBe('C');
     }
   });
 
   it('knows what the server refuses', () => {
-    expect(incomplete(VIEW, ASPECT, [marker()], SHAPES)).toBe(false);
-    expect(incomplete(VIEW, ASPECT, [marker('A', { text: ' ' })], SHAPES)).toBe(true);
-    expect(incomplete(VIEW, ASPECT, [marker('A', { x: -12, y: 33 })], SHAPES)).toBe(true);
+    expect(incomplete(VIEW, ASPECT, [marker()], LAND)).toBe(false);
+    expect(incomplete(VIEW, ASPECT, [marker('A', { text: ' ' })], LAND)).toBe(true);
+    expect(incomplete(VIEW, ASPECT, [marker('A', { x: -12, y: 33 })], LAND)).toBe(true);
   });
 });
 
@@ -72,6 +74,7 @@ function setup(markers: Marker[] = []) {
   fixture.componentRef.setInput('view', VIEW);
   fixture.componentRef.setInput('elements', [SWIMMER, PANEL]);
   fixture.componentRef.setInput('shapes', SHAPES);
+  fixture.componentRef.setInput('terrain', WATER_POLO);
   set(markers);
   const state = { markers };
   fixture.componentInstance.markersChange.subscribe((v) => {
@@ -133,7 +136,7 @@ describe('DecorMarkersComponent', () => {
     at(all(fixture, '.mk-label')[0], 'pointerdown', 755, 300);
     at(board, 'pointermove', 555, 300);
     const moved = state.markers[0];
-    expect(project(VIEW, ASPECT, moved, SHAPES).x).toBeCloseTo(0.555, 2);
+    expect(project(VIEW, ASPECT, moved, LAND).x).toBeCloseTo(0.555, 2);
     at(board, 'pointermove', 5000, 300);
     expect(state.markers[0]).toEqual(moved);
     at(board, 'pointerup', 5000, 300);
@@ -146,7 +149,7 @@ describe('DecorMarkersComponent', () => {
     const key = (name: string) => all(fixture, '.mk-figure')[0].dispatchEvent(new KeyboardEvent('keydown', { key: name }));
     key('ArrowLeft');
     fixture.detectChanges();
-    expect(project(VIEW, ASPECT, state.markers[0], SHAPES).x).toBeLessThan(project(VIEW, ASPECT, marker(), SHAPES).x);
+    expect(project(VIEW, ASPECT, state.markers[0], LAND).x).toBeLessThan(project(VIEW, ASPECT, marker(), LAND).x);
     key('Delete');
     expect(state.markers).toEqual([]);
   });
@@ -155,7 +158,7 @@ describe('DecorMarkersComponent', () => {
     const { fixture, state } = setup([marker('A', { x: -12, y: 33 })]);
     expect(all(fixture, '.mk-label').length).toBe(0);
     press(fixture, '.mk-back button');
-    expect(outside(VIEW, ASPECT, state.markers[0], SHAPES)).toBe(false);
+    expect(outside(VIEW, ASPECT, state.markers[0], LAND)).toBe(false);
     expect(all(fixture, '.mk-outside').length).toBe(0);
   });
 

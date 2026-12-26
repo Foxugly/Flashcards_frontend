@@ -2,8 +2,10 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 
-import { DecorView } from '../../api';
-import { Handle, LIMITS, PRESETS, clamp, heightAt, heightPosition, mirrored, moved, sameView, sight } from './decor-viewpoint';
+import { DecorView, Terrain } from '../../api';
+import { Handle, clamp, heightAt, heightPosition, mirrored, moved, presetsOf, sameView, sight } from './decor-viewpoint';
+import { limitsOf, unitOf, viewBox } from './terrain';
+import { TerrainDrawingComponent } from './terrain-drawing.component';
 
 const ARROWS: Record<string, readonly [number, number]> = {
   ArrowLeft: [-0.5, 0],
@@ -19,13 +21,14 @@ const ARROWS: Record<string, readonly [number, number]> = {
 @Component({
   selector: 'app-decor-viewpoint',
   standalone: true,
-  imports: [TranslocoPipe, ButtonModule],
+  imports: [TranslocoPipe, ButtonModule, TerrainDrawingComponent],
   templateUrl: './decor-viewpoint.component.html',
   styleUrl: './decor-viewpoint.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DecorViewpointComponent {
   readonly view = input.required<DecorView>();
+  readonly terrain = input.required<Terrain>();
   /** The saved view, to come back to. */
   readonly saved = input<DecorView | null>(null);
   readonly preview = input<string | null>(null);
@@ -33,11 +36,14 @@ export class DecorViewpointComponent {
   readonly drawing = input(false);
   readonly viewChange = output<DecorView>();
 
-  protected readonly presets = PRESETS;
-  protected readonly limits = LIMITS;
+  protected readonly limits = computed(() => limitsOf(this.terrain()));
+  protected readonly presets = computed(() => presetsOf(this.terrain(), this.limits()));
+  protected readonly box = computed(() => viewBox(this.terrain()));
+  /** Handles as big on screen in a small hall as in a large one. */
+  protected readonly unit = computed(() => unitOf(this.terrain()));
   protected readonly dragged = signal<Handle | null>(null);
   protected readonly cone = computed(() => sight(this.view()));
-  protected readonly height = computed(() => heightPosition(this.view().z));
+  protected readonly height = computed(() => heightPosition(this.view().z, this.limits()));
   protected readonly changed = computed(() => !!this.saved() && !sameView(this.view(), this.saved()));
   private readonly plan = viewChild.required<ElementRef<SVGSVGElement>>('plan');
 
@@ -50,15 +56,15 @@ export class DecorViewpointComponent {
   }
 
   protected mirror(): void {
-    this.emit(mirrored(this.view()));
+    this.emit(mirrored(this.view(), this.terrain().size[0]));
   }
 
   protected setHeight(position: string): void {
-    this.emit({ ...this.view(), z: heightAt(Number(position)) });
+    this.emit({ ...this.view(), z: heightAt(Number(position), this.limits()) });
   }
 
   protected set(key: 'target_z' | 'zoom', value: string): void {
-    this.emit({ ...this.view(), [key]: clamp(key, Number(value)) });
+    this.emit({ ...this.view(), [key]: clamp(key, Number(value), this.limits()) });
   }
 
   /** On a handle: drags it. Elsewhere on the plan: looks there. */
@@ -77,7 +83,7 @@ export class DecorViewpointComponent {
     const matrix = this.plan().nativeElement.getScreenCTM?.();
     if (!handle || !matrix) return;
     const at = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
-    this.emit(moved(this.view(), handle, Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10));
+    this.emit(moved(this.view(), handle, Math.round(at.x * 10) / 10, Math.round(at.y * 10) / 10, this.limits()));
   }
 
   protected nudge(event: KeyboardEvent, handle: Handle): void {
@@ -86,6 +92,6 @@ export class DecorViewpointComponent {
     event.preventDefault();
     const v = this.view();
     const [x, y] = handle === 'camera' ? [v.x, v.y] : [v.target_x, v.target_y];
-    this.emit(moved(v, handle, x + step[0], y + step[1]));
+    this.emit(moved(v, handle, x + step[0], y + step[1], this.limits()));
   }
 }

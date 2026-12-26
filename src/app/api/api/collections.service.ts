@@ -81,6 +81,8 @@ import { StatusIn } from '../model/status-in';
 // @ts-ignore
 import { StatusOut } from '../model/status-out';
 // @ts-ignore
+import { TerrainPreview } from '../model/terrain-preview';
+// @ts-ignore
 import { TransferOut } from '../model/transfer-out';
 // @ts-ignore
 import { TransferPropose } from '../model/transfer-propose';
@@ -155,6 +157,7 @@ import {
     StatusesDestroyRequestParams,
     StatusesListRequestParams,
     StatusesUpdateRequestParams,
+    TerrainPreviewRequestParams,
     TransferAcceptRequestParams,
     TransferCancelRequestParams,
     TransferDeclineRequestParams,
@@ -4216,6 +4219,71 @@ export class CollectionsService extends BaseService implements CollectionsServic
                 context: localVarHttpContext,
                 body: patchedStatusIn,
                 responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * A terrain in perspective, while it is being changed.
+     * @endpoint post /api/v1/collections/{slug}/terrain/preview/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public terrainPreview(requestParameters: TerrainPreviewRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg', context?: HttpContext, transferCache?: boolean}): Observable<Blob>;
+    public terrainPreview(requestParameters: TerrainPreviewRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Blob>>;
+    public terrainPreview(requestParameters: TerrainPreviewRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'image/jpeg', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Blob>>;
+    public terrainPreview(requestParameters: TerrainPreviewRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'image/jpeg', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling terrainPreview.');
+        }
+        const terrainPreview = requestParameters?.terrainPreview;
+        if (terrainPreview === null || terrainPreview === undefined) {
+            throw new Error('Required parameter terrainPreview was null or undefined when calling terrainPreview.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'image/jpeg'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/terrain/preview/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: terrainPreview,
+                responseType: "blob",
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
                 observe: observe,

@@ -15,10 +15,11 @@ import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { ShapesSettingsComponent } from './shapes-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
+import { TerrainSettingsComponent } from './terrain-settings.component';
 import { TextsSettingsComponent } from './texts-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
-export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents', 'decors', 'elements', 'texts'] as const;
+export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents', 'decors', 'terrain', 'elements', 'texts'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 function asTab(value: string | null): SettingsTab {
@@ -26,8 +27,8 @@ function asTab(value: string | null): SettingsTab {
 }
 
 /**
- * `/c/:slug/settings`: the collection screen for its owner (spec §11), eight
- * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Décors, Éléments, Consignes. The active tab lives in
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), nine
+ * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Décors, Terrain, Éléments, Consignes. The active tab lives in
  * `?tab=` (PushIT model) so it can be linked to and survives a reload.
  */
 @Component({
@@ -36,7 +37,7 @@ function asTab(value: string | null): SettingsTab {
   imports: [
     TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
     CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent, DocumentsSettingsComponent,
-    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent, TextsSettingsComponent,
+    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent, TerrainSettingsComponent, TextsSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
@@ -80,6 +81,11 @@ function asTab(value: string | null): SettingsTab {
           <p-tabpanel value="decors">
             @if (tab() === 'decors') {
               <app-decors-settings />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="terrain">
+            @if (tab() === 'terrain') {
+              <app-terrain-settings />
             }
           </p-tabpanel>
           <p-tabpanel value="elements">

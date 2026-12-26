@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { Terrain } from './terrain';
 import { DecorImage } from './decor-image';
 import { DecorView } from './decor-view';
 
@@ -19,6 +20,7 @@ export interface DecorOut {
     readonly base_url: string | null;
     readonly image_url: string | null;
     image_view?: DecorView | null;
+    readonly image_terrain: Terrain | null;
     readonly outdated: boolean;
     readonly cards: number;
     readonly images: Array<DecorImage>;

@@ -87,7 +87,7 @@
     @if (d.base_url; as url) {
       <figure><img class="decor-preview" [src]="url" [alt]="'decors.base' | transloco" /><figcaption>{{ 'decors.base_hint' | transloco }}</figcaption></figure>
     } @else if (viewOpen() && view()) {
-      <app-decor-viewpoint [view]="view()!" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
+      <app-decor-viewpoint [view]="view()!" [terrain]="ctx.collection()!.terrain" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
     }
     <div class="settings-inline">
       <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [outlined]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
