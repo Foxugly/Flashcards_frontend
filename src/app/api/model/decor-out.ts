@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { Terrain } from './terrain';
+import { Landmarks } from './landmarks';
 import { DecorImage } from './decor-image';
 import { DecorView } from './decor-view';
 
@@ -18,6 +19,7 @@ export interface DecorOut {
     prompt: string;
     view: DecorView | null;
     readonly base_url: string | null;
+    landmarks: Landmarks | null;
     readonly image_url: string | null;
     image_view?: DecorView | null;
     readonly image_terrain: Terrain | null;

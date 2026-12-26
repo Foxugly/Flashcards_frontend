@@ -12,7 +12,7 @@ const version = (id: number, over: Record<string, unknown> = {}) => ({
   id, url: `http://api.test/media/${id}.jpg`, state: 'ready', error: '', problems: [], current: false, created_at: '2026-12-25T10:00:00Z', ...over,
 });
 const decor = (over: Record<string, unknown> = {}) => ({
-  id: 5, name: 'Banc', prompt: 'Le banc.', view: VIEW, base_url: null, image_url: 'http://api.test/media/1.jpg', outdated: false, cards: 3,
+  id: 5, name: 'Banc', prompt: 'Le banc.', view: VIEW, base_url: null, landmarks: null, image_url: 'http://api.test/media/1.jpg', outdated: false, cards: 3,
   images: [version(1, { current: true })], ...over,
 });
 
@@ -160,5 +160,24 @@ describe('DecorsSettingsComponent', () => {
     del.flush(null);
     fixture.detectChanges();
     expect(root(fixture).querySelector('.decor-tile')).toBeNull();
+  });
+
+  it('measures its own picture, saves the measures, uses it as it is', async () => {
+    const own = decor({ base_url: 'http://api.test/media/b.jpg', landmarks: { width: 10 } });
+    const { fixture, http } = setup([own]);
+    await open(fixture);
+    expect(btn(fixture, '.decor-save').disabled).toBe(true);
+    const width = root(fixture).querySelector('#pm-width') as HTMLInputElement;
+    width.value = '4';
+    width.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    press(fixture, '.decor-base-use');
+    const patch = http.expectOne((r) => r.method === 'PATCH');
+    expect(patch.request.body.landmarks).toEqual({ width: 4 });
+    patch.flush({ ...own, landmarks: { width: 4 } });
+    http.expectOne((r) => r.url.endsWith('/base/use/')).flush({ ...own, landmarks: { width: 4 }, images: [version(2), ...own.images] });
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-validate')).not.toBeNull();
+    expect(btn(fixture, '.decor-save').disabled).toBe(true);
   });
 });

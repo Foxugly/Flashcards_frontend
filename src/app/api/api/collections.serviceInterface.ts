@@ -26,16 +26,18 @@ import { DecorView } from '../model/models';
 import { DocumentDetail } from '../model/models';
 import { DocumentOut } from '../model/models';
 import { EmailIn } from '../model/models';
+import { Landmarks } from '../model/models';
 import { MemberOut } from '../model/models';
 import { PaginatedCardListItemList } from '../model/models';
 import { PaginatedChangeLogOutList } from '../model/models';
 import { PatchedCardIn } from '../model/models';
 import { PatchedCategoryIn } from '../model/models';
 import { PatchedCollectionPatch } from '../model/models';
-import { PatchedDecorIn } from '../model/models';
+import { PatchedDecorPatch } from '../model/models';
 import { PatchedDocumentPatch } from '../model/models';
 import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
+import { Place } from '../model/models';
 import { RetouchRequest } from '../model/models';
 import { SceneAdaptRequest } from '../model/models';
 import { SceneAdaptResponse } from '../model/models';
@@ -253,6 +255,11 @@ export interface DecorsBaseUploadRequestParams {
     image?: Blob;
 }
 
+export interface DecorsBaseUseRequestParams {
+    decorId: number;
+    slug: string;
+}
+
 export interface DecorsCreateRequestParams {
     slug: string;
     decorIn: DecorIn;
@@ -274,6 +281,11 @@ export interface DecorsImageDeleteRequestParams {
     slug: string;
 }
 
+export interface DecorsLandmarksRequestParams {
+    slug: string;
+    landmarks?: Landmarks;
+}
+
 export interface DecorsListRequestParams {
     slug: string;
 }
@@ -286,7 +298,7 @@ export interface DecorsPreviewRequestParams {
 export interface DecorsUpdateRequestParams {
     decorId: number;
     slug: string;
-    patchedDecorIn?: PatchedDecorIn;
+    patchedDecorPatch?: PatchedDecorPatch;
 }
 
 export interface DecorsValidateRequestParams {
@@ -688,6 +700,14 @@ export interface CollectionsServiceInterface {
 
     /**
      * 
+     * The owner\&#39;s picture as it is becomes a version, to validate.
+     * @endpoint post /api/v1/collections/{slug}/decors/{decor_id}/base/use/
+* @param requestParameters
+     */
+    decorsBaseUse(requestParameters: DecorsBaseUseRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
      * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
      * @endpoint post /api/v1/collections/{slug}/decors/
 * @param requestParameters
@@ -717,6 +737,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, extraHttpRequestParams?: any): Observable<DecorOut>;
+
+    /**
+     * 
+     * The camera of a picture, while its marks are being placed.
+     * @endpoint post /api/v1/collections/{slug}/decors/landmarks/
+* @param requestParameters
+     */
+    decorsLandmarks(requestParameters: DecorsLandmarksRequestParams, extraHttpRequestParams?: any): Observable<Place>;
 
     /**
      * 

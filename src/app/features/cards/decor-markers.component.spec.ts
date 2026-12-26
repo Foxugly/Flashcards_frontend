@@ -4,7 +4,7 @@ import { DecorView, Marker } from '../../api';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
 import { LEVELS, SHAPES } from '../../../testing/shapes.testing';
 import { WATER_POLO } from '../../../testing/water-polo-terrain.testing';
-import { added, dragged, incomplete, outside, project } from './decor-markers';
+import { added, dragged, incomplete, isFlat, outside, project } from './decor-markers';
 import { DecorMarkersComponent } from './decor-markers.component';
 
 const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5, target_z: -1.1, zoom: 1.1 };
@@ -32,6 +32,16 @@ describe('decor markers maths', () => {
     const onStage = (z: number, hides: boolean) => ({ ...LAND, levels: [{ key: 'water', name: 'Podium', z, hides }] });
     const m = { ref: 'A', kind: 'water', x: VIEW.target_x, y: VIEW.target_y, z: 0, text: 'x' };
     expect(project(VIEW, ASPECT, m, onStage(1, true)).y).toBeLessThan(project(VIEW, ASPECT, m, onStage(0, true)).y);
+  });
+
+  it('on a flat picture, goes where the pointer goes and keeps its size', () => {
+    const flat: DecorView = { x: 2, y: 1.13, z: 80, target_x: 2, target_y: 1.12, target_z: 0, zoom: 20 };
+    const land = { ...LAND, terrain: { ...WATER_POLO, ground: { z: 0, color: '#ffffff' }, hall: { low: [0, 0], high: [4, 2.23], height: 20 } } };
+    const m = { ref: 'A', kind: 'standing', x: 1, y: 1, z: 0, text: 'x' };
+    const moved = dragged(flat, ASPECT, m, 0.25, 0.2, land);
+    expect([moved.x, moved.y]).toEqual([2, expect.closeTo(1.45, 1)]);
+    expect(project(flat, ASPECT, moved, land).metre).toBeCloseTo(project(flat, ASPECT, m, land).metre, 3);
+    expect([isFlat(flat), isFlat(VIEW)]).toEqual([true, false]);
   });
 
   it('follows the pointer, on the water, on the deck and in the air', () => {

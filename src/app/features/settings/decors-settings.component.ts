@@ -8,11 +8,12 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Subject, Subscription, catchError, of, switchMap, timer } from 'rxjs';
 
-import { DecorOut, DecorView } from '../../api';
+import { DecorOut, DecorView, Landmarks } from '../../api';
 import { errorCodeKey } from '../../shared/cards/api-errors';
 import { asDataUrl } from '../../shared/cards/data-url';
 import { sameView } from './decor-viewpoint';
 import { DecorViewpointComponent } from './decor-viewpoint.component';
+import { PhotoMarksComponent } from './photo-marks.component';
 import { SettingsTab } from './settings-base';
 
 const POLL_MS = 3000;
@@ -28,7 +29,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'app-decors-settings',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent, PhotoMarksComponent],
   templateUrl: './decors-settings.component.html',
   styleUrl: './decors-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +43,8 @@ export class DecorsSettingsComponent extends SettingsTab {
   protected readonly name = signal('');
   protected readonly prompt = signal('');
   protected readonly view = signal<DecorView | null>(null);
+  /** How the owner's picture is measured. */
+  protected readonly marks = signal<Landmarks | null>(null);
   protected readonly viewOpen = signal(false);
   protected readonly preview = signal<string | null>(null);
   protected readonly drawing = signal(false);
@@ -64,7 +67,7 @@ export class DecorsSettingsComponent extends SettingsTab {
   protected readonly dirty = computed(() => {
     const d = this.decor();
     if (!d) return false;
-    return this.name().trim() !== d.name || this.prompt() !== d.prompt || !sameView(this.view(), d.view);
+    return this.name().trim() !== d.name || this.prompt() !== d.prompt || !sameView(this.view(), d.view) || this.marksDirty(d);
   });
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -211,9 +214,31 @@ export class DecorsSettingsComponent extends SettingsTab {
     }
     this.run(
       this.api.decorsBaseUpload({ slug: this.ctx.slug(), decorId: this.openId()!, image: file }),
-      (d) => this.put(d),
+      (d) => {
+        this.marks.set(d.landmarks);
+        this.put(d);
+      },
       false,
     );
+  }
+
+  /** Without Gemini: the picture itself becomes a version, to validate. */
+  protected useBase(): void {
+    const start = (id: number): void =>
+      this.run(
+        this.api.decorsBaseUse({ slug: this.ctx.slug(), decorId: id }),
+        (d) => {
+          this.imageId.set(d.images[0]?.id ?? null);
+          this.put(d);
+        },
+        false,
+      );
+    if (this.dirty()) this.saveThen(start);
+    else start(this.openId()!);
+  }
+
+  private marksDirty(d: DecorOut): boolean {
+    return !!d.base_url && JSON.stringify(this.marks()) !== JSON.stringify(d.landmarks);
   }
 
   protected removeBase(): void {
@@ -222,9 +247,9 @@ export class DecorsSettingsComponent extends SettingsTab {
 
   private saveThen(done: (id: number) => void): void {
     const view = this.view();
-    const patchedDecorIn = { name: this.name().trim(), prompt: this.prompt(), ...(view ? { view } : {}) };
+    const patchedDecorPatch = { name: this.name().trim(), prompt: this.prompt(), ...(view ? { view } : {}), ...(this.marksDirty(this.decor()!) ? { landmarks: this.marks() } : {}) };
     this.run(
-      this.api.decorsUpdate({ slug: this.ctx.slug(), decorId: this.openId()!, patchedDecorIn }),
+      this.api.decorsUpdate({ slug: this.ctx.slug(), decorId: this.openId()!, patchedDecorPatch }),
       (d) => {
         this.put(d);
         done(d.id);
@@ -239,6 +264,7 @@ export class DecorsSettingsComponent extends SettingsTab {
     this.name.set(d.name);
     this.prompt.set(d.prompt);
     this.view.set(d.view);
+    this.marks.set(d.landmarks);
     this.viewOpen.set(false);
     this.copied.set(false);
     this.errorKey.set(null);

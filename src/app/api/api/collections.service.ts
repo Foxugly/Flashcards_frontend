@@ -47,6 +47,8 @@ import { DocumentOut } from '../model/document-out';
 // @ts-ignore
 import { EmailIn } from '../model/email-in';
 // @ts-ignore
+import { Landmarks } from '../model/landmarks';
+// @ts-ignore
 import { MemberOut } from '../model/member-out';
 // @ts-ignore
 import { PaginatedCardListItemList } from '../model/paginated-card-list-item-list';
@@ -59,13 +61,15 @@ import { PatchedCategoryIn } from '../model/patched-category-in';
 // @ts-ignore
 import { PatchedCollectionPatch } from '../model/patched-collection-patch';
 // @ts-ignore
-import { PatchedDecorIn } from '../model/patched-decor-in';
+import { PatchedDecorPatch } from '../model/patched-decor-patch';
 // @ts-ignore
 import { PatchedDocumentPatch } from '../model/patched-document-patch';
 // @ts-ignore
 import { PatchedStatusIn } from '../model/patched-status-in';
 // @ts-ignore
 import { PatchedTransitionIn } from '../model/patched-transition-in';
+// @ts-ignore
+import { Place } from '../model/place';
 // @ts-ignore
 import { RetouchRequest } from '../model/retouch-request';
 // @ts-ignore
@@ -137,10 +141,12 @@ import {
     CollectionsUpdateRequestParams,
     DecorsBaseDeleteRequestParams,
     DecorsBaseUploadRequestParams,
+    DecorsBaseUseRequestParams,
     DecorsCreateRequestParams,
     DecorsDeleteRequestParams,
     DecorsGenerateRequestParams,
     DecorsImageDeleteRequestParams,
+    DecorsLandmarksRequestParams,
     DecorsListRequestParams,
     DecorsPreviewRequestParams,
     DecorsUpdateRequestParams,
@@ -2853,6 +2859,70 @@ export class CollectionsService extends BaseService implements CollectionsServic
     }
 
     /**
+     * The owner\&#39;s picture as it is becomes a version, to validate.
+     * @endpoint post /api/v1/collections/{slug}/decors/{decor_id}/base/use/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public decorsBaseUse(requestParameters: DecorsBaseUseRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<DecorOut>;
+    public decorsBaseUse(requestParameters: DecorsBaseUseRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<DecorOut>>;
+    public decorsBaseUse(requestParameters: DecorsBaseUseRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<DecorOut>>;
+    public decorsBaseUse(requestParameters: DecorsBaseUseRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const decorId = requestParameters?.decorId;
+        if (decorId === null || decorId === undefined) {
+            throw new Error('Required parameter decorId was null or undefined when calling decorsBaseUse.');
+        }
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling decorsBaseUse.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/decors/${this.configuration.encodeParam({name: "decorId", value: decorId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/base/use/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<DecorOut>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
      * @endpoint post /api/v1/collections/{slug}/decors/
      * @param requestParameters
@@ -3124,6 +3194,79 @@ export class CollectionsService extends BaseService implements CollectionsServic
     }
 
     /**
+     * The camera of a picture, while its marks are being placed.
+     * @endpoint post /api/v1/collections/{slug}/decors/landmarks/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public decorsLandmarks(requestParameters: DecorsLandmarksRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<Place>;
+    public decorsLandmarks(requestParameters: DecorsLandmarksRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<Place>>;
+    public decorsLandmarks(requestParameters: DecorsLandmarksRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<Place>>;
+    public decorsLandmarks(requestParameters: DecorsLandmarksRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling decorsLandmarks.');
+        }
+        const landmarks = requestParameters?.landmarks;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/decors/landmarks/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<Place>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: landmarks,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
      * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
      * @endpoint get /api/v1/collections/{slug}/decors/
      * @param requestParameters
@@ -3268,7 +3411,7 @@ export class CollectionsService extends BaseService implements CollectionsServic
         if (slug === null || slug === undefined) {
             throw new Error('Required parameter slug was null or undefined when calling decorsUpdate.');
         }
-        const patchedDecorIn = requestParameters?.patchedDecorIn;
+        const patchedDecorPatch = requestParameters?.patchedDecorPatch;
 
         let localVarHeaders = this.defaultHeaders;
 
@@ -3314,7 +3457,7 @@ export class CollectionsService extends BaseService implements CollectionsServic
         return this.httpClient.request<DecorOut>('patch', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
-                body: patchedDecorIn,
+                body: patchedDecorPatch,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,
