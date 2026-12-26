@@ -13,6 +13,7 @@ import { TerrainZone } from './terrain-zone';
 import { TerrainGround } from './terrain-ground';
 import { TerrainLine } from './terrain-line';
 import { TerrainObject } from './terrain-object';
+import { TerrainModel } from './terrain-model';
 
 
 /**
@@ -26,6 +27,7 @@ export interface Terrain {
     pool: TerrainPool | null;
     zones: Array<TerrainZone>;
     lines: Array<TerrainLine>;
+    models: Array<TerrainModel>;
     objects: Array<TerrainObject>;
     figures: Array<Array<number>>;
 }

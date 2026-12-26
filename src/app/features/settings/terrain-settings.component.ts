@@ -6,15 +6,16 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { Subject, catchError, of, switchMap, timer } from 'rxjs';
 
-import { ColorEnum, KindEnum, StyleEnum, Terrain, TerrainLine, TerrainObject, TerrainZone } from '../../api';
+import { AssistOut, StyleEnum, Terrain, TerrainCorner, TerrainLine, TerrainModel, TerrainObject, TerrainPreview, TerrainZone } from '../../api';
 import { asDataUrl } from '../../shared/cards/data-url';
+import { AssistComponent } from './assist.component';
+import { ModelEditorComponent } from './model-editor.component';
 import { SettingsTab } from './settings-base';
-import { COLORS, KINDS, Kind, OBJECTS, Point, movedCorner, movedLine, movedPoint, newObject, outline, pointsOf, round, unitOf, viewBox } from './terrain';
+import { Point, belly, bendTo, closeUp, cornersPath, modelOf, movedCorner, movedLine, movedPoint, newModel, outline, pointsOf, rectangle, round, shifted, sidePath, sidesOf, unitOf, viewBox } from './terrain';
 import { TerrainDrawingComponent } from './terrain-drawing.component';
 
 const PREVIEW_MS = 300;
 type Group = 'lines' | 'zones' | 'objects';
-type Side = 'low' | 'high';
 interface Picked {
   group: Group;
   index: number;
@@ -22,6 +23,8 @@ interface Picked {
 /** A point that is dragged, and the terrain once it is there. */
 interface Handle {
   at: Point;
+  /** The middle of a side: it bends it. */
+  bend?: true;
   move: (land: Terrain, to: Point) => Terrain;
 }
 
@@ -29,15 +32,13 @@ interface Handle {
 @Component({
   selector: 'app-terrain-settings',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TerrainDrawingComponent],
+  imports: [NgTemplateOutlet, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, AssistComponent, ModelEditorComponent, TerrainDrawingComponent],
   templateUrl: './terrain-settings.component.html',
   styleUrl: './terrain-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TerrainSettingsComponent extends SettingsTab {
   protected readonly groups: readonly Group[] = ['lines', 'objects', 'zones'];
-  protected readonly kinds = KINDS;
-  protected readonly colors = COLORS;
   protected readonly styles = ['floats', 'paint'] as const;
   protected readonly ends = ['start', 'end'] as const;
   protected readonly axes = [0, 1] as const;
@@ -53,7 +54,9 @@ export class TerrainSettingsComponent extends SettingsTab {
 
   protected readonly box = computed(() => viewBox(this.land()));
   protected readonly unit = computed(() => unitOf(this.land()));
-  protected readonly outlines = computed(() => this.land().objects.map(outline));
+  protected readonly outlines = computed(() => this.land().objects.map((o) => outline(modelOf(this.land(), o), o)));
+  protected readonly path = cornersPath;
+  protected readonly side = sidePath;
   protected readonly current = computed(() => {
     const p = this.picked();
     return p ? (this.land()[p.group][p.index] ?? null) : null;
@@ -67,32 +70,74 @@ export class TerrainSettingsComponent extends SettingsTab {
     if (l?.checked && !l.forbidden) out.push('framing', ...(this.land().pool ? (['surface'] as const) : []));
     return out;
   });
-  /** The corners of the zone, the ends of the line; without a choice, the pool's corners. */
+  /** The corners and the sides of the zone, the parts of the line; without a choice, the pool's. */
   protected readonly handles = computed<Handle[]>(() => {
     const [line, zone, pool] = [this.line(), this.zone(), this.land().pool];
     const index = this.picked()?.index ?? 0;
-    if (line) return pointsOf(line).map((at) => ({ at, move: (t, to) => replaced(t, 'lines', index, movedPoint(line, at, to)) }));
-    const box = zone ?? (this.picked() ? null : pool);
-    if (!box) return [];
-    return (['low', 'high'] as const).map((side) => ({
-      at: [box[side][0], box[side][1]],
-      move: (t, to) => (zone ? replaced(t, 'zones', index, movedCorner(zone, side, to)) : { ...t, pool: movedCorner(pool!, side, to) }),
-    }));
+    if (line)
+      return [
+        ...line.segments.map((s, i): Handle => ({ at: belly(s), bend: true, move: (t, to) => replaced(t, 'lines', index, { ...line, segments: line.segments.map((old, k) => (k === i ? { ...old, bend: bendTo(s, to) } : old)) }) })),
+        ...pointsOf(line).map((at): Handle => ({ at, move: (t, to) => replaced(t, 'lines', index, movedPoint(line, at, to)) })),
+      ];
+    const corners = zone?.corners ?? (this.picked() ? null : pool?.corners);
+    if (!corners) return [];
+    const set = (t: Terrain, next: TerrainCorner[]): Terrain => (zone ? replaced(t, 'zones', index, { ...zone, corners: next }) : { ...t, pool: { ...pool!, corners: next } });
+    return [
+      ...sidesOf(corners).map((s, i): Handle => ({ at: belly(s), bend: true, move: (t, to) => set(t, corners.map((c, k) => (k === i ? { ...c, bend: bendTo(s, to) } : c))) })),
+      ...corners.map(({ at }, i): Handle => ({ at: [at[0], at[1]], move: (t, to) => set(t, movedCorner(corners, i, to)) })),
+    ];
   });
+
+  // --- the object that is picked ---
+
+  protected readonly model = computed(() => (this.object() ? modelOf(this.land(), this.object()!) : null));
+  /** How many objects change when this model does. */
+  protected readonly sharing = computed(() => this.land().objects.filter((o) => o.model === this.object()?.model).length);
+  protected readonly unused = computed(() => this.land().models.filter((m) => !this.land().objects.some((o) => o.model === m.key)).length);
+  /** The preview comes near the object that is picked. */
+  protected readonly near = signal(true);
+
+  // --- with Claude ---
+
+  /** What was just added, still as it came: Claude starts from nothing. */
+  private readonly untouched = signal<unknown>(null);
+  /** The lines of the last proposal: they are changed together. */
+  protected readonly batch = signal<{ start: number; count: number } | null>(null);
+  private readonly before = signal<{ draft: Terrain | null; key: string } | null>(null);
+  protected readonly together = computed(() => {
+    const [p, b] = [this.picked(), this.batch()];
+    return p?.group === 'lines' && b && p.index >= b.start && p.index < b.start + b.count ? b : null;
+  });
+  /** One helper for each thing: what is asked for one never lands on another. */
+  protected readonly assisted = computed(() => {
+    const [p, b] = [this.picked(), this.together()];
+    return b ? `lines${b.start}` : p ? p.group + p.index : '';
+  });
+  protected readonly undoable = computed(() => this.before()?.key === this.assisted());
+  protected readonly objectDraft = computed(() => {
+    const [o, m] = [this.object(), this.model()];
+    return o && m && m.parts !== this.untouched() ? { model: m, color: o.color } : null;
+  });
+  protected readonly linesDraft = computed(() => {
+    const [l, b] = [this.line(), this.together()];
+    if (!l || l.segments === this.untouched()) return null;
+    return b ? this.land().lines.slice(b.start, b.start + b.count) : [l];
+  });
+
   /** The server's words: which part is wrong. */
   protected readonly detail = computed(() => (this.errorKey() === 'errors.invalid_terrain' ? this.errorDetail() : ''));
 
   private readonly plan = viewChild.required<ElementRef<SVGSVGElement>>('plan');
   protected grabbed: { from: Point; land: Terrain; move: (land: Terrain, to: Point, from: Point) => Terrain } | null = null;
-  private readonly wanted$ = new Subject<Terrain>();
+  private readonly wanted$ = new Subject<TerrainPreview>();
 
   constructor() {
     super();
     const sub = this.wanted$
       .pipe(
-        switchMap((terrain) =>
+        switchMap((terrainPreview) =>
           timer(PREVIEW_MS).pipe(
-            switchMap(() => this.api.terrainPreview({ slug: this.ctx.slug(), terrainPreview: { terrain } })),
+            switchMap(() => this.api.terrainPreview({ slug: this.ctx.slug(), terrainPreview })),
             switchMap(asDataUrl),
             // A terrain that is not valid yet: the last good drawing stays.
             catchError(() => of(null)),
@@ -105,9 +150,11 @@ export class TerrainSettingsComponent extends SettingsTab {
       });
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
     effect(() => {
-      const land = this.land();
+      const [terrain, object] = [this.land(), this.near() ? this.object() : null];
       this.drawing.set(true);
-      this.wanted$.next(land);
+      if (!object) return this.wanted$.next({ terrain });
+      const { view, figure } = closeUp(terrain, object);
+      this.wanted$.next({ terrain: { ...terrain, figures: [[...figure]] }, view });
     });
   }
 
@@ -130,6 +177,7 @@ export class TerrainSettingsComponent extends SettingsTab {
   protected reset(): void {
     this.draft.set(null);
     this.pick(null);
+    this.forget();
     this.errorKey.set(null);
   }
 
@@ -139,6 +187,7 @@ export class TerrainSettingsComponent extends SettingsTab {
       (collection) => {
         this.ctx.collection.set(collection);
         this.draft.set(null);
+        this.before.set(null);
         if (!this.current()) this.pick(null);
       },
       false,
@@ -153,10 +202,12 @@ export class TerrainSettingsComponent extends SettingsTab {
   protected readonly setWalls = (height: number) => this.edit({ hall: { ...this.land().hall, height } });
   protected readonly setDeep = (depth: number) => this.edit({ pool: { ...this.land().pool!, depth } });
   protected readonly setEdge = (z: number) => this.ground({ z });
-  protected readonly setCorner = (box: 'hall' | 'pool', side: Side, axis: 0 | 1) => (n: number) => {
-    const old = this.land()[box]!;
-    this.edit({ [box]: { ...old, [side]: put(old[side], axis, n) } });
+  protected readonly setWall = (side: 'low' | 'high', axis: 0 | 1) => (n: number) => {
+    const { hall } = this.land();
+    this.edit({ hall: { ...hall, [side]: put(hall[side], axis, n) } });
   };
+  protected readonly setPool = (corners: TerrainCorner[]) => this.edit({ pool: { ...this.land().pool!, corners } });
+  protected readonly setZone = (corners: TerrainCorner[]) => this.change({ corners });
 
   protected ground(over: Partial<Terrain['ground']>): void {
     this.edit({ ground: { ...this.land().ground, ...over } });
@@ -167,7 +218,7 @@ export class TerrainSettingsComponent extends SettingsTab {
     const { size, hall, ground } = this.land();
     const low = [Math.max(-1, hall.low[0]), Math.max(-1, hall.low[1])];
     const high = [Math.min(size[0] + 1, hall.high[0]), Math.min(size[1] + 1, hall.high[1])];
-    this.edit({ pool: wanted ? { low, high, depth: 1.8 } : null, ground: { ...ground, z: wanted ? 0.3 : 0 } });
+    this.edit({ pool: wanted ? { corners: rectangle(low[0], low[1], high[0], high[1]), depth: 1.8 } : null, ground: { ...ground, z: wanted ? 0.3 : 0 } });
   }
 
   // --- its parts ---
@@ -182,21 +233,32 @@ export class TerrainSettingsComponent extends SettingsTab {
   }
 
   protected add(group: Group): void {
-    const [long, wide] = this.land().size;
+    const { size, pool, models } = this.land();
+    const [long, wide] = size;
     const middle: Point = [round(long / 2), round(wide / 2)];
     const name = `${this.i18n.translate('terrain.new_' + group)} ${this.land()[group].length + 1}`;
-    if (group === 'objects') return this.append(group, newObject(KindEnum.Box, name, middle));
-    if (group === 'zones') return this.append(group, { name, low: [round(long / 4), round(wide / 4)], high: [round((3 * long) / 4), round((3 * wide) / 4)], color: '#e08a3c' });
+    if (group === 'objects') {
+      const model = newModel(name, models);
+      this.untouched.set(model.parts);
+      this.edit({ models: [...models, model] });
+      return this.append(group, { model: model.key, name, x: middle[0], y: middle[1], z: 0, angle: 0, scale: 1, color: '#8a8f94' });
+    }
+    if (group === 'zones') return this.append(group, { name, corners: rectangle(round(long / 4), round(wide / 4), round((3 * long) / 4), round((3 * wide) / 4)), color: '#e08a3c' });
+    const segments = [{ start: [middle[0], 0], end: [middle[0], wide], bend: 0, color: '#ffffff' }];
+    this.untouched.set(segments);
+    this.batch.set(null);
     this.append(group, {
       name,
       problem: '',
-      style: this.land().pool ? StyleEnum.Floats : StyleEnum.Paint,
-      width: this.land().pool ? 0.16 : 0.08,
+      style: pool ? StyleEnum.Floats : StyleEnum.Paint,
+      width: pool ? 0.16 : 0.08,
+      dash: 0,
+      gap: 0,
       checked: true,
       framing: true,
       surface: false,
       forbidden: false,
-      segments: [{ start: [middle[0], 0], end: [middle[0], wide], color: ColorEnum.White }],
+      segments,
     });
   }
 
@@ -205,7 +267,7 @@ export class TerrainSettingsComponent extends SettingsTab {
     const name = `${this.current()!.name} (2)`.slice(0, 80);
     const [line, zone, object] = [this.line(), this.zone(), this.object()];
     if (line) this.append(group, { ...movedLine(line, 1, 1), name });
-    if (zone) this.append(group, { ...zone, name, low: zone.low.map((n) => round(n + 1)), high: zone.high.map((n) => round(n + 1)) });
+    if (zone) this.append(group, { ...zone, name, corners: shifted(zone.corners, 1, 1) });
     if (object) this.append(group, { ...object, name, x: round(object.x + 1), y: round(object.y + 1) });
   }
 
@@ -215,10 +277,82 @@ export class TerrainSettingsComponent extends SettingsTab {
     this.pick({ group, index });
   }
 
+  /** The last object of a model takes it away. */
   protected remove(): void {
     const { group, index } = this.picked()!;
+    const last = this.object() && this.sharing() === 1 ? this.object()!.model : null;
     this.pick(null);
-    this.edit({ [group]: (this.land()[group] as unknown[]).filter((_, i) => i !== index) });
+    this.forget();
+    this.edit({ [group]: (this.land()[group] as unknown[]).filter((_, i) => i !== index), ...(last ? { models: this.land().models.filter((m) => m.key !== last) } : {}) });
+  }
+
+  private forget(): void {
+    this.batch.set(null);
+    this.before.set(null);
+  }
+
+  // --- the model of an object ---
+
+  protected setModel(model: TerrainModel): void {
+    this.edit({ models: this.land().models.map((m) => (m.key === model.key ? model : m)) });
+  }
+
+  /** Another model; one that was only started goes away. */
+  protected useModel(key: string): void {
+    const old = this.model()!;
+    const drop = old.parts === this.untouched() && this.sharing() === 1;
+    this.change({ model: key });
+    if (drop) this.edit({ models: this.land().models.filter((m) => m.key !== old.key) });
+  }
+
+  /** Its own copy: the other objects stay as they are. */
+  protected detach(): void {
+    const { key } = newModel('', this.land().models);
+    this.edit({ models: [...this.land().models, { ...this.model()!, key, name: this.object()!.name }] });
+    this.change({ model: key });
+  }
+
+  protected dropUnused(): void {
+    const { models, objects } = this.land();
+    this.edit({ models: models.filter((m) => objects.some((o) => o.model === m.key)) });
+  }
+
+  // --- what Claude proposes: in the draft, never saved here ---
+
+  protected takeObject({ model, color }: AssistOut): void {
+    const [o, old, fresh] = [this.object(), this.model(), !this.objectDraft()];
+    if (!o || !old || !model) return;
+    this.keep();
+    this.setModel({ ...model, key: old.key, name: fresh ? model.name : old.name });
+    this.change({ color: color ?? o.color, ...(fresh ? { name: model.name } : {}) });
+  }
+
+  protected takeLines({ lines }: AssistOut): void {
+    const p = this.picked();
+    if (!p || !lines?.length) return;
+    const { start, count } = this.together() ?? { start: p.index, count: 1 };
+    const all = this.land().lines;
+    const old = this.linesDraft() ?? [];
+    // What was chosen for a line stays when it is only redrawn.
+    const kept = lines.map((l) => {
+      const same = old.find((o) => o.name === l.name);
+      return same ? { ...l, problem: same.problem, checked: same.checked, framing: same.framing, surface: same.surface, forbidden: same.forbidden } : l;
+    });
+    const draft = this.draft();
+    this.edit({ lines: [...all.slice(0, start), ...kept, ...all.slice(start + count)] });
+    this.batch.set({ start, count: kept.length });
+    this.pick({ group: 'lines', index: start });
+    this.before.set({ draft, key: this.assisted() });
+  }
+
+  private keep(): void {
+    this.before.set({ draft: this.draft(), key: this.assisted() });
+  }
+
+  protected undo(): void {
+    this.draft.set(this.before()!.draft);
+    this.forget();
+    if (!this.current()) this.pick(null);
   }
 
   protected change(over: Partial<TerrainLine> | Partial<TerrainZone> | Partial<TerrainObject>): void {
@@ -231,20 +365,24 @@ export class TerrainSettingsComponent extends SettingsTab {
   }
 
   protected readonly setNumber = (key: string) => (n: number) => this.change({ [key]: n });
-  protected readonly setZone = (side: Side, axis: 0 | 1) => (n: number) => this.change({ [side]: put(this.zone()![side], axis, n) });
+  // --- the corners of a zone or of the pool ---
 
-  protected asked(o: TerrainObject): ('angle' | 'width' | 'depth' | 'height' | 'seats')[] {
-    return OBJECTS[o.kind].asks.filter((k) => k !== 'color');
+  protected cornerSetter(corners: TerrainCorner[], index: number, axis: 0 | 1, set: (next: TerrainCorner[]) => void): (n: number) => void {
+    return (n) => set(corners.map((c, i) => (i === index ? { ...c, at: put(c.at, axis, n) } : c)));
   }
 
-  protected hasColor(o: TerrainObject): boolean {
-    return OBJECTS[o.kind].asks.includes('color');
+  protected bendSetter(corners: TerrainCorner[], index: number, set: (next: TerrainCorner[]) => void): (n: number) => void {
+    return (bend) => set(corners.map((c, i) => (i === index ? { ...c, bend } : c)));
   }
 
-  /** Another kind starts with its usual measures. */
-  protected setKind(kind: Kind): void {
-    const { name, x, y, angle } = this.object()!;
-    this.change({ ...newObject(kind, name, [x, y]), angle });
+  /** In the middle of the side that follows. */
+  protected split(corners: TerrainCorner[], index: number): TerrainCorner[] {
+    const at = [...belly(sidesOf(corners)[index])];
+    return [...corners.slice(0, index), { ...corners[index], bend: 0 }, { at, bend: 0 }, ...corners.slice(index + 1)];
+  }
+
+  protected without(corners: TerrainCorner[], index: number): TerrainCorner[] {
+    return corners.filter((_, i) => i !== index);
   }
 
   protected setPart(index: number, over: Partial<TerrainLine['segments'][number]>): void {
@@ -256,12 +394,16 @@ export class TerrainSettingsComponent extends SettingsTab {
     this.typed(input, old[axis], (n) => this.setPart(index, { [end]: put(old, axis, n) }));
   }
 
+  protected setBend(index: number, input: HTMLInputElement): void {
+    this.typed(input, this.line()!.segments[index].bend, (bend) => this.setPart(index, { bend }));
+  }
+
   /** Goes on from the last one, in the same direction. */
   protected addPart(): void {
     const { segments } = this.line()!;
     const last = segments[segments.length - 1];
     const end = [0, 1].map((i) => round(2 * last.end[i] - last.start[i]));
-    this.change({ segments: [...segments, { ...last, start: [...last.end], end }] });
+    this.change({ segments: [...segments, { ...last, bend: 0, start: [...last.end], end }] });
   }
 
   protected removePart(index: number): void {
@@ -282,7 +424,7 @@ export class TerrainSettingsComponent extends SettingsTab {
     this.hold(event, (t, [x, y], [fx, fy]) => {
       const [dx, dy] = [x - fx, y - fy];
       if (line) return replaced(t, group, index, movedLine(line, dx, dy));
-      if (zone) return replaced(t, group, index, { ...zone, low: [round(zone.low[0] + dx), round(zone.low[1] + dy)], high: [round(zone.high[0] + dx), round(zone.high[1] + dy)] });
+      if (zone) return replaced(t, group, index, { ...zone, corners: shifted(zone.corners, dx, dy) });
       return replaced(t, group, index, { ...object!, x: round(object!.x + dx), y: round(object!.y + dy) });
     });
   }

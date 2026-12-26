@@ -7,14 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { ColorEnum } from './color-enum';
 
 
 export interface TerrainSegment { 
     start: Array<number>;
     end: Array<number>;
-    color: ColorEnum;
+    bend: number;
+    color: string;
 }
-
-
 

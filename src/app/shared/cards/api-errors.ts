@@ -17,6 +17,8 @@ export const API_ERROR_CODES = [
   'ai_unavailable',
   'ai_refused',
   'ai_bad_output',
+  'invalid_draft',
+  'empty_instruction',
   'invalid_reference',
   'invalid_image_prompt',
   'invalid_image_guidelines',

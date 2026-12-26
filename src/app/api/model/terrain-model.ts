@@ -7,12 +7,13 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { DecorView } from './decor-view';
+import { ModelPart } from './model-part';
 
 
-export interface PatchedDecorIn { 
-    name?: string;
-    prompt?: string;
-    view?: DecorView;
+export interface TerrainModel { 
+    key: string;
+    name: string;
+    layered: boolean;
+    parts: Array<ModelPart>;
 }
 

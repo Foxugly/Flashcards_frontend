@@ -21,6 +21,7 @@ model/allowed-roles-enum.ts
 model/answer-in.ts
 model/answer-out.ts
 model/answer-text.ts
+model/assist-out.ts
 model/card-check.ts
 model/card-detail.ts
 model/card-image-out.ts
@@ -37,7 +38,6 @@ model/check-run-state-enum.ts
 model/check-run.ts
 model/collection-create.ts
 model/collection-out.ts
-model/color-enum.ts
 model/confirm.ts
 model/deactivate.ts
 model/decor-image.ts
@@ -68,6 +68,7 @@ model/mfa-code.ts
 model/mfa-setup-response.ts
 model/mfa-token.ts
 model/model-error.ts
+model/model-part.ts
 model/models.ts
 model/name-text.ts
 model/origin-enum.ts
@@ -98,9 +99,11 @@ model/status-in.ts
 model/status-name.ts
 model/status-out.ts
 model/style-enum.ts
+model/terrain-corner.ts
 model/terrain-ground.ts
 model/terrain-hall.ts
 model/terrain-line.ts
+model/terrain-model.ts
 model/terrain-object.ts
 model/terrain-pool.ts
 model/terrain-preview.ts

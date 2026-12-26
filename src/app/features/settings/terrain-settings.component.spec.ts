@@ -2,12 +2,12 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 
-import { ColorEnum, KindEnum, Terrain } from '../../api';
+import { AssistOut, KindEnum, Terrain, TerrainModel, TerrainObject } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { WP_COLLECTION, loadedContext } from '../../../testing/collection-context.testing';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
 import { WATER_POLO } from '../../../testing/water-polo-terrain.testing';
-import { groundAt, limitsOf, movedCorner, movedPoint, newObject, outline, pointsOf } from './terrain';
+import { bendTo, belly, closeUp, cornersPath, drawnParts, groundAt, limitsOf, modelOf, movedCorner, movedPoint, newPart, outline, pointsOf, rectangle, sidePath } from './terrain';
 import { TerrainSettingsComponent } from './terrain-settings.component';
 
 const FREE: Terrain = { ...WATER_POLO, locked: false };
@@ -32,7 +32,14 @@ function setup(terrain: Terrain) {
     fixture.detectChanges();
     return land;
   };
-  return { fixture, saved };
+  /** What was asked to Claude; `answer` comes back. */
+  const asked = (answer: Partial<AssistOut>): FormData => {
+    const req = http.expectOne((r) => r.url === `${URL}terrain/assist/`);
+    req.flush({ model: null, color: null, lines: null, shape: null, note: 'Mesures choisies.', ...answer });
+    fixture.detectChanges();
+    return req.request.body as FormData;
+  };
+  return { fixture, saved, asked, http };
 }
 const all = (f: ComponentFixture<unknown>, css: string) => [...(f.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(css)];
 function click(f: ComponentFixture<unknown>, css: string) {
@@ -47,11 +54,34 @@ function set(f: ComponentFixture<unknown>, css: string, value: string, type = 'c
 }
 
 describe('terrain maths', () => {
-  it('an object covers its measures, turned; a goal hangs behind its posts', () => {
-    const box = { ...newObject(KindEnum.Box, 'b', [5, 5]), width: 2, depth: 1 };
-    expect(outline(box)).toBe('5.5,4 5.5,6 4.5,6 4.5,4');
-    expect(outline({ ...box, angle: 90 })).toBe('6,5.5 4,5.5 4,4.5 6,4.5');
-    expect(outline(WATER_POLO.objects[0])).toBe('0,8.5 0,11.5 -1.1,11.5 -1.1,8.5');
+  const BOX: TerrainModel = { key: 'b', name: 'b', layered: false, parts: [{ ...newPart(KindEnum.Box), size: [2, 1, 1] }] };
+  const AT: TerrainObject = { model: 'b', name: 'b', x: 5, y: 5, z: 0, angle: 0, scale: 1, color: '#112233' };
+
+  it('an object covers its parts, turned and scaled; a grey guide does not count', () => {
+    expect(outline(BOX, AT)).toBe('5.5,4 5.5,6 4.5,6 4.5,4');
+    expect(outline(BOX, { ...AT, angle: 90, scale: 2 })).toBe('7,6 3,6 3,4 7,4');
+    const ghost = { ...newPart(KindEnum.Ball), points: [[9, 9, 0]], ghost: true };
+    expect(outline({ ...BOX, parts: [...BOX.parts, ghost] }, AT)).toBe('5.5,4 5.5,6 4.5,6 4.5,4');
+    const goal = WATER_POLO.objects[0];
+    expect(outline(modelOf(WATER_POLO, goal), goal)).toBe('0.04,8.46 0.04,11.54 -1.14,11.54 -1.14,8.46');
+    expect(drawnParts(BOX, AT)[0]).toMatchObject({ fill: '#112233', opacity: 1 });
+  });
+
+  it('a side bends to where its middle is dragged', () => {
+    const side = { start: [0, 0], end: [2, 0], bend: 1 };
+    expect(sidePath(side)).toBe('M0 0A1 1 0 0 1 2 0');
+    expect(sidePath({ ...side, bend: -1.5 })).toMatch(/ 1 0 2 0$/);
+    expect(belly(side)).toEqual([1, -1]);
+    expect(bendTo(side, [1.4, 0.8])).toBe(-0.8);
+    expect(bendTo(side, [1, 0.1])).toBe(0);
+    expect(cornersPath(rectangle(0, 0, 2, 1))).toBe('M0 0L2 0L2 1L0 1L0 0Z');
+  });
+
+  it('the preview comes near an object, inside the hall, with somebody beside it', () => {
+    const { view, figure } = closeUp(WATER_POLO, { ...WATER_POLO.objects[0] });
+    expect(Math.hypot(view.x, view.y - 10)).toBeGreaterThan(3);
+    expect([view.target_x, view.target_y]).toEqual([0, 10]);
+    expect(figure[1]).toBeGreaterThan(11);
   });
 
   it('the parts of a line stay joined, a corner never crosses the other one', () => {
@@ -59,12 +89,17 @@ describe('terrain maths', () => {
     expect(pointsOf(line).length).toBe(6);
     const bent = movedPoint(line, [2, 0], [3, 1]);
     expect([bent.segments[0].end, bent.segments[1].start]).toEqual([[3, 1], [3, 1]]);
-    expect(movedCorner({ low: [0, 0], high: [4, 4] }, 'low', [9, -1]).low).toEqual([3.5, -1]);
+    const square = rectangle(0, 0, 4, 4);
+    expect(movedCorner(square, 0, [9, -1])).toEqual(rectangle(3.5, -1, 4, 4));
+    const five = [...square, { at: [-1, 2], bend: 0 }];
+    expect(movedCorner(five, 0, [9, -1]).map((c) => c.at)).toEqual([[9, -1], [4, 0], [4, 4], [0, 4], [-1, 2]]);
   });
 
   it('limits and heights come from the hall and the pool', () => {
     expect(limitsOf(WATER_POLO)).toMatchObject({ x: [-14, 39], y: [-12, 34], target_z: [-1.8, 3] });
-    expect([groundAt(WATER_POLO, 0, 0), groundAt(WATER_POLO, 0, 25), groundAt({ ...WATER_POLO, pool: null }, 0, 25)]).toEqual([0, 0.3, 0]);
+    expect([groundAt(WATER_POLO, 0, 0), groundAt(WATER_POLO, 0, 25), groundAt({ ...WATER_POLO, pool: null }, 0, 25)]).toEqual([0, 0.3, 0.3]);
+    const round = { ...WATER_POLO, pool: { corners: [{ at: [9, 2], bend: 2.5 }, { at: [9, 7], bend: 2.5 }], depth: 1 } };
+    expect([groundAt(round, 7, 4.5), groundAt(round, 11.4, 4.5), groundAt(round, 7, 2.5)]).toEqual([0, 0, 0.3]);
   });
 });
 
@@ -77,27 +112,103 @@ describe('TerrainSettingsComponent', () => {
     expect(all(fixture, '.tr-edit').length).toBe(1);
   });
 
-  it('changes an object, and asks only for what counts for its kind', () => {
+  it('changes an object, and the pieces of its model for all that use it', () => {
     const { fixture, saved } = setup(FREE);
     click(fixture, '[data-item=objects0]');
     set(fixture, '#tr-x', '1.5');
     set(fixture, '#tr-y', '');
     expect((all(fixture, '#tr-y')[0] as HTMLInputElement).value).toBe('10');
-    expect(all(fixture, '#tr-seats').length).toBe(0);
-    set(fixture, '#tr-kind', 'bench');
-    set(fixture, '#tr-seats', '3');
-    set(fixture, '#tr-name', 'Banc', 'input');
+    set(fixture, '#tr-name', 'Mon but', 'input');
+    expect(all(fixture, '.tr-shared').length).toBe(1);
+    click(fixture, '[data-part="1"]');
+    set(fixture, '#me-thickness', '0.2');
     click(fixture, '.tr-ok button');
-    expect(saved()!.objects[0]).toMatchObject({ kind: 'bench', name: 'Banc', x: 1.5, y: 10, seats: 3, width: 4 });
+    const land = saved()!;
+    expect(land.objects[0]).toMatchObject({ model: 'goal', name: 'Mon but', x: 1.5, y: 10 });
+    expect(land.models.find((m) => m.key === 'goal')!.parts[1].size).toEqual([0.2]);
+    expect(land.models.length).toBe(FREE.models.length);
+  });
+
+  it('gives an object its own model', () => {
+    const { fixture, saved } = setup(FREE);
+    click(fixture, '[data-item=objects0]');
+    click(fixture, '.tr-detach');
+    expect(all(fixture, '.tr-shared').length).toBe(0);
+    set(fixture, '#me-kind', 'panel');
+    click(fixture, '.tr-ok button');
+    const land = saved()!;
+    const [mine, other] = [modelOf(land, land.objects[0]), modelOf(land, land.objects[1])];
+    expect([mine.parts[0].kind, other.parts[0].kind]).toEqual(['panel', 'net']);
+  });
+
+  it('a new object is built by Claude, changed, undone; nothing is saved meanwhile', () => {
+    const { fixture, saved, asked } = setup(FREE);
+    click(fixture, '[data-add=objects]');
+    expect((all(fixture, '.as-go button')[0] as HTMLButtonElement).disabled).toBe(true);
+    set(fixture, '#as-text-object', 'panier de basket', 'input');
+    click(fixture, '.as-go button');
+    const hoop = { key: 'proposal', name: 'Panier', layered: false, parts: [newPart(KindEnum.Bar), newPart(KindEnum.Ring)] };
+    const first = asked({ model: hoop, color: '#1f5fc4' });
+    expect([first.get('what'), first.get('instruction'), first.get('draft')]).toEqual(['object', 'panier de basket', null]);
+    expect(all(fixture, '.as-note')[0].textContent).toContain('Mesures choisies.');
+    expect((all(fixture, '#tr-name')[0] as HTMLInputElement).value).toBe('Panier');
+    set(fixture, '#as-text-object', 'plus haut', 'input');
+    click(fixture, '.as-go button');
+    const second = asked({ model: { ...hoop, parts: [newPart(KindEnum.Bar)] }, color: '#1f5fc4' });
+    expect(JSON.parse(second.get('draft') as string)).toMatchObject({ color: '#1f5fc4', model: { parts: hoop.parts } });
+    expect(all(fixture, '[data-part]').length).toBe(1);
+    click(fixture, '.as-undo button');
+    expect(all(fixture, '[data-part]').length).toBe(2);
+    click(fixture, '.tr-ok button');
+    const land = saved()!;
+    expect(land.objects.at(-1)).toMatchObject({ name: 'Panier', color: '#1f5fc4' });
+    expect(modelOf(land, land.objects.at(-1)!)).toMatchObject({ name: 'Panier', parts: hoop.parts });
+  });
+
+  it('a new marking may be several lines, changed together', () => {
+    const { fixture, saved, asked } = setup(FREE);
+    const count = FREE.lines.length;
+    click(fixture, '[data-add=lines]');
+    set(fixture, '#as-text-marking', 'zones des 6 m', 'input');
+    click(fixture, '.as-go button');
+    const line = (name: string) => ({ ...FREE.lines[0], name, problem: '' });
+    expect(asked({ lines: [line('A'), line('B')] }).get('draft')).toBeNull();
+    expect(all(fixture, '[data-item^=lines]').length).toBe(count + 2);
+    expect(all(fixture, '.as-note')[0].textContent).toContain('Mesures choisies.');
+    const box = all(fixture, '#tr-checked')[0] as HTMLInputElement;
+    box.checked = false;
+    box.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    set(fixture, '#as-text-marking', 'en jaune', 'input');
+    click(fixture, '.as-go button');
+    const sent = asked({ lines: [line('A'), line('B'), line('C')] });
+    expect(JSON.parse(sent.get('draft') as string).map((l: { name: string }) => l.name)).toEqual(['A', 'B']);
+    click(fixture, '.tr-ok button');
+    const added = saved()!.lines.slice(count);
+    expect(added.map((l) => [l.name, l.checked])).toEqual([['A', false], ['B', true], ['C', true]]);
+  });
+
+  it('an error of Claude is said, and what is there stays', () => {
+    const { fixture, http } = setup(FREE);
+    click(fixture, '[data-item=lines0]');
+    set(fixture, '#as-text-marking', 'x', 'input');
+    click(fixture, '.as-go button');
+    http.expectOne(`${URL}terrain/assist/`).flush({ code: 'ai_bad_output', detail: '' }, { status: 502, statusText: 'x' });
+    fixture.detectChanges();
+    expect(all(fixture, 'app-assist [role=alert]')[0].textContent).toContain('Claude');
+    expect((all(fixture, '#as-text-marking')[0] as HTMLTextAreaElement).value).toBe('x');
     expect((all(fixture, '.tr-ok button')[0] as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('adds a line, continues it, colours a part, forbids it', () => {
+  it('adds a line, continues it, bends and colours a part, dashes and forbids it', () => {
     const { fixture, saved } = setup(FREE);
     click(fixture, '[data-add=lines]');
     click(fixture, '.tr-part-add button');
-    set(fixture, '.tr-parts tr:last-child select', 'red');
+    set(fixture, '.tr-parts tr:last-child input[type=color]', '#ff0000');
+    set(fixture, '.tr-parts tr:last-child .tr-bend', '2');
     set(fixture, '.tr-parts tr:first-child input', '3');
+    set(fixture, '#tr-dash', '0.5');
+    set(fixture, '#tr-gap', '0.25');
     const box = all(fixture, '#tr-forbidden')[0] as HTMLInputElement;
     expect(all(fixture, '#tr-framing').length).toBe(1);
     box.checked = true;
@@ -106,11 +217,20 @@ describe('TerrainSettingsComponent', () => {
     expect(all(fixture, '#tr-framing').length).toBe(0);
     click(fixture, '.tr-ok button');
     const line = saved()!.lines.at(-1)!;
-    expect(line).toMatchObject({ style: 'floats', forbidden: true });
+    expect(line).toMatchObject({ style: 'floats', forbidden: true, dash: 0.5, gap: 0.25 });
     expect(line.segments).toEqual([
-      { start: [3, 0], end: [12.5, 20], color: ColorEnum.White },
-      { start: [12.5, 20], end: [12.5, 40], color: ColorEnum.Red },
+      { start: [3, 0], end: [12.5, 20], bend: 0, color: '#ffffff' },
+      { start: [12.5, 20], end: [12.5, 40], bend: 2, color: '#ff0000' },
     ]);
+  });
+
+  it('a zone gets another corner', () => {
+    const { fixture, saved } = setup(FREE);
+    click(fixture, '[data-add=zones]');
+    click(fixture, '.tr-split button');
+    set(fixture, '.tr-corners tbody tr:nth-child(2) td:nth-child(2) input', '1');
+    click(fixture, '.tr-ok button');
+    expect(saved()!.zones[0].corners.map((c) => c.at)).toEqual([[6.25, 5], [12.5, 1], [18.75, 5], [18.75, 15], [6.25, 15]]);
   });
 
   it('duplicates, deletes, cancels', () => {

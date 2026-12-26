@@ -23,13 +23,35 @@ export const WATER_POLO = {
   "color": "#d9cfbd"
  },
  "pool": {
-  "low": [
-   -5,
-   -1
-  ],
-  "high": [
-   30,
-   21
+  "corners": [
+   {
+    "at": [
+     -5,
+     -1
+    ],
+    "bend": 0
+   },
+   {
+    "at": [
+     30,
+     -1
+    ],
+    "bend": 0
+   },
+   {
+    "at": [
+     30,
+     21
+    ],
+    "bend": 0
+   },
+   {
+    "at": [
+     -5,
+     21
+    ],
+    "bend": 0
+   }
   ],
   "depth": 1.8
  },
@@ -44,6 +66,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -54,7 +78,8 @@ export const WATER_POLO = {
       2,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -65,7 +90,8 @@ export const WATER_POLO = {
       6,
       0
      ],
-     "color": "yellow"
+     "bend": 0,
+     "color": "#f4c20d"
     },
     {
      "start": [
@@ -76,7 +102,8 @@ export const WATER_POLO = {
       19,
       0
      ],
-     "color": "green"
+     "bend": 0,
+     "color": "#2a9d3a"
     },
     {
      "start": [
@@ -87,7 +114,8 @@ export const WATER_POLO = {
       23,
       0
      ],
-     "color": "yellow"
+     "bend": 0,
+     "color": "#f4c20d"
     },
     {
      "start": [
@@ -98,7 +126,8 @@ export const WATER_POLO = {
       25,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -111,6 +140,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -121,7 +152,8 @@ export const WATER_POLO = {
       2,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -132,7 +164,8 @@ export const WATER_POLO = {
       6,
       20
      ],
-     "color": "yellow"
+     "bend": 0,
+     "color": "#f4c20d"
     },
     {
      "start": [
@@ -143,7 +176,8 @@ export const WATER_POLO = {
       19,
       20
      ],
-     "color": "green"
+     "bend": 0,
+     "color": "#2a9d3a"
     },
     {
      "start": [
@@ -154,7 +188,8 @@ export const WATER_POLO = {
       23,
       20
      ],
-     "color": "yellow"
+     "bend": 0,
+     "color": "#f4c20d"
     },
     {
      "start": [
@@ -165,7 +200,8 @@ export const WATER_POLO = {
       25,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -178,6 +214,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": true,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -188,7 +226,8 @@ export const WATER_POLO = {
       0,
       6.5
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -199,7 +238,8 @@ export const WATER_POLO = {
       0,
       8.5
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -210,7 +250,8 @@ export const WATER_POLO = {
       0,
       13.5
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -221,7 +262,8 @@ export const WATER_POLO = {
       0,
       18
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -232,7 +274,8 @@ export const WATER_POLO = {
       0,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -245,6 +288,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -255,7 +300,8 @@ export const WATER_POLO = {
       -1,
       18
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -266,7 +312,8 @@ export const WATER_POLO = {
       -1,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -277,7 +324,8 @@ export const WATER_POLO = {
       0,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -290,6 +338,8 @@ export const WATER_POLO = {
    "framing": false,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -300,7 +350,8 @@ export const WATER_POLO = {
       -5,
       0
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -311,7 +362,8 @@ export const WATER_POLO = {
       -5,
       20
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -322,7 +374,8 @@ export const WATER_POLO = {
       0,
       0
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -333,7 +386,8 @@ export const WATER_POLO = {
       0,
       21
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -344,7 +398,8 @@ export const WATER_POLO = {
       -1,
       8.5
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -355,7 +410,8 @@ export const WATER_POLO = {
       -1,
       18
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -366,7 +422,8 @@ export const WATER_POLO = {
       -1,
       21
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     }
    ]
   },
@@ -379,6 +436,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": true,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -389,7 +448,8 @@ export const WATER_POLO = {
       25,
       6.5
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -400,7 +460,8 @@ export const WATER_POLO = {
       25,
       8.5
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -411,7 +472,8 @@ export const WATER_POLO = {
       25,
       13.5
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -422,7 +484,8 @@ export const WATER_POLO = {
       25,
       18
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -433,7 +496,8 @@ export const WATER_POLO = {
       25,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -446,6 +510,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -456,7 +522,8 @@ export const WATER_POLO = {
       26,
       18
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -467,7 +534,8 @@ export const WATER_POLO = {
       26,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -478,7 +546,8 @@ export const WATER_POLO = {
       25,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -491,6 +560,8 @@ export const WATER_POLO = {
    "framing": false,
    "surface": false,
    "forbidden": false,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -501,7 +572,8 @@ export const WATER_POLO = {
       30,
       0
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -512,7 +584,8 @@ export const WATER_POLO = {
       30,
       20
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -523,7 +596,8 @@ export const WATER_POLO = {
       25,
       0
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -534,7 +608,8 @@ export const WATER_POLO = {
       25,
       21
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -545,7 +620,8 @@ export const WATER_POLO = {
       26,
       8.5
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -556,7 +632,8 @@ export const WATER_POLO = {
       26,
       18
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     },
     {
      "start": [
@@ -567,7 +644,8 @@ export const WATER_POLO = {
       26,
       21
      ],
-     "color": "white"
+     "bend": 0,
+     "color": "#ffffff"
     }
    ]
   },
@@ -580,6 +658,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -590,7 +670,8 @@ export const WATER_POLO = {
       -1,
       2
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -601,7 +682,8 @@ export const WATER_POLO = {
       -1,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -612,7 +694,8 @@ export const WATER_POLO = {
       0,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -625,6 +708,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -635,7 +720,8 @@ export const WATER_POLO = {
       26,
       2
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -646,7 +732,8 @@ export const WATER_POLO = {
       26,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     },
     {
      "start": [
@@ -657,7 +744,8 @@ export const WATER_POLO = {
       25,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -670,6 +758,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -680,7 +770,8 @@ export const WATER_POLO = {
       -4.5,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -693,6 +784,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -703,7 +796,8 @@ export const WATER_POLO = {
       29.5,
       0
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -716,6 +810,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -726,7 +822,8 @@ export const WATER_POLO = {
       -4.5,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   },
@@ -739,6 +836,8 @@ export const WATER_POLO = {
    "framing": true,
    "surface": false,
    "forbidden": true,
+   "dash": 0,
+   "gap": 0,
    "segments": [
     {
      "start": [
@@ -749,286 +848,281 @@ export const WATER_POLO = {
       29.5,
       20
      ],
-     "color": "red"
+     "bend": 0,
+     "color": "#d62828"
     }
    ]
   }
  ],
  "objects": [
   {
-   "kind": "goal",
+   "model": "goal",
    "name": "But gauche",
    "x": 0,
    "y": 10,
+   "z": 0,
    "angle": 0,
-   "width": 3,
-   "depth": 1.1,
-   "height": 0.9,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "goal",
+   "model": "goal",
    "name": "But droit",
    "x": 25,
    "y": 10,
+   "z": 0,
    "angle": 180,
-   "width": 3,
-   "depth": 1.1,
-   "height": 0.9,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 0 m côté table",
    "x": 0,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 2 m côté table",
    "x": 2,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 5 m côté table",
    "x": 5,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 6 m côté table",
    "x": 6,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#f4c20d"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 12.5 m côté table",
    "x": 12.5,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 19 m côté table",
    "x": 19,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#f4c20d"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 20 m côté table",
    "x": 20,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 23 m côté table",
    "x": 23,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 25 m côté table",
    "x": 25,
    "y": -1.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 0 m côté bancs",
    "x": 0,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 2 m côté bancs",
    "x": 2,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 5 m côté bancs",
    "x": 5,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 6 m côté bancs",
    "x": 6,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#f4c20d"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 12.5 m côté bancs",
    "x": 12.5,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 19 m côté bancs",
    "x": 19,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#f4c20d"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 20 m côté bancs",
    "x": 20,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 23 m côté bancs",
    "x": 23,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#d62828"
   },
   {
-   "kind": "cone",
+   "model": "cone",
    "name": "Plot 25 m côté bancs",
    "x": 25,
    "y": 21.6,
+   "z": 0,
    "angle": 0,
-   "width": 0.3,
-   "depth": 0.3,
-   "height": 0.35,
-   "seats": 0,
+   "scale": 1,
    "color": "#ffffff"
   },
   {
-   "kind": "table",
+   "model": "table",
    "name": "Table des officiels",
    "x": 12.5,
    "y": -4,
+   "z": 0,
    "angle": 90,
-   "width": 6,
-   "depth": 0.8,
-   "height": 0.75,
-   "seats": 4,
+   "scale": 1,
    "color": "#2d5fa6"
   },
   {
-   "kind": "bench",
+   "model": "sitting",
+   "name": "Table des officiels, place 1",
+   "x": 10.4,
+   "y": -5,
+   "z": 0,
+   "angle": 90,
+   "scale": 1,
+   "color": "#8a5a34"
+  },
+  {
+   "model": "sitting",
+   "name": "Table des officiels, place 2",
+   "x": 11.8,
+   "y": -5,
+   "z": 0,
+   "angle": 90,
+   "scale": 1,
+   "color": "#8a5a34"
+  },
+  {
+   "model": "sitting",
+   "name": "Table des officiels, place 3",
+   "x": 13.2,
+   "y": -5,
+   "z": 0,
+   "angle": 90,
+   "scale": 1,
+   "color": "#8a5a34"
+  },
+  {
+   "model": "sitting",
+   "name": "Table des officiels, place 4",
+   "x": 14.6,
+   "y": -5,
+   "z": 0,
+   "angle": 90,
+   "scale": 1,
+   "color": "#8a5a34"
+  },
+  {
+   "model": "bench",
    "name": "Banc gauche",
    "x": -2,
    "y": 23.6,
+   "z": 0,
    "angle": 315,
-   "width": 3.8,
-   "depth": 0.44,
-   "height": 0.45,
-   "seats": 5,
+   "scale": 1,
    "color": "#b98a58"
   },
   {
-   "kind": "bench",
+   "model": "bench",
    "name": "Banc droit",
    "x": 27,
    "y": 23.6,
+   "z": 0,
    "angle": 225,
-   "width": 3.8,
-   "depth": 0.44,
-   "height": 0.45,
-   "seats": 5,
+   "scale": 1,
    "color": "#b98a58"
   }
  ],
@@ -1077,5 +1171,667 @@ export const WATER_POLO = {
    24.0,
    10.0
   ]
+ ],
+ "models": [
+  {
+   "key": "goal",
+   "name": "But",
+   "layered": true,
+   "parts": [
+    {
+     "kind": "net",
+     "points": [
+      [
+       -1.5,
+       0,
+       0.9
+      ],
+      [
+       1.5,
+       0,
+       0.9
+      ],
+      [
+       1.5,
+       -1.1,
+       0.05
+      ],
+      [
+       -1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      16,
+      16
+     ],
+     "angle": 0,
+     "color": "#f4f8fa",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.5,
+       -1.1,
+       0.05
+      ],
+      [
+       1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.5,
+       0,
+       0.05
+      ],
+      [
+       -1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.5,
+       0,
+       0.05
+      ],
+      [
+       1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.5,
+       0,
+       0.9
+      ],
+      [
+       -1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.5,
+       0,
+       0.9
+      ],
+      [
+       1.5,
+       -1.1,
+       0.05
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.5,
+       0,
+       0
+      ],
+      [
+       -1.5,
+       0,
+       0.9
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.5,
+       0,
+       0
+      ],
+      [
+       1.5,
+       0,
+       0.9
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.5,
+       0,
+       0.9
+      ],
+      [
+       1.5,
+       0,
+       0.9
+      ]
+     ],
+     "size": [
+      0.08
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    }
+   ]
+  },
+  {
+   "key": "cone",
+   "name": "Plot",
+   "layered": true,
+   "parts": [
+    {
+     "kind": "cone",
+     "points": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "size": [
+      0.3,
+      0.35
+     ],
+     "angle": 0,
+     "color": null,
+     "top": null,
+     "ghost": false
+    }
+   ]
+  },
+  {
+   "key": "table",
+   "name": "Table",
+   "layered": true,
+   "parts": [
+    {
+     "kind": "box",
+     "points": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "size": [
+      6,
+      0.8,
+      0.75
+     ],
+     "angle": 0,
+     "color": null,
+     "top": "#4377c0",
+     "ghost": false
+    },
+    {
+     "kind": "box",
+     "points": [
+      [
+       -0.7,
+       -0.085,
+       0.75
+      ]
+     ],
+     "size": [
+      0.36,
+      0.03,
+      0.24
+     ],
+     "angle": 0,
+     "color": "#4b5358",
+     "top": "#4b5358",
+     "ghost": false
+    }
+   ]
+  },
+  {
+   "key": "sitting",
+   "name": "Personne assise à table",
+   "layered": true,
+   "parts": [
+    {
+     "kind": "box",
+     "points": [
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "size": [
+      0.44,
+      0.4,
+      0.95
+     ],
+     "angle": 0,
+     "color": "#8a5a34",
+     "top": "#a06a3f",
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       0,
+       0.15,
+       0.5
+      ],
+      [
+       0,
+       0.15,
+       1.05
+      ]
+     ],
+     "size": [
+      0.4
+     ],
+     "angle": 0,
+     "color": "#f4f6f7",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       0,
+       0.15,
+       1.28
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#d9a47c",
+     "top": null,
+     "ghost": false
+    }
+   ]
+  },
+  {
+   "key": "bench",
+   "name": "Banc",
+   "layered": true,
+   "parts": [
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.6,
+       -0.15,
+       0
+      ],
+      [
+       -1.6,
+       -0.15,
+       0.45
+      ]
+     ],
+     "size": [
+      0.05
+     ],
+     "angle": 0,
+     "color": "#6d4a2a",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.6,
+       0.15,
+       0
+      ],
+      [
+       -1.6,
+       0.15,
+       0.45
+      ]
+     ],
+     "size": [
+      0.05
+     ],
+     "angle": 0,
+     "color": "#6d4a2a",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.6,
+       -0.15,
+       0
+      ],
+      [
+       1.6,
+       -0.15,
+       0.45
+      ]
+     ],
+     "size": [
+      0.05
+     ],
+     "angle": 0,
+     "color": "#6d4a2a",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.6,
+       0.15,
+       0
+      ],
+      [
+       1.6,
+       0.15,
+       0.45
+      ]
+     ],
+     "size": [
+      0.05
+     ],
+     "angle": 0,
+     "color": "#6d4a2a",
+     "top": null,
+     "ghost": false
+    },
+    {
+     "kind": "box",
+     "points": [
+      [
+       0,
+       0,
+       0.37
+      ]
+     ],
+     "size": [
+      3.8,
+      0.44,
+      0.08
+     ],
+     "angle": 0,
+     "color": "#9c6b3f",
+     "top": "#b98a58",
+     "ghost": false
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -1.4,
+       0,
+       0.45
+      ],
+      [
+       -1.4,
+       0,
+       1
+      ]
+     ],
+     "size": [
+      0.36
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       -1.4,
+       0,
+       1.23
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       -0.7,
+       0,
+       0.45
+      ],
+      [
+       -0.7,
+       0,
+       1
+      ]
+     ],
+     "size": [
+      0.36
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       -0.7,
+       0,
+       1.23
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       0,
+       0,
+       0.45
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ],
+     "size": [
+      0.36
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       0,
+       0,
+       1.23
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       0.7,
+       0,
+       0.45
+      ],
+      [
+       0.7,
+       0,
+       1
+      ]
+     ],
+     "size": [
+      0.36
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       0.7,
+       0,
+       1.23
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "bar",
+     "points": [
+      [
+       1.4,
+       0,
+       0.45
+      ],
+      [
+       1.4,
+       0,
+       1
+      ]
+     ],
+     "size": [
+      0.36
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    },
+    {
+     "kind": "ball",
+     "points": [
+      [
+       1.4,
+       0,
+       1.23
+      ]
+     ],
+     "size": [
+      0.26
+     ],
+     "angle": 0,
+     "color": "#8d9499",
+     "top": null,
+     "ghost": true
+    }
+   ]
+  }
  ]
 } as unknown as Terrain;

@@ -8,6 +8,10 @@
 .tr-hit:hover { stroke: #1b1a30; stroke-opacity: .3; }
 .tr-hit--on { stroke: #c81e5b; stroke-opacity: .55; }
 .tr-handle { fill: #fff; stroke: #c81e5b; cursor: move; touch-action: none; }
+.tr-hit--line { fill: none; }
+.tr-handle--bend { fill: #c81e5b; stroke: #fff; }
+.tr-near { padding: 0; font: inherit; font-size: .85rem; color: var(--p-primary-color); background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.tr-shared { margin: 0; font-size: .9rem; }
 .tr-screen { position: relative; aspect-ratio: 2752 / 1536; border-radius: .5rem; overflow: hidden; background: var(--p-content-hover-background); }
 .tr-screen img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .tr-stale { opacity: .55; }
@@ -34,6 +38,9 @@
 .tr-parts td { padding: .15rem .3rem .15rem 0; }
 .tr-parts td:nth-child(-n + 2) { white-space: nowrap; }
 .tr-form .tr-parts input { width: calc(50% - .15rem); }
+.tr-form .tr-parts .tr-bend, .tr-form .tr-parts input[type='color'], .tr-form .tr-corners input { width: 100%; }
+.tr-form .tr-parts input[type='color'] { min-width: 2.5rem; }
+.tr-corners td:last-child { white-space: nowrap; width: 1%; }
 .tr-parts input + input { margin-left: .3rem; }
 .tr-actions { display: flex; justify-content: flex-end; gap: .4rem; width: 100%; }
 @media (max-width: 700px) {

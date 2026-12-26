@@ -11,6 +11,7 @@ import { HttpHeaders }                                       from '@angular/comm
 
 import { Observable }                                        from 'rxjs';
 
+import { AssistOut } from '../model/models';
 import { CardDetail } from '../model/models';
 import { CardImageOut } from '../model/models';
 import { CardIn } from '../model/models';
@@ -366,6 +367,14 @@ export interface StatusesUpdateRequestParams {
     key: string;
     slug: string;
     patchedStatusIn?: PatchedStatusIn;
+}
+
+export interface TerrainAssistRequestParams {
+    slug: string;
+    what: string;
+    instruction?: string;
+    draft?: string;
+    photo?: Blob;
 }
 
 export interface TerrainPreviewRequestParams {
@@ -873,6 +882,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     statusesUpdate(requestParameters: StatusesUpdateRequestParams, extraHttpRequestParams?: any): Observable<StatusOut>;
+
+    /**
+     * 
+     * Claude proposes an object, a marking or a shape from words or a photo, or changes the draft. Nothing is saved.
+     * @endpoint post /api/v1/collections/{slug}/terrain/assist/
+* @param requestParameters
+     */
+    terrainAssist(requestParameters: TerrainAssistRequestParams, extraHttpRequestParams?: any): Observable<AssistOut>;
 
     /**
      * 
