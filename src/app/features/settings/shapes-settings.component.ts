@@ -6,9 +6,9 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { MarkerElement, MarkerShape } from '../../api';
+import { MarkerElement, MarkerLevel, MarkerShape } from '../../api';
 import { NAME_MAX, SIZE, inRange } from '../cards/decor-markers';
-import { SHAPES_MAX, boxOf, paths } from '../cards/shapes';
+import { SHAPES_MAX, boxOf, levelOf, paths } from '../cards/shapes';
 import { SettingsTab } from './settings-base';
 import { ShapeEditorComponent } from './shape-editor.component';
 
@@ -27,7 +27,7 @@ import { ShapeEditorComponent } from './shape-editor.component';
             @for (d of preview(s); track $index) { <path [attr.d]="d" /> }
           </svg>
           <strong>{{ s.name }}</strong>
-          <small class="meta-hint">{{ (s.deck ? 'shapes.on_deck' : 'shapes.in_water') | transloco }} · {{ s.size }} m</small>
+          <small class="meta-hint">{{ level(s).name }} · {{ s.size }} m</small>
           <span class="shape-actions">
             <p-button class="shape-edit" icon="pi pi-pencil" [text]="true" size="small" [ariaLabel]="('common.edit' | transloco) + ' ' + s.name" [disabled]="busy()" (onClick)="edit(s)" />
             <p-button class="shape-copy" icon="pi pi-copy" [text]="true" size="small" [ariaLabel]="('shapes.duplicate' | transloco) + ' ' + s.name" [disabled]="busy() || shapes().length >= max" (onClick)="duplicate(s)" />
@@ -47,14 +47,13 @@ import { ShapeEditorComponent } from './shape-editor.component';
           <label class="shape-form-name">{{ 'settings.name' | transloco }}
             <input pInputText id="shape-name" [attr.maxlength]="nameMax" [placeholder]="'shapes.name_hint' | transloco" [ngModel]="d.name" (ngModelChange)="patch({ name: $event })" /></label>
           <label>{{ 'shapes.stands' | transloco }}
-            <select id="shape-deck" (change)="patch({ deck: $any($event.target).value === 'deck' })">
-              <option value="water" [selected]="!d.deck">{{ 'shapes.in_water' | transloco }}</option>
-              <option value="deck" [selected]="d.deck">{{ 'shapes.on_deck' | transloco }}</option>
+            <select id="shape-level" (change)="patch({ level: $any($event.target).value })">
+              @for (l of levels(); track l.key) { <option [value]="l.key" [selected]="l.key === d.level">{{ l.name }}</option> }
             </select></label>
           <label>{{ 'shapes.size' | transloco }}
             <input pInputText id="shape-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [ngModel]="d.size" (ngModelChange)="resize($event)" /></label>
         </div>
-        <app-shape-editor [parts]="d.parts" (partsChange)="redraw($event)" [deck]="d.deck" />
+        <app-shape-editor [parts]="d.parts" (partsChange)="redraw($event)" [hides]="level(d).hides" />
         <div class="shape-form-actions">
           <p-button severity="secondary" [outlined]="true" [label]="'common.cancel' | transloco" (onClick)="draft.set(null)" />
           <p-button class="shape-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!ready()" (onClick)="save()" />
@@ -80,6 +79,7 @@ export class ShapesSettingsComponent extends SettingsTab {
   protected readonly nameMax = NAME_MAX;
   protected readonly sizes = SIZE;
   protected readonly shapes = computed(() => this.ctx.collection()?.marker_shapes ?? []);
+  protected readonly levels = computed(() => this.ctx.collection()?.marker_levels ?? []);
   protected readonly draft = signal<MarkerShape | null>(null);
   /** Metres for one unit of the drawing: an arm added above the head makes the shape taller, not its head smaller.
    * Null for a new drawing: it is as high as the size says. */
@@ -93,6 +93,10 @@ export class ShapesSettingsComponent extends SettingsTab {
   /** The elements and the cards that keep a shape from being deleted. */
   protected readonly usedBy = computed(() => (this.errorKey() === 'errors.shape_in_use' ? this.errorDetail().replace(/^[^:]*: /, '') : ''));
 
+  protected level(shape: MarkerShape): MarkerLevel {
+    return levelOf(this.levels(), shape);
+  }
+
   /** A swimmer is shown as in the water, with what is under it. */
   protected preview(s: MarkerShape): string[] {
     return paths(s.parts);
@@ -105,7 +109,7 @@ export class ShapesSettingsComponent extends SettingsTab {
   }
 
   protected create(): void {
-    this.edit({ key: newKey(), name: '', deck: false, size: 1, parts: [] });
+    this.edit({ key: newKey(), name: '', level: this.levels()[0]?.key ?? '', size: 1, parts: [] });
   }
 
   protected edit(shape: MarkerShape): void {
@@ -162,6 +166,6 @@ export class ShapesSettingsComponent extends SettingsTab {
   }
 }
 
-function newKey(): string {
+export function newKey(): string {
   return `s${Date.now().toString(36)}`;
 }

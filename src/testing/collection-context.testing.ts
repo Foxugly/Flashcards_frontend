@@ -12,6 +12,7 @@ export const WP_COLLECTION: CollectionOut = {
   image_guidelines: '',
   image_avoid: '',
   marker_elements: [],
+  marker_levels: [],
   marker_shapes: [],
   preset: 'water-polo',
   ai_texts: [],

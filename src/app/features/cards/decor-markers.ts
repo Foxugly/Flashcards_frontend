@@ -1,5 +1,5 @@
-import { DecorView, Marker, MarkerElement, MarkerShape, Terrain } from '../../api';
-import { shapeOf } from './shapes';
+import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
+import { levelOf, shapeOf } from './shapes';
 
 /** The server's numbers (`apps/illustrations/markers.py`, `field.py`). */
 export const TEXT_MAX = 300;
@@ -40,14 +40,15 @@ function axes(view: DecorView): { forward: Vec; right: Vec; up: Vec } {
 }
 
 type Shapes = readonly MarkerShape[];
-/** Where the markers are: the terrain of the picture, and the outlines they take. */
+/** Where the markers are: the terrain of the picture, the outlines they take and the levels where these stand. */
 export interface Land {
   terrain: Terrain;
   shapes: Shapes;
+  levels: readonly MarkerLevel[];
 }
 
 function plane(m: Marker, land: Land): number {
-  return m.z + (shapeOf(land.shapes, m.kind).deck ? land.terrain.ground.z : 0);
+  return m.z + (levelOf(land.levels, shapeOf(land.shapes, m.kind)).z ?? land.terrain.ground.z);
 }
 
 /** Where a marker's foot is in the picture; `aspect` = its width / its height. */

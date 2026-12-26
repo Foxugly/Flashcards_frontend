@@ -15,7 +15,7 @@
 export interface MarkerShape { 
     key: string;
     name: string;
-    deck: boolean;
+    level: string;
     size: number;
     parts: Array<Array<Array<number>>>;
 }

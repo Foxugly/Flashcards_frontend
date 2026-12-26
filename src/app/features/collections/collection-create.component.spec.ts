@@ -23,8 +23,13 @@ async function setup(superuser = true) {
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl('/collections/new', CollectionCreateComponent);
   const fixture = harness.fixture as ComponentFixture<unknown>;
+  const http = TestBed.inject(HttpTestingController);
+  http.expectOne((r) => r.method === 'GET').flush([
+    { slug: 'mine', role: 'owner', name: { fr: 'La mienne' }, languages: ['fr'] },
+    { slug: 'other', role: 'moderator', name: { fr: 'Autre' }, languages: ['fr'] },
+  ]);
   fixture.detectChanges();
-  return { fixture, http: TestBed.inject(HttpTestingController), router: TestBed.inject(Router) };
+  return { fixture, http, router: TestBed.inject(Router) };
 }
 
 function type(fixture: ComponentFixture<unknown>, id: string, value: string) {
@@ -54,11 +59,23 @@ describe('CollectionCreateComponent', () => {
       owner_email: 'owner@x.be',
       languages: ['fr', 'nl', 'en'],
       max_level: 3,
+      preset: 'water-polo',
       translations: { fr: { name: 'Règlement WP' }, nl: { name: 'WP-reglement' } },
     });
     req.flush({ slug: 'reglement-wp' }, { status: 201, statusText: 'Created' });
     await fixture.whenStable();
     expect(router.url).toBe('/c/reglement-wp/settings');
+  });
+
+  it('starts from the settings of an own collection', async () => {
+    const { fixture, http } = await setup();
+    const start = (fixture.nativeElement as HTMLElement).querySelector('#col-start') as HTMLSelectElement;
+    expect([...start.options].map((o) => o.textContent?.trim())).toEqual(['Neutre (autre sujet)', 'Water-polo', 'Comme « La mienne »']);
+    start.selectedIndex = 2;
+    start.dispatchEvent(new Event('change'));
+    await fillAndSubmit(fixture);
+    const { body } = http.expectOne((r) => r.method === 'POST').request;
+    expect([body.copy_from, 'preset' in body]).toEqual(['mine', false]);
   });
 
   it('shows the translated error of the API', async () => {

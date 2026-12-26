@@ -11,6 +11,7 @@ import { MarkerElement } from './marker-element';
 import { MarkerShape } from './marker-shape';
 import { Terrain } from './terrain';
 import { NameText } from './name-text';
+import { MarkerLevel } from './marker-level';
 import { PresetEnum } from './preset-enum';
 
 
@@ -22,6 +23,7 @@ export interface PatchedCollectionPatch {
     image_guidelines?: string;
     image_avoid?: string;
     marker_elements?: Array<MarkerElement>;
+    marker_levels?: Array<MarkerLevel>;
     marker_shapes?: Array<MarkerShape>;
     preset?: PresetEnum;
     terrain?: Terrain | null;

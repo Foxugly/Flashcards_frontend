@@ -8,10 +8,12 @@ import { InputNumberModule } from '@openng/optimus-ui/inputnumber';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { CollectionCreate, CollectionsService, LanguagesEnum } from '../../api';
+import { CollectionCreate, CollectionOut, CollectionsService, LanguagesEnum, PresetEnum } from '../../api';
 import { AVAILABLE_LANGUAGES } from '../../core/i18n/available-languages';
+import { LanguageService } from '../../core/i18n/language.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { pickLang } from '../../shared/i18n/pick-lang';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 
 /** Superadmin: a new collection, its owner (a confirmed account) and its languages. */
@@ -20,11 +22,15 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputNumberModule, InputTextModule, MessageModule, PageHeaderComponent],
   templateUrl: './collection-create.component.html',
+  styles: `
+    select { padding: .5rem; font: inherit; color: inherit; background: var(--p-content-background); border: 1px solid var(--p-content-border-color); border-radius: .4rem; max-width: 100%; }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CollectionCreateComponent {
   private readonly api = inject(CollectionsService);
   private readonly router = inject(Router);
+  private readonly lang = inject(LanguageService);
   private readonly auth = inject(AuthService);
   protected readonly isSuperuser = computed(() => !!this.auth.user()?.is_superuser);
   protected readonly languages = AVAILABLE_LANGUAGES;
@@ -33,6 +39,8 @@ export class CollectionCreateComponent {
     slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
     code_prefix: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{1,10}$/)]],
     owner_email: ['', [Validators.email]],
+    /** A preset, or `/` and the slug of an own collection. */
+    start: ['water-polo'],
     max_level: [3, [Validators.required, Validators.min(1), Validators.max(10)]],
     lang_fr: [true],
     lang_nl: [true],
@@ -41,8 +49,23 @@ export class CollectionCreateComponent {
     name_nl: [''],
     name_en: [''],
   });
+  protected readonly presets = Object.values(PresetEnum);
+  /** Own collections, whose illustration settings can be the starting point. */
+  protected readonly models = signal<CollectionOut[]>([]);
   protected readonly loading = signal(false);
   protected readonly errorKey = signal<string | null>(null);
+
+  constructor() {
+    this.api.collectionsList().subscribe({
+      next: (all) => this.models.set(all.filter((c) => c.role === 'owner')),
+      // Without them, the presets are enough.
+      error: () => undefined,
+    });
+  }
+
+  protected nameOf(c: CollectionOut): string {
+    return pickLang(c.name, this.lang.activeLang(), c.languages[0] ?? 'fr') || c.slug;
+  }
 
   protected submit(): void {
     if (this.form.invalid || this.loading()) {
@@ -63,6 +86,7 @@ export class CollectionCreateComponent {
       ...(this.isSuperuser() && v.owner_email ? { owner_email: v.owner_email } : {}),
       languages: languages as LanguagesEnum[],
       max_level: v.max_level,
+      ...(this.models().some((c) => `/${c.slug}` === v.start) ? { copy_from: v.start.slice(1) } : { preset: v.start as PresetEnum }),
       translations,
     };
     this.loading.set(true);

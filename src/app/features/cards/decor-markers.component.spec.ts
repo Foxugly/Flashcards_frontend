@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DecorView, Marker } from '../../api';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
-import { SHAPES } from '../../../testing/shapes.testing';
+import { LEVELS, SHAPES } from '../../../testing/shapes.testing';
 import { WATER_POLO } from '../../../testing/water-polo-terrain.testing';
 import { added, dragged, incomplete, outside, project } from './decor-markers';
 import { DecorMarkersComponent } from './decor-markers.component';
@@ -10,7 +10,7 @@ import { DecorMarkersComponent } from './decor-markers.component';
 const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5, target_z: -1.1, zoom: 1.1 };
 /** The backdrop half under water. */
 const SPLIT: DecorView = { x: 8.2, y: 8, z: 0.12, target_x: 0, target_y: 10.8, target_z: -0.05, zoom: 0.6 };
-const LAND = { terrain: WATER_POLO, shapes: SHAPES };
+const LAND = { terrain: WATER_POLO, shapes: SHAPES, levels: LEVELS };
 const ASPECT = 2752 / 1536;
 const SWIMMER = { name: 'Joueur', kind: 'water', size: 0.38, text: 'joueur, bonnet bleu' };
 const PANEL = { name: 'Panneau', kind: 'object', size: 1.1, text: '' };
@@ -26,6 +26,12 @@ describe('decor markers maths', () => {
     expect([a.x, a.y, a.metre].map((n) => +n.toFixed(5))).toEqual([0.75513, 0.54234, 0.0433]);
     const n = project(VIEW, ASPECT, marker('N', { kind: 'standing', x: 17.4, y: 22.4 }), LAND);
     expect([n.x, n.y, n.metre].map((v) => +v.toFixed(5))).toEqual([0.5452, 0.92148, 0.0884]);
+  });
+
+  it('stands at the height of its level, which hides what is below it or not', () => {
+    const onStage = (z: number, hides: boolean) => ({ ...LAND, levels: [{ key: 'water', name: 'Podium', z, hides }] });
+    const m = { ref: 'A', kind: 'water', x: VIEW.target_x, y: VIEW.target_y, z: 0, text: 'x' };
+    expect(project(VIEW, ASPECT, m, onStage(1, true)).y).toBeLessThan(project(VIEW, ASPECT, m, onStage(0, true)).y);
   });
 
   it('follows the pointer, on the water, on the deck and in the air', () => {
@@ -73,6 +79,7 @@ function setup(markers: Marker[] = []) {
   fixture.componentRef.setInput('url', 'http://api.test/media/d.jpg');
   fixture.componentRef.setInput('view', VIEW);
   fixture.componentRef.setInput('elements', [SWIMMER, PANEL]);
+  fixture.componentRef.setInput('levels', LEVELS);
   fixture.componentRef.setInput('shapes', SHAPES);
   fixture.componentRef.setInput('terrain', WATER_POLO);
   set(markers);

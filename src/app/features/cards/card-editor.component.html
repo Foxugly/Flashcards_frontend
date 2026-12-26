@@ -36,7 +36,7 @@
       <p-select inputId="image-prompt-decor" name="image_prompt_decor" [options]="decorOptions()" optionLabel="label" optionValue="value" [showClear]="true" [placeholder]="'cards.decor_none' | transloco" [(ngModel)]="decorDraft" appendTo="body" />
       @if (draftDecor(); as d) {
         @if (d.image_url && d.image_view) {
-          <app-decor-markers [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? ctx.collection()!.terrain" [markers]="markersDraft()" [elements]="ctx.collection()?.marker_elements ?? []" [shapes]="ctx.collection()?.marker_shapes ?? []" (markersChange)="markersDraft.set($event)" />
+          <app-decor-markers [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? ctx.collection()!.terrain" [markers]="markersDraft()" [elements]="ctx.collection()?.marker_elements ?? []" [shapes]="ctx.collection()?.marker_shapes ?? []" [levels]="ctx.collection()?.marker_levels ?? []" (markersChange)="markersDraft.set($event)" />
         } @else if (d.image_url) {
           <img class="image-prompt-decor" [src]="d.image_url" alt="" />
         }
