@@ -6,7 +6,7 @@ export const TEXT_MAX = 300;
 const NEAR = 0.4;
 export const HEIGHT = [-1.8, 3] as const;
 /** Metres from the foot (or the water) to the top. */
-export const SIZE = [0.05, 3] as const;
+export const SIZE = [0.05, 20] as const;
 export const NAME_MAX = 60;
 export const ELEMENTS_MAX = 40;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -73,7 +73,7 @@ export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, 
   } else {
     const climb = (0.5 - (from.y + dy)) / aspect / view.zoom;
     depth = drop / (forward[2] + up[2] * climb);
-    if (!(depth > NEAR && depth < 90)) return m;
+    if (!(depth > NEAR && depth < farthest(land.terrain))) return m;
   }
   // `right` is level: only `forward` and `up` bring it to the height of its plane.
   const climbed = (drop - forward[2] * depth) / up[2];
@@ -112,6 +112,16 @@ export function outside(view: DecorView, aspect: number, m: Marker, land: Land):
 /** What the server would refuse to draw. */
 export function incomplete(view: DecorView, aspect: number, markers: readonly Marker[], land: Land): boolean {
   return markers.some((m) => !m.text.trim() || outside(view, aspect, m, land));
+}
+
+/** Beyond, up in the picture no longer says how far. */
+function farthest({ hall: { low, high } }: Terrain): number {
+  return Math.max(90, 2 * Math.hypot(high[0] - low[0], high[1] - low[1]));
+}
+
+/** Seen straight from above: a flat picture, where a height above the ground does not show. */
+export function isFlat(view: DecorView): boolean {
+  return view.z - view.target_z > 100 * Math.hypot(view.target_x - view.x, view.target_y - view.y);
 }
 
 /** Half under water: the whole body of a swimmer shows. */

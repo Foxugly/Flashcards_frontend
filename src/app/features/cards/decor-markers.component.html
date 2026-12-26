@@ -51,12 +51,14 @@
         <p-button class="mk-remove" icon="pi pi-trash" severity="danger" [text]="true" size="small" [ariaLabel]="('common.remove' | transloco) + ' ' + m.ref" (onClick)="remove(m.ref)" />
         @if (selected() === m.ref) {
           <div class="mk-sliders">
+            @if (!flat()) {
             <label class="mk-height">{{ 'markers.height' | transloco }}
               <input type="range" [min]="height[0]" [max]="height[1]" step="0.1" [value]="m.z" (input)="change(m.ref, { z: +$any($event.target).value })" />
               <output>{{ m.z }} m</output>
             </label>
+            }
             <label class="mk-size">{{ 'markers.size' | transloco }}
-              <input type="range" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [value]="sizeOf(m)" (input)="change(m.ref, { size: +$any($event.target).value })" />
+              <input type="range" [min]="sizes[0]" [max]="sizeMax(m)" step="0.01" [value]="sizeOf(m)" (input)="change(m.ref, { size: +$any($event.target).value })" />
               <output>{{ sizeOf(m) }} m</output>
             </label>
           </div>

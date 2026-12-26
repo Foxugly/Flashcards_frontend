@@ -5,7 +5,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
-import { HEIGHT, Land, SIZE, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, dragged, isFlat, isSplit, outside, project, sizeOf } from './decor-markers';
 import { levelOf, paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
@@ -67,6 +67,7 @@ export class DecorMarkersComponent {
   protected readonly selected = signal<string | null>(null);
   private readonly land = computed<Land>(() => ({ terrain: this.terrain(), shapes: this.shapes(), levels: this.levels() }));
   protected readonly split = computed(() => isSplit(this.view(), this.terrain()));
+  protected readonly flat = computed(() => isFlat(this.view()));
   protected readonly canPaste = signal(readClipboard() !== null);
   /** Far to near, the letters never on top of each other (like the server's picture). */
   protected readonly figures = computed<Figure[]>(() => {
@@ -110,6 +111,11 @@ export class DecorMarkersComponent {
 
   protected sizeOf(m: Marker): number {
     return sizeOf(m, this.shapes());
+  }
+
+  /** A slider that stays precise: up to 3 m, or twice the usual height of a tall shape. */
+  protected sizeMax(m: Marker): number {
+    return Math.min(SIZE[1], Math.max(3, 2 * shapeOf(this.shapes(), m.kind).size, this.sizeOf(m)));
   }
 
   protected add(element: MarkerElement): void {

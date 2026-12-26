@@ -85,7 +85,7 @@
       }
     </div>
     @if (d.base_url; as url) {
-      <figure><img class="decor-preview" [src]="url" [alt]="'decors.base' | transloco" /><figcaption>{{ 'decors.base_hint' | transloco }}</figcaption></figure>
+      <app-photo-marks [url]="url" [marks]="marks()" (marksChange)="marks.set($event)" />
     } @else if (viewOpen() && view()) {
       <app-decor-viewpoint [view]="view()!" [terrain]="ctx.collection()!.terrain" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
     }
@@ -94,6 +94,9 @@
       <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [outlined]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
       <p-button class="decor-save" icon="pi pi-save" size="small" [label]="'common.save' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
       <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
+      @if (d.base_url) {
+        <p-button class="decor-base-use" icon="pi pi-image" severity="secondary" [outlined]="true" size="small" [label]="'photo.use' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="useBase()" />
+      }
       @if (shown() && !shown()!.current) {
         <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: shown()!.number }" [disabled]="busy()" (onClick)="validate()" />
       }

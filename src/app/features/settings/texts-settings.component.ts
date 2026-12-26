@@ -14,7 +14,7 @@ const PRESETS = Object.values(PresetEnum);
 const GROUPS: readonly { key: string; texts: readonly string[] }[] = [
   { key: 'who', texts: ['audience'] },
   { key: 'scene', texts: ['on_decor', 'keep_lines', 'markers', 'marked_scene', 'scale', 'only_the_scene', 'retouch'] },
-  { key: 'decor', texts: ['decor', 'decor_empty'] },
+  { key: 'decor', texts: ['decor', 'decor_photo', 'decor_empty'] },
   { key: 'plan', texts: ['plan_generation', 'plan_retouch'] },
   { key: 'checks', texts: ['image_check_look', 'image_check', 'image_check_fine', 'scene_check', 'card_check'] },
 ];

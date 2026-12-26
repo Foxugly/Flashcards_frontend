@@ -53,6 +53,7 @@ model/email.ts
 model/image-problem.ts
 model/kind-enum.ts
 model/label-text.ts
+model/landmarks.ts
 model/languages-enum.ts
 model/login-response.ts
 model/login.ts
@@ -77,11 +78,12 @@ model/patched-account-limit.ts
 model/patched-card-in.ts
 model/patched-category-in.ts
 model/patched-collection-patch.ts
-model/patched-decor-in.ts
+model/patched-decor-patch.ts
 model/patched-document-patch.ts
 model/patched-status-in.ts
 model/patched-transition-in.ts
 model/patched-user.ts
+model/place.ts
 model/preset-enum.ts
 model/refresh-request.ts
 model/register.ts
