@@ -164,7 +164,7 @@
     "invalid_number": "Un numéro de carte commence à 1.",
     "ai_not_configured": "La traduction par Claude n'est pas configurée sur ce serveur.",
     "ai_unavailable": "Claude ne répond pas pour le moment. Réessayez dans un instant.",
-    "ai_refused": "Claude a refusé de traduire cette carte.",
+    "ai_refused": "Claude a refusé de traduire ce texte.",
     "ai_bad_output": "La traduction reçue est incomplète. Réessayez.",
     "invalid_image_prompt": "La scène à illustrer est trop longue (4000 caractères maximum).",
     "invalid_image_guidelines": "Les consignes d'illustration sont trop longues (12000 caractères maximum).",
@@ -364,6 +364,8 @@
     }
   },
   "settings": {
+    "categories_translate": "Traduire les noms manquants avec Claude depuis {{from}}",
+    "categories_translate_hint": "Les noms déjà écrits ne changent pas. Chaque nom reste modifiable ensuite.",
     "saved": "Enregistré",
     "tab_members": "Membres",
     "tab_categories": "Catégories",

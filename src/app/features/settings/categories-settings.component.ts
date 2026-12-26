@@ -1,11 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { forkJoin } from 'rxjs';
+import { finalize, forkJoin } from 'rxjs';
 
 import { CategoryOut } from '../../api';
 import { SettingsTab } from './settings-base';
@@ -16,6 +16,12 @@ import { SettingsTab } from './settings-base';
   imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
+    @if (incomplete()) {
+      <div class="settings-translate">
+        <p-button class="category-translate" icon="pi pi-sparkles" severity="help" [outlined]="true" size="small" [label]="'settings.categories_translate' | transloco: { from: reference().toUpperCase() }" [loading]="translating()" [disabled]="busy()" (onClick)="translate()" />
+        <small>{{ 'settings.categories_translate_hint' | transloco }}</small>
+      </div>
+    }
     <table class="settings-table">
       <thead>
         <tr>
@@ -58,6 +64,20 @@ import { SettingsTab } from './settings-base';
 })
 export class CategoriesSettingsComponent extends SettingsTab {
   protected draft: Record<string, string> = {};
+  protected readonly translating = signal(false);
+  protected readonly reference = computed(() => this.ctx.referenceLanguage());
+  /** A category has its reference name but not all the others. */
+  protected readonly incomplete = computed(() =>
+    this.ctx.categories().some((c) => c.name[this.reference()] && this.ctx.languages().some((l) => !c.name[l])),
+  );
+
+  /** Claude fills the empty names only; the server saves them. */
+  protected translate(): void {
+    this.translating.set(true);
+    this.run(
+      this.api.categoriesTranslate({ slug: this.ctx.slug() }).pipe(finalize(() => this.translating.set(false))),
+    );
+  }
 
   protected add(): void {
     const translations: Record<string, { name: string }> = {};
