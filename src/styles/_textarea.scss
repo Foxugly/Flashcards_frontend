@@ -1,0 +1,17 @@
+/* Text fields grow with their text through CSS alone. Never `[autoResize]`: it shrinks
+   the field at every keystroke to measure it, and the dialog (or the page) around a long
+   text jumps back up. `rows` stays the minimum height; a field with other `rows` (the
+   reference documents) keeps its height and scrolls, as does a browser without
+   `field-sizing`. */
+textarea.p-textarea {
+  resize: vertical;
+}
+
+@supports (field-sizing: content) {
+  @each $rows in 2, 3, 6, 10 {
+    textarea.p-textarea[rows='#{$rows}'] {
+      field-sizing: content;
+      min-height: calc(#{$rows} * 1lh + 1.1rem);
+    }
+  }
+}

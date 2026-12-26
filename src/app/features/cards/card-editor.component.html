@@ -36,7 +36,7 @@
       <p-select inputId="image-prompt-decor" name="image_prompt_decor" [options]="decorOptions()" optionLabel="label" optionValue="value" [showClear]="true" [placeholder]="'cards.decor_none' | transloco" [(ngModel)]="decorDraft" appendTo="body" />
       @if (draftDecor()?.image_url; as url) { <img class="image-prompt-decor" [src]="url" alt="" /> }
       <label for="image-prompt-draft">{{ 'cards.image_prompt' | transloco }}</label>
-      <textarea pTextarea id="image-prompt-draft" class="image-prompt-draft" name="image_prompt_draft" rows="10" [autoResize]="true" [(ngModel)]="promptDraft" maxlength="4000"></textarea>
+      <textarea pTextarea id="image-prompt-draft" class="image-prompt-draft" name="image_prompt_draft" rows="10" [(ngModel)]="promptDraft" maxlength="4000"></textarea>
       <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
     </div>
     <div class="image-prompt-dialog__actions">
@@ -194,7 +194,7 @@
         @if (!card()) {
           <div class="form-field card-image-prompt">
             <label for="card-image-prompt">{{ 'cards.image_prompt' | transloco }}</label>
-            <textarea pTextarea id="card-image-prompt" name="image_prompt" rows="3" [autoResize]="true" [(ngModel)]="model.image_prompt" (ngModelChange)="touched()" maxlength="4000"></textarea>
+            <textarea pTextarea id="card-image-prompt" name="image_prompt" rows="3" [(ngModel)]="model.image_prompt" (ngModelChange)="touched()" maxlength="4000"></textarea>
             <small class="meta-hint">{{ 'cards.image_prompt_hint' | transloco }}</small>
           </div>
         }
@@ -206,7 +206,7 @@
         </div>
         <div class="form-field">
           <label [for]="'card-content-' + targetLang()">{{ 'cards.content' | transloco }}</label>
-          <textarea pTextarea [id]="'card-content-' + targetLang()" [name]="'content-' + targetLang()" rows="3" [autoResize]="true" [(ngModel)]="t.content" (ngModelChange)="touched()"></textarea>
+          <textarea pTextarea [id]="'card-content-' + targetLang()" [name]="'content-' + targetLang()" rows="3" [(ngModel)]="t.content" (ngModelChange)="touched()"></textarea>
           @if (refText('content'); as r) { <small class="ref-hint">{{ r }}</small> }
         </div>
 
@@ -237,7 +237,7 @@
         <h2 class="card-section__title">{{ 'cards.preview_back' | transloco }}</h2>
         <div class="form-field">
           <label [for]="'card-explanation-' + targetLang()">{{ 'cards.explanation' | transloco }}</label>
-          <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="3" [autoResize]="true" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>
+          <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="3" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>
           @if (refText('explanation'); as r) { <small class="ref-hint">{{ r }}</small> }
         </div>
       </section>
