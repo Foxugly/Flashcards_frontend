@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MarkerElement } from './marker-element';
 import { NameText } from './name-text';
 
 
@@ -17,6 +18,7 @@ export interface PatchedCollectionPatch {
     code_prefix?: string;
     image_guidelines?: string;
     image_avoid?: string;
+    marker_elements?: Array<MarkerElement>;
     translations?: { [key: string]: NameText; };
 }
 

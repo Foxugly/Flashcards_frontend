@@ -198,7 +198,8 @@
     "decor_not_ready": "Dit decor heeft nog geen goedgekeurde afbeelding (Configuratie → Decors).",
     "invalid_markers": "De markeringen zijn niet geldig.",
     "markers_incomplete": "Een markering heeft geen uitleg of valt buiten het beeld: pas ze aan in de illustratieprompt.",
-    "markers_need_view": "Markeringen hebben een decor met een gezichtspunt nodig."
+    "markers_need_view": "Markeringen hebben een decor met een gezichtspunt nodig.",
+    "invalid_marker_elements": "Een element is niet geldig: het heeft een naam nodig en een grootte van 0,05 tot 3 m."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -412,7 +413,8 @@
     "image_plan_format": "Het plan moet een JPEG-, PNG- of WebP-afbeelding zijn.",
     "image_plan_remove_confirm": "Het referentieplan verwijderen? De volgende illustraties worden zonder dit plan gemaakt.",
     "tab_documents": "Referentiedocumenten",
-    "tab_decors": "Decors"
+    "tab_decors": "Decors",
+    "tab_elements": "Elementen"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -548,6 +550,16 @@
     "bring_back": "Terug in beeld zetten",
     "unexplained": "Schrijf wat het is, anders wordt het genereren geweigerd.",
     "copy": "Markeringen kopiëren",
-    "paste": "Markeringen plakken"
+    "paste": "Markeringen plakken",
+    "size": "Grootte",
+    "no_element": "Geen elementen om te plaatsen: maak ze in Configuratie → Elementen."
+  },
+  "elements": {
+    "hint": "Wat je in de kaarteditor op een decor kunt plaatsen. Een wijziging hier geldt voor nieuwe plaatsingen; bestaande kaarten veranderen niet.",
+    "size": "Grootte (m)",
+    "text": "Vooraf ingevulde tekst",
+    "name_hint": "Bv.: Klok",
+    "text_hint": "Bv.: chronometer op de tafel",
+    "delete_confirm": "Dit element verwijderen? De kaarten die het gebruiken, behouden hun markeringen."
   }
 }

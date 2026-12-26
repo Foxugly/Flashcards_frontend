@@ -19,6 +19,7 @@ export interface Marker {
     x: number;
     y: number;
     z: number;
+    size?: number;
     text: string;
 }
 

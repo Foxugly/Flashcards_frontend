@@ -6,6 +6,7 @@ import { ConfirmationService } from '@openng/optimus-ui/api';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { CollectionContext } from '../../core/api/collection-context';
 import { loadedContext } from '../../../testing/collection-context.testing';
 import { CardEditorComponent } from './card-editor.component';
 
@@ -503,6 +504,7 @@ describe('CardEditorComponent — illustrations', () => {
     };
     http.expectOne(IMAGES).flush([]);
     const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
+    TestBed.inject(CollectionContext).collection.update((c) => ({ ...c!, marker_elements: [{ name: 'Joueur', kind: 'water', size: 0.38, text: '' }] as never }));
     button(fixture, '.open-image-prompt').click();
     const view = { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 };
     http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([

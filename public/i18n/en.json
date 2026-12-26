@@ -198,7 +198,8 @@
     "decor_not_ready": "This decor has no validated image yet (Settings → Decors).",
     "invalid_markers": "The markers are not valid.",
     "markers_incomplete": "A marker is not explained or is outside the picture: fix it in the illustration prompt.",
-    "markers_need_view": "Markers need a decor made from a viewpoint."
+    "markers_need_view": "Markers need a decor made from a viewpoint.",
+    "invalid_marker_elements": "An element is not valid: it needs a name and a size from 0.05 to 3 m."
   },
   "account": {
     "register_title": "Create an account",
@@ -412,7 +413,8 @@
     "image_plan_format": "The plan must be a JPEG, PNG or WebP image.",
     "image_plan_remove_confirm": "Remove the reference plan? The next illustrations will be generated without it.",
     "tab_documents": "Reference documents",
-    "tab_decors": "Decors"
+    "tab_decors": "Decors",
+    "tab_elements": "Elements"
   },
   "profile": {
     "change_password": "Change password",
@@ -548,6 +550,16 @@
     "bring_back": "Bring back into the picture",
     "unexplained": "Write what it is, otherwise generating is refused.",
     "copy": "Copy the markers",
-    "paste": "Paste the markers"
+    "paste": "Paste the markers",
+    "size": "Size",
+    "no_element": "Nothing to place: create elements in Settings → Elements."
+  },
+  "elements": {
+    "hint": "What you can place on a decor in the card editor. A change here serves the next placements; existing cards do not change.",
+    "size": "Size (m)",
+    "text": "Ready-made text",
+    "name_hint": "E.g. Clock",
+    "text_hint": "E.g. stopwatch on the table",
+    "delete_confirm": "Delete this element? The cards that use it keep their markers."
   }
 }

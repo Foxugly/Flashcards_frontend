@@ -1,4 +1,4 @@
-import { DecorView, KindEnum, Marker } from '../../api';
+import { DecorView, KindEnum, Marker, MarkerElement } from '../../api';
 
 /** The server's numbers (`apps/illustrations/markers.py`, `field.py`). */
 export const TEXT_MAX = 300;
@@ -7,6 +7,11 @@ const NEAR = 0.4;
 const LIMITS = { x: [-14, 39], y: [-12, 34] } as const;
 export const HEIGHT = [-1.8, 3] as const;
 export const KINDS = [KindEnum.Water, KindEnum.Standing, KindEnum.Seated, KindEnum.Object] as const;
+/** Metres from the foot (or the water) to the top, unless the marker says otherwise. */
+export const SIZES: Record<KindEnum, number> = { water: 0.38, standing: 1.8, seated: 1.33, object: 0.22 };
+export const SIZE = [0.05, 3] as const;
+export const NAME_MAX = 60;
+export const ELEMENTS_MAX = 40;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** Below this height above its plane, up and down in the picture say too little about the distance. */
 const FLAT = 1;
@@ -72,17 +77,21 @@ export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, 
 }
 
 /** A new marker near the middle of the picture, with the first free letter; null after Z. */
-export function added(view: DecorView, aspect: number, markers: readonly Marker[], kind: KindEnum): Marker | null {
+export function added(view: DecorView, aspect: number, markers: readonly Marker[], element: Omit<MarkerElement, 'name'>): Marker | null {
   const ref = [...LETTERS].find((l) => !markers.some((m) => m.ref === l));
   if (!ref) return null;
   // Each next one a little aside: they do not hide each other.
   const n = markers.length;
   const x = 0.5 + (((n * 3) % 7) - 3) * 0.08;
   const y = 0.6 + ((n % 3) - 1) * 0.08;
-  const start: Marker = { ref, kind, x: view.target_x, y: view.target_y, z: 0, text: '' };
+  const start: Marker = { ref, kind: element.kind, x: view.target_x, y: view.target_y, z: 0, size: element.size, text: element.text };
   const from = project(view, aspect, start);
   const flat = Math.abs(plane(start) - view.z) < FLAT;
   return dragged(view, aspect, start, x - from.x, flat ? 0 : y - from.y);
+}
+
+export function sizeOf(m: Marker): number {
+  return m.size ?? SIZES[m.kind];
 }
 
 export function outside(view: DecorView, aspect: number, m: Marker): boolean {

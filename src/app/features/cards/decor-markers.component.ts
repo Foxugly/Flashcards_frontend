@@ -4,8 +4,8 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
-import { DecorView, KindEnum, Marker } from '../../api';
-import { HEIGHT, KINDS, TEXT_MAX, added, dragged, isSplit, outside, project } from './decor-markers';
+import { DecorView, KindEnum, Marker, MarkerElement } from '../../api';
+import { HEIGHT, KINDS, SIZE, SIZES, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
 
 const CLIPBOARD = 'flashcards.markers';
 /** Units of the drawing over the picture. */
@@ -17,14 +17,15 @@ const ARROWS: Record<string, readonly [number, number]> = {
   ArrowUp: [0, -0.01],
   ArrowDown: [0, 0.01],
 };
-/** Top of each figure, in metres above its foot. */
-const TOPS: Record<KindEnum, number> = { water: 0.38, standing: 1.8, seated: 1.33, object: 0.22 };
 
 interface Figure {
   marker: Marker;
   x: number;
   y: number;
-  metre: number;
+  /** One metre of the usual figure of its kind. */
+  scale: number;
+  /** From its foot down to the water, in the same metres. */
+  raised: number;
   top: number;
   labelX: number;
   labelY: number;
@@ -46,10 +47,14 @@ export class DecorMarkersComponent {
   readonly url = input.required<string>();
   readonly view = input.required<DecorView>();
   readonly markers = input.required<Marker[]>();
+  /** What the collection offers to place. */
+  readonly elements = input<MarkerElement[]>([]);
   readonly markersChange = output<Marker[]>();
 
   protected readonly kinds = KINDS;
   protected readonly height = HEIGHT;
+  protected readonly sizes = SIZE;
+  protected readonly sizeOf = sizeOf;
   protected readonly textMax = TEXT_MAX;
   protected readonly width = WIDTH;
   protected readonly disc = DISC;
@@ -68,7 +73,9 @@ export class DecorMarkersComponent {
         const s = project(this.view(), this.aspect(), marker);
         const metre = s.metre * WIDTH;
         const y = s.y * height;
-        return { marker, x: s.x * WIDTH, y, metre, depth: s.depth, top: y - TOPS[marker.kind] * metre, labelX: 0, labelY: 0 };
+        const enlarged = sizeOf(marker) / SIZES[marker.kind];
+        const raised = Math.max(marker.z, 0) / enlarged;
+        return { marker, x: s.x * WIDTH, y, scale: metre * enlarged, raised, depth: s.depth, top: y - sizeOf(marker) * metre, labelX: 0, labelY: 0 };
       });
     const taken: Figure[] = [];
     for (const f of [...figures].sort((a, b) => a.top - b.top)) {
@@ -94,8 +101,8 @@ export class DecorMarkersComponent {
     return outside(this.view(), this.aspect(), m);
   }
 
-  protected add(kind: KindEnum): void {
-    const marker = added(this.view(), this.aspect(), this.markers(), kind);
+  protected add(element: MarkerElement): void {
+    const marker = added(this.view(), this.aspect(), this.markers(), element);
     if (!marker) return;
     this.markersChange.emit([...this.markers(), marker]);
     this.selected.set(marker.ref);
@@ -105,6 +112,11 @@ export class DecorMarkersComponent {
     this.markersChange.emit(this.markers().map((m) => (m.ref === ref ? { ...m, ...over } : m)));
   }
 
+  /** Another shape starts at its usual size. */
+  protected setKind(ref: string, kind: KindEnum): void {
+    this.change(ref, { kind, size: SIZES[kind] });
+  }
+
   protected remove(ref: string): void {
     this.markersChange.emit(this.markers().filter((m) => m.ref !== ref));
   }
@@ -112,7 +124,7 @@ export class DecorMarkersComponent {
   /** Back into the picture (another decor, another viewpoint). */
   protected bringBack(m: Marker): void {
     const others = this.markers().filter((o) => o.ref !== m.ref);
-    const spot = added(this.view(), this.aspect(), others, m.kind);
+    const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: sizeOf(m), text: m.text });
     if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0 });
   }
 

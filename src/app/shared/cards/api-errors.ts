@@ -66,6 +66,7 @@ export const API_ERROR_CODES = [
   'image_ai_unavailable',
   'image_scene_missing',
   'invalid_markers',
+  'invalid_marker_elements',
   'markers_incomplete',
   'markers_need_view',
   'image_running',

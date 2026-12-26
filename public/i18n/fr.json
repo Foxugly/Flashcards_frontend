@@ -198,7 +198,8 @@
     "decor_not_ready": "Ce décor n'a pas encore d'image validée (Configuration → Décors).",
     "invalid_markers": "Les repères ne sont pas valides.",
     "markers_incomplete": "Un repère n'est pas expliqué ou sort du cadre : corrige-le dans « Prompt d'illustration ».",
-    "markers_need_view": "Les repères ont besoin d'un décor créé avec un point de vue."
+    "markers_need_view": "Les repères ont besoin d'un décor créé avec un point de vue.",
+    "invalid_marker_elements": "Un élément n'est pas valide : il lui faut un nom et une taille de 0,05 à 3 m."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -412,7 +413,8 @@
     "image_plan_format": "Le plan doit être une image JPEG, PNG ou WebP.",
     "image_plan_remove_confirm": "Retirer le plan de référence ? Les prochaines illustrations seront générées sans lui.",
     "tab_documents": "Documents de référence",
-    "tab_decors": "Décors"
+    "tab_decors": "Décors",
+    "tab_elements": "Éléments"
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -548,6 +550,16 @@
     "bring_back": "Remettre dans l'image",
     "unexplained": "Écris ce que c'est, sinon la génération est refusée.",
     "copy": "Copier les repères",
-    "paste": "Coller les repères"
+    "paste": "Coller les repères",
+    "size": "Taille",
+    "no_element": "Aucun élément à placer : crée-les dans Configuration → Éléments."
+  },
+  "elements": {
+    "hint": "Ce que tu peux placer sur un décor dans l'éditeur de carte. Un changement ici sert aux prochains placements ; les cartes déjà faites ne changent pas.",
+    "size": "Taille (m)",
+    "text": "Texte prérempli",
+    "name_hint": "Ex. : Chrono",
+    "text_hint": "Ex. : chronomètre posé sur la table",
+    "delete_confirm": "Supprimer cet élément ? Les cartes qui l'utilisent gardent leurs repères."
   }
 }

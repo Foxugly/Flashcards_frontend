@@ -38,6 +38,7 @@ export * from './languages-enum';
 export * from './login';
 export * from './login-response';
 export * from './marker';
+export * from './marker-element';
 export * from './me-response';
 export * from './member-out';
 export * from './membership';

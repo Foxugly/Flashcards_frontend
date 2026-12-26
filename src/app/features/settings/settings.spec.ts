@@ -10,6 +10,7 @@ import { API, featureTestProviders } from '../../../testing/feature-test.testing
 import { loadedContext } from '../../../testing/collection-context.testing';
 import { CategoriesSettingsComponent } from './categories-settings.component';
 import { DocumentsSettingsComponent } from './documents-settings.component';
+import { ElementsSettingsComponent } from './elements-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { SettingsComponent } from './settings.component';
@@ -58,7 +59,7 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has six tabs, the active one taken from ?tab=', async () => {
+  it('has seven tabs, the active one taken from ?tab=', async () => {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
@@ -74,7 +75,7 @@ describe('SettingsComponent', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors']);
+    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors', 'Éléments']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
   });
@@ -250,6 +251,43 @@ describe('CategoriesSettingsComponent', () => {
     req.flush(...bad('ai_unavailable'));
     await settle(fixture);
     expect(el(fixture).textContent).toContain('Claude ne répond pas');
+  });
+});
+
+describe('ElementsSettingsComponent', () => {
+  it('adds, changes and deletes what can be placed', async () => {
+    const { fixture, http } = await setup(ElementsSettingsComponent);
+    const ctx = TestBed.inject(CollectionContext);
+    const player = { name: 'Joueur', kind: 'water', size: 0.38, text: 'joueur' };
+    ctx.collection.update((c) => ({ ...c!, marker_elements: [player] as never }));
+    await settle(fixture);
+    const sent = async (list: unknown[]) => {
+      const req = http.expectOne(`${BASE}/`);
+      expect(req.request.body).toEqual({ marker_elements: list });
+      req.flush({ ...ctx.collection(), marker_elements: list });
+      await settle(fixture);
+    };
+    type(fixture, '#element-new-name', 'Chrono');
+    const kind = el(fixture).querySelector('#element-new-kind') as HTMLSelectElement;
+    kind.value = 'object';
+    kind.dispatchEvent(new Event('change'));
+    click(fixture, '.element-add');
+    const clock = { name: 'Chrono', kind: 'object', size: 0.22, text: '' };
+    await sent([player, clock]);
+    const change = (css: string, value: string) => {
+      const input = el(fixture).querySelector(css) as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('change'));
+    };
+    change('.element-name', ' ');
+    change('.element-size', '50');
+    http.expectNone(`${BASE}/`); // refused here: the old values come back
+    expect((el(fixture).querySelector('.element-name') as HTMLInputElement).value).toBe('Joueur');
+    change('.element-text', 'joueur blanc');
+    await sent([{ ...player, text: 'joueur blanc' }, clock]);
+    click(fixture, '.element-delete');
+    await sent([clock]);
+    expect(el(fixture).querySelectorAll('.element-row').length).toBe(1);
   });
 });
 
