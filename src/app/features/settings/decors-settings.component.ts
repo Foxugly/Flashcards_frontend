@@ -10,24 +10,15 @@ import { Subject, Subscription, catchError, of, switchMap, timer } from 'rxjs';
 
 import { DecorOut, DecorView } from '../../api';
 import { errorCodeKey } from '../../shared/cards/api-errors';
+import { sameView } from './decor-viewpoint';
+import { DecorViewpointComponent } from './decor-viewpoint.component';
 import { SettingsTab } from './settings-base';
 
 const POLL_MS = 3000;
-const PREVIEW_MS = 350;
+const PREVIEW_MS = 200;
 const MAX_BYTES = 5 * 1024 * 1024;
 /** No SVG: the image generator does not read it. */
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-
-/** The numbers of a view, with the server's limits (`field.VIEW_LIMITS`). */
-const VIEW_FIELDS: readonly { key: keyof DecorView; min: number; max: number; step: number }[] = [
-  { key: 'x', min: -14, max: 39, step: 0.5 },
-  { key: 'y', min: -12, max: 34, step: 0.5 },
-  { key: 'z', min: 0.1, max: 60, step: 0.1 },
-  { key: 'target_x', min: -5, max: 30, step: 0.5 },
-  { key: 'target_y', min: -5, max: 25, step: 0.5 },
-  { key: 'target_z', min: -1.8, max: 3, step: 0.1 },
-  { key: 'zoom', min: 0.3, max: 3, step: 0.05 },
-];
 
 /**
  * The collection's backdrops. A card's scene is drawn on the validated image of its
@@ -36,14 +27,13 @@ const VIEW_FIELDS: readonly { key: keyof DecorView; min: number; max: number; st
 @Component({
   selector: 'app-decors-settings',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent],
   templateUrl: './decors-settings.component.html',
   styleUrl: './decors-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DecorsSettingsComponent extends SettingsTab {
   protected readonly accept = TYPES.join(',');
-  protected readonly viewFields = VIEW_FIELDS;
 
   protected readonly decors = signal<DecorOut[] | null>(null);
   protected readonly openId = signal<number | null>(null);
@@ -53,6 +43,7 @@ export class DecorsSettingsComponent extends SettingsTab {
   protected readonly view = signal<DecorView | null>(null);
   protected readonly viewOpen = signal(false);
   protected readonly preview = signal<string | null>(null);
+  protected readonly drawing = signal(false);
   protected readonly newName = signal('');
 
   protected readonly decor = computed(() => this.decors()?.find((d) => d.id === this.openId()) ?? null);
@@ -92,7 +83,10 @@ export class DecorsSettingsComponent extends SettingsTab {
           ),
         ),
       )
-      .subscribe((url) => this.preview.set(url));
+      .subscribe((url) => {
+        this.preview.set(url);
+        this.drawing.set(false);
+      });
     inject(DestroyRef).onDestroy(() => {
       drawing.unsubscribe();
       this.stopPolling();
@@ -168,18 +162,20 @@ export class DecorsSettingsComponent extends SettingsTab {
     );
   }
 
-  protected setView(key: keyof DecorView, value: string): void {
-    const view = this.view();
-    if (!view) return;
-    const next = { ...view, [key]: Number(value) };
-    this.view.set(next);
-    this.wanted$.next(next);
+  protected setView(view: DecorView): void {
+    this.view.set(view);
+    this.draw(view);
   }
 
   protected toggleView(): void {
     this.viewOpen.update((v) => !v);
     const view = this.view();
-    if (this.viewOpen() && view) this.wanted$.next(view);
+    if (this.viewOpen() && view) this.draw(view);
+  }
+
+  private draw(view: DecorView): void {
+    this.drawing.set(true);
+    this.wanted$.next(view);
   }
 
   protected uploadBase(event: Event): void {
@@ -274,9 +270,4 @@ function asDataUrl(blob: Blob): Promise<string> {
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(blob);
   });
-}
-
-function sameView(a: DecorView | null, b: DecorView | null): boolean {
-  if (!a || !b) return a === b;
-  return VIEW_FIELDS.every(({ key }) => a[key] === b[key]);
 }

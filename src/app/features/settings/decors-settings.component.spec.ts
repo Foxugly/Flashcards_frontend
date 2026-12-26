@@ -100,12 +100,12 @@ describe('DecorsSettingsComponent', () => {
     const { fixture, http } = setup();
     await open(fixture);
     press(fixture, '.decor-view-toggle');
-    vi.advanceTimersByTime(350);
+    vi.advanceTimersByTime(200);
     http.expectOne(`${LIST}preview/`).flush(new Blob(['x']));
     const zoom = root(fixture).querySelector('#view-zoom') as HTMLInputElement;
     zoom.value = '2';
     zoom.dispatchEvent(new Event('input'));
-    vi.advanceTimersByTime(350);
+    vi.advanceTimersByTime(200);
     const req = http.expectOne(`${LIST}preview/`);
     expect(req.request.body).toEqual({ ...VIEW, zoom: 2 });
     req.flush(new Blob(['y']));

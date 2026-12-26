@@ -1,0 +1,48 @@
+:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3, .75rem); }
+.vp-presets { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+.vp-preset { padding: .3rem .75rem; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 1px solid var(--p-content-border-color); border-radius: 1rem; cursor: pointer; }
+.vp-preset:hover { background: var(--p-content-hover-background); }
+.vp-preset[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: var(--accent-contrast); }
+.vp-preset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.vp-panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr)); gap: var(--space-3, .75rem); align-items: start; }
+.vp-panes figure { margin: 0; display: grid; gap: .25rem; }
+.vp-panes figcaption { font-size: .85rem; color: var(--ink-muted, var(--p-text-muted-color)); }
+.vp-screen { position: relative; aspect-ratio: 16 / 9; border-radius: .5rem; overflow: hidden; background: var(--p-content-hover-background); }
+.vp-screen img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.vp-stale { opacity: .55; }
+.vp-wait { position: absolute; top: .5rem; right: .5rem; }
+
+/* The drawing keeps its colours in dark mode, like the preview. */
+.vp-plan { width: 100%; height: auto; border-radius: .5rem; cursor: crosshair; user-select: none; }
+.vp-ground { fill: #e7e2d6; }
+.vp-water { fill: #7fd0e0; }
+.vp-field { fill: #4fb9d0; }
+.vp-red, .vp-yellow, .vp-green, .vp-white { fill: none; stroke-width: .45; }
+.vp-red { stroke: #d62828; }
+.vp-yellow { stroke: #f4c20d; }
+.vp-green { stroke: #2a9d3a; }
+.vp-white { stroke: #fff; }
+.vp-mark { fill: none; stroke: #fff; stroke-width: .12; stroke-dasharray: .6 .5; opacity: .8; }
+.vp-goal { fill: #fff; stroke: #333; stroke-width: .15; }
+.vp-bench { fill: #8d6e4a; }
+.vp-plan text { font-size: 1.5px; text-anchor: middle; fill: #4a4a4a; pointer-events: none; }
+.vp-cone { fill: #1b1a30; opacity: .16; pointer-events: none; }
+.vp-axis { stroke: #1b1a30; stroke-width: .15; stroke-dasharray: .5 .4; pointer-events: none; }
+.vp-handle { cursor: grab; outline: none; touch-action: none; }
+.vp-plan--dragging, .vp-plan--dragging .vp-handle { cursor: grabbing; }
+.vp-touch { fill: transparent; }
+.vp-handle:hover .vp-touch, .vp-handle:focus-visible .vp-touch { fill: #fff; fill-opacity: .55; }
+.vp-handle:focus-visible .vp-touch { stroke: #1b1a30; stroke-width: .25; }
+.vp-camera .vp-dot { fill: #1b1a30; stroke: #fff; stroke-width: .25; }
+.vp-camera path { fill: #fff; }
+.vp-lens { fill: #1b1a30; }
+.vp-target .vp-dot { fill: none; stroke: #c81e5b; stroke-width: .35; }
+.vp-target path { stroke: #c81e5b; stroke-width: .3; }
+
+.vp-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: var(--space-3, .75rem); }
+.vp-sliders > div { display: grid; gap: .15rem; }
+.vp-sliders label { display: flex; justify-content: space-between; font-weight: 600; }
+.vp-sliders output { font-weight: 400; }
+.vp-sliders input { width: 100%; accent-color: var(--accent); }
+.vp-ends { display: flex; justify-content: space-between; font-size: .8rem; color: var(--ink-muted, var(--p-text-muted-color)); }
