@@ -57,6 +57,7 @@ model/languages-enum.ts
 model/login-response.ts
 model/login.ts
 model/marker-element.ts
+model/marker-level.ts
 model/marker-shape.ts
 model/marker.ts
 model/me-response.ts

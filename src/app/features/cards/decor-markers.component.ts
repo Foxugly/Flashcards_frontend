@@ -4,9 +4,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
-import { DecorView, Marker, MarkerElement, MarkerShape, Terrain } from '../../api';
+import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
 import { HEIGHT, Land, SIZE, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
-import { paths, shapeOf } from './shapes';
+import { levelOf, paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
 /** Units of the drawing over the picture. */
@@ -52,6 +52,7 @@ export class DecorMarkersComponent {
   /** What the collection offers to place. */
   readonly elements = input<MarkerElement[]>([]);
   readonly shapes = input<MarkerShape[]>([]);
+  readonly levels = input<MarkerLevel[]>([]);
   /** The terrain the picture shows. */
   readonly terrain = input.required<Terrain>();
   readonly markersChange = output<Marker[]>();
@@ -64,7 +65,7 @@ export class DecorMarkersComponent {
   /** Width / height: `field.SIZE` until the picture is there. */
   protected readonly aspect = signal(2752 / 1536);
   protected readonly selected = signal<string | null>(null);
-  private readonly land = computed<Land>(() => ({ terrain: this.terrain(), shapes: this.shapes() }));
+  private readonly land = computed<Land>(() => ({ terrain: this.terrain(), shapes: this.shapes(), levels: this.levels() }));
   protected readonly split = computed(() => isSplit(this.view(), this.terrain()));
   protected readonly canPaste = signal(readClipboard() !== null);
   /** Far to near, the letters never on top of each other (like the server's picture). */
@@ -77,9 +78,10 @@ export class DecorMarkersComponent {
         const metre = s.metre * WIDTH;
         const y = s.y * height;
         const size = this.sizeOf(marker);
-        // Seen from above, the water hides what is below it.
-        const floor = this.split() ? undefined : -Math.max(marker.z, 0) / size;
-        const parts = paths(shapeOf(this.shapes(), marker.kind).parts, floor);
+        const shape = shapeOf(this.shapes(), marker.kind);
+        // Seen from above, a level like the water hides what is below it.
+        const floor = this.split() || !levelOf(this.levels(), shape).hides ? undefined : -Math.max(marker.z, 0) / size;
+        const parts = paths(shape.parts, floor);
         return { marker, x: s.x * WIDTH, y, scale: metre * size, parts, stroke: 0.03 / size, depth: s.depth, top: y - size * metre, labelX: 0, labelY: 0 };
       });
     const taken: Figure[] = [];

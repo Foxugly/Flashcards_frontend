@@ -104,6 +104,9 @@
     "code_prefix_hint": "Uppercase letters and digits, e.g. WP → WP-001.",
     "owner_email": "Owner's email address",
     "max_level": "Maximum level",
+    "start": "Starting point",
+    "start_copy": "Like “{{ name }}”",
+    "start_hint": "The texts sent to Gemini, the terrain, the levels, the shapes and the elements. Everything can be changed later.",
     "languages": "Content languages (the first is the reference)",
     "name": "Name",
     "quota": "You own {{owned}} / {{limit}} collection(s).",
@@ -129,7 +132,7 @@
     "language_not_in_collection": "The collection does not use this language.",
     "category_not_in_collection": "This category does not belong to the collection.",
     "level_out_of_range": "This level is out of range.",
-    "level_in_use": "Some cards use a higher level.",
+    "level_in_use": "This level is still used. First change:",
     "code_taken": "This code is already used.",
     "invalid_code": "Invalid code: 1 to 20 letters, digits, '.', '_' or '-'.",
     "card_archived": "This card is archived.",
@@ -202,8 +205,9 @@
     "invalid_marker_elements": "An element is not valid: it needs a name and a size from 0.05 to 3 m.",
     "invalid_marker_shapes": "A shape is not valid: it needs a name, a size from 0.05 to 3 m and a drawing above the bottom line, no wider than 20 times its height.",
     "shape_in_use": "This shape is still used. First change:",
-    "invalid_ai_texts": "A text is not valid: 6000 characters at most.",
+    "invalid_marker_levels": "A level is not valid: it needs a name and a height from -10 to 20 m.",
     "invalid_preset": "This template does not exist.",
+    "invalid_ai_texts": "A text is not valid: 6000 characters at most.",
     "invalid_terrain": "This field is not valid:",
     "terrain_locked": "Unlock the field first."
   },
@@ -574,8 +578,6 @@
     "delete_confirm": "Delete this shape?",
     "name_hint": "E.g. Raised arm",
     "stands": "Placed",
-    "in_water": "In the water",
-    "on_deck": "On the deck",
     "size": "Height (m)",
     "tools": "Drawing tools",
     "tool_select": "Move",
@@ -587,8 +589,16 @@
     "zoom_out": "Zoom out",
     "zoom_in": "Zoom in",
     "board": "Drawing of the shape",
-    "hint_water": "The line is the surface of the water: what is below only shows under water, or when the element comes out of it.",
-    "hint_deck": "The line is the ground. The name and the outline are given to Gemini."
+    "hint_hides": "The line is the height of the level: what is below it is hidden, unless seen from under the water or when the element comes out of it.",
+    "hint_open": "The line is the height of the level; what is below it stays visible."
+  },
+  "levels": {
+    "title": "Levels",
+    "hint": "The heights where shapes stand. Without a height: on the ground of the terrain (the edge of the pool).",
+    "height": "Height (m)",
+    "hides": "Hides what is below it",
+    "name_hint": "E.g.: Stage",
+    "delete_confirm": "Delete this level?"
   },
   "texts": {
     "hint": "The fixed texts sent to Gemini and Claude. They come from a template; you can change each one, and go back to the template at any time.",

@@ -104,6 +104,9 @@
     "code_prefix_hint": "Hoofdletters en cijfers, bv. WP → WP-001.",
     "owner_email": "E-mailadres van de eigenaar",
     "max_level": "Maximumniveau",
+    "start": "Vertrekpunt",
+    "start_copy": "Zoals « {{ name }} »",
+    "start_hint": "De teksten voor Gemini, het terrein, de niveaus, de vormen en de elementen. Alles kan daarna gewijzigd worden.",
     "languages": "Talen van de inhoud (de eerste is de referentie)",
     "name": "Naam",
     "quota": "U bezit {{owned}} / {{limit}} collectie(s).",
@@ -129,7 +132,7 @@
     "language_not_in_collection": "Deze taal wordt niet door de collectie gebruikt.",
     "category_not_in_collection": "Deze categorie hoort niet bij de collectie.",
     "level_out_of_range": "Dit niveau valt buiten de grenzen.",
-    "level_in_use": "Sommige kaarten gebruiken een hoger niveau.",
+    "level_in_use": "Dit niveau wordt nog gebruikt. Wijzig eerst:",
     "code_taken": "Deze code is al in gebruik.",
     "invalid_code": "Ongeldige code: 1 tot 20 letters, cijfers, « . », « _ » of « - ».",
     "card_archived": "Deze kaart is gearchiveerd.",
@@ -202,8 +205,9 @@
     "invalid_marker_elements": "Een element is niet geldig: het heeft een naam nodig en een grootte van 0,05 tot 3 m.",
     "invalid_marker_shapes": "Een vorm is niet geldig: ze heeft een naam nodig, een grootte van 0,05 tot 3 m en een tekening boven de onderste lijn, niet breder dan 20 keer haar hoogte.",
     "shape_in_use": "Deze vorm wordt nog gebruikt. Wijzig eerst:",
-    "invalid_ai_texts": "Een tekst is niet geldig: hoogstens 6000 tekens.",
+    "invalid_marker_levels": "Een niveau is niet geldig: het heeft een naam nodig en een hoogte van -10 tot 20 m.",
     "invalid_preset": "Dit sjabloon bestaat niet.",
+    "invalid_ai_texts": "Een tekst is niet geldig: hoogstens 6000 tekens.",
     "invalid_terrain": "Dit terrein is niet geldig:",
     "terrain_locked": "Ontgrendel eerst het terrein."
   },
@@ -574,8 +578,6 @@
     "delete_confirm": "Deze vorm verwijderen?",
     "name_hint": "Bv.: Arm omhoog",
     "stands": "Staat",
-    "in_water": "In het water",
-    "on_deck": "Op de kant",
     "size": "Hoogte (m)",
     "tools": "Tekengereedschap",
     "tool_select": "Verplaatsen",
@@ -587,8 +589,16 @@
     "zoom_out": "Uitzoomen",
     "zoom_in": "Inzoomen",
     "board": "Tekening van de vorm",
-    "hint_water": "De lijn is het wateroppervlak: wat eronder zit, is alleen onder water te zien, of als het element eruit komt.",
-    "hint_deck": "De lijn is de grond. De naam en het silhouet gaan naar Gemini."
+    "hint_hides": "De lijn is de hoogte van het niveau: wat eronder is, is verborgen, behalve onder water gezien of wanneer het element eruit komt.",
+    "hint_open": "De lijn is de hoogte van het niveau; wat eronder is, blijft zichtbaar."
+  },
+  "levels": {
+    "title": "Niveaus",
+    "hint": "De hoogtes waarop de vormen staan. Zonder hoogte: op de grond van het terrein (de rand van het bad).",
+    "height": "Hoogte (m)",
+    "hides": "Verbergt wat eronder is",
+    "name_hint": "Bv.: Podium",
+    "delete_confirm": "Dit niveau verwijderen?"
   },
   "texts": {
     "hint": "De vaste teksten voor Gemini en Claude. Ze komen uit een sjabloon; je kunt elke tekst wijzigen en altijd terug naar het sjabloon.",

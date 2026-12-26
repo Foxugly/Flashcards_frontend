@@ -27,6 +27,14 @@
     <label for="col-max-level">{{ 'collections.max_level' | transloco }}</label>
     <p-inputnumber inputId="col-max-level" formControlName="max_level" [min]="1" [max]="10" [showButtons]="true" />
   </div>
+  <div class="form-field">
+    <label for="col-start">{{ 'collections.start' | transloco }}</label>
+    <select id="col-start" formControlName="start">
+      @for (p of presets; track p) { <option [value]="p">{{ 'texts.preset_' + p | transloco }}</option> }
+      @for (c of models(); track c.slug) { <option [value]="'/' + c.slug">{{ 'collections.start_copy' | transloco: { name: nameOf(c) } }}</option> }
+    </select>
+    <small class="meta-hint">{{ 'collections.start_hint' | transloco }}</small>
+  </div>
   <fieldset class="form-field">
     <legend>{{ 'collections.languages' | transloco }}</legend>
     @for (l of languages; track l.code) {

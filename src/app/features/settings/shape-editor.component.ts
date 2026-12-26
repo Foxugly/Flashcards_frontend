@@ -38,7 +38,7 @@ const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], 
     </div>
     <svg #board class="se-board" tabindex="0" [class.is-drawing]="tool() !== 'select'" [attr.viewBox]="viewBox()" role="application" [attr.aria-label]="'shapes.board' | transloco"
       (pointerdown)="down($event)" (pointermove)="moved($event)" (pointerup)="up()" (pointercancel)="cancel()" (keydown)="key($event)">
-      <rect class="se-under" [class.is-water]="!deck()" x="-50" y="0" width="100" height="50" />
+      <rect class="se-under" [class.is-water]="hides()" x="-50" y="0" width="100" height="50" />
       <line class="se-axis" x1="0" y1="-50" x2="0" y2="50" [attr.stroke-width]="line()" />
       <line class="se-ground" x1="-50" y1="0" x2="50" y2="0" [attr.stroke-width]="line() * 2" />
       @for (d of drawn(); track $index) {
@@ -50,7 +50,7 @@ const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], 
         <circle class="se-handle" [attr.cx]="f.right" [attr.cy]="-f.low" [attr.r]="line() * 7" [attr.stroke-width]="line() * 1.5" />
       }
     </svg>
-    <small class="meta-hint">{{ (deck() ? 'shapes.hint_deck' : 'shapes.hint_water') | transloco }}</small>
+    <small class="meta-hint">{{ (hides() ? 'shapes.hint_hides' : 'shapes.hint_open') | transloco }}</small>
   `,
   styles: `
     :host { display: grid; gap: .5rem; grid-template-columns: minmax(0, 1fr); }
@@ -77,8 +77,8 @@ const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], 
 })
 export class ShapeEditorComponent implements OnInit {
   readonly parts = model.required<Polygon[]>();
-  /** Stands on the deck; otherwise in the water. */
-  readonly deck = input(false);
+  /** Its level hides what is below the line. */
+  readonly hides = input(true);
 
   protected readonly tools = TOOLS;
   protected readonly tool = signal<Tool>('select');

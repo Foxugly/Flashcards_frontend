@@ -1,22 +1,27 @@
-import { MarkerShape } from '../../api';
+import { MarkerLevel, MarkerShape } from '../../api';
 
 /** The server's numbers (`apps/illustrations/shapes.py`). */
 export const REACH = 10;
 export const SHAPES_MAX = 30;
 export const PARTS_MAX = 30;
 
-/** In heights of the shape: `[x, y]`, y 0 = its foot (the water or the deck), 1 = its top. */
+/** In heights of the shape: `[x, y]`, y 0 = its foot (at the height of its level), 1 = its top. */
 export type Point = number[];
 export type Polygon = Point[];
 
-const DIAMOND: MarkerShape = { key: '', name: '?', deck: false, size: 0.3, parts: [[[0, 0], [0.5, 0.5], [0, 1], [-0.5, 0.5]]] };
+const DIAMOND: MarkerShape = { key: '', name: '?', level: '', size: 0.3, parts: [[[0, 0], [0.5, 0.5], [0, 1], [-0.5, 0.5]]] };
 
 /** A marker keeps the key of its shape. */
 export function shapeOf(shapes: readonly MarkerShape[], key: string): MarkerShape {
   return shapes.find((s) => s.key === key) ?? DIAMOND;
 }
 
-/** The part of a polygon that is not below `floor`: the water hides the rest. */
+/** Where a shape stands; the first level for one that is gone. */
+export function levelOf(levels: readonly MarkerLevel[], shape: MarkerShape): MarkerLevel {
+  return levels.find((l) => l.key === shape.level) ?? levels[0] ?? { key: '', name: '', z: 0, hides: true };
+}
+
+/** The part of a polygon that is not below `floor`: its level hides the rest. */
 export function above(part: Polygon, floor: number): Polygon {
   const out: Polygon = [];
   part.forEach(([ax, ay], i) => {

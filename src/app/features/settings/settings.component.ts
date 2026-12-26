@@ -13,6 +13,7 @@ import { ElementsSettingsComponent } from './elements-settings.component';
 import { DocumentsSettingsComponent } from './documents-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
+import { LevelsSettingsComponent } from './levels-settings.component';
 import { ShapesSettingsComponent } from './shapes-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TerrainSettingsComponent } from './terrain-settings.component';
@@ -37,7 +38,7 @@ function asTab(value: string | null): SettingsTab {
   imports: [
     TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
     CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent, DocumentsSettingsComponent,
-    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent, TerrainSettingsComponent, TextsSettingsComponent,
+    DecorsSettingsComponent, ElementsSettingsComponent, LevelsSettingsComponent, ShapesSettingsComponent, TerrainSettingsComponent, TextsSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
@@ -93,6 +94,8 @@ function asTab(value: string | null): SettingsTab {
               <app-elements-settings />
               <h2 class="settings-subtitle">{{ 'shapes.title' | transloco }}</h2>
               <app-shapes-settings />
+              <h2 class="settings-subtitle">{{ 'levels.title' | transloco }}</h2>
+              <app-levels-settings />
             }
           </p-tabpanel>
           <p-tabpanel value="texts">

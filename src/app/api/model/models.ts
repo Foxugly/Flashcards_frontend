@@ -41,6 +41,7 @@ export * from './login';
 export * from './login-response';
 export * from './marker';
 export * from './marker-element';
+export * from './marker-level';
 export * from './marker-shape';
 export * from './me-response';
 export * from './member-out';

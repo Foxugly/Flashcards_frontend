@@ -6,7 +6,7 @@ import { MarkerShape } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { loadedContext } from '../../../testing/collection-context.testing';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
-import { SHAPES } from '../../../testing/shapes.testing';
+import { LEVELS, SHAPES } from '../../../testing/shapes.testing';
 import { ShapesSettingsComponent } from './shapes-settings.component';
 
 const URL = `${API}/api/v1/collections/wp/`;
@@ -19,7 +19,7 @@ async function setup() {
     return TestBed.inject(ConfirmationService);
   });
   const ctx = TestBed.inject(CollectionContext);
-  ctx.collection.update((c) => ({ ...c!, marker_shapes: SHAPES }));
+  ctx.collection.update((c) => ({ ...c!, marker_shapes: SHAPES, marker_levels: LEVELS }));
   const fixture = TestBed.createComponent(ShapesSettingsComponent);
   const http = TestBed.inject(HttpTestingController);
   const settle = async () => {
@@ -79,7 +79,7 @@ describe('ShapesSettingsComponent', () => {
     await t.click('.shape-save');
     const shapes = await t.saved();
     expect(shapes.slice(0, 3)).toEqual(SHAPES);
-    expect(shapes[3]).toMatchObject({ name: 'Bras levé', deck: false, size: 1 });
+    expect(shapes[3]).toMatchObject({ name: 'Bras levé', level: 'water', size: 1 });
     expect(shapes[3].key).toMatch(/^[a-z0-9-]{1,40}$/);
     expect(shapes[3].parts.map((p) => p.length)).toEqual([4, 24]);
     expect(t.one('.se-board')).toBeNull();

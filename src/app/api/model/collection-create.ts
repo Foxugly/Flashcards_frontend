@@ -9,6 +9,7 @@
  */
 import { NameText } from './name-text';
 import { LanguagesEnum } from './languages-enum';
+import { PresetEnum } from './preset-enum';
 
 
 export interface CollectionCreate { 
@@ -17,6 +18,10 @@ export interface CollectionCreate {
     languages?: Array<LanguagesEnum>;
     max_level?: number;
     owner_email?: string;
+    preset?: PresetEnum;
+    copy_from?: string;
     translations?: { [key: string]: NameText; };
 }
+
+
 

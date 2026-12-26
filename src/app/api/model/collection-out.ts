@@ -11,6 +11,7 @@ import { MarkerElement } from './marker-element';
 import { MarkerShape } from './marker-shape';
 import { TransferBrief } from './transfer-brief';
 import { Terrain } from './terrain';
+import { MarkerLevel } from './marker-level';
 import { AiText } from './ai-text';
 
 
@@ -25,6 +26,7 @@ export interface CollectionOut {
     image_avoid: string;
     readonly marker_elements: Array<MarkerElement>;
     readonly marker_shapes: Array<MarkerShape>;
+    readonly marker_levels: Array<MarkerLevel>;
     preset: string;
     readonly ai_texts: Array<AiText>;
     readonly terrain: Terrain;
