@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import { ConfirmationService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { DialogModule } from '@openng/optimus-ui/dialog';
 import { MessageModule } from '@openng/optimus-ui/message';
@@ -28,6 +29,8 @@ const POLL_MS = 3000;
 })
 export class CardIllustrationsComponent {
   private readonly api = inject(CollectionsService);
+  private readonly confirm = inject(ConfirmationService);
+  private readonly i18n = inject(TranslocoService);
 
   readonly slug = input.required<string>();
   readonly code = input.required<string>();
@@ -41,7 +44,7 @@ export class CardIllustrationsComponent {
   /** The form has unsaved edits, or an action is in flight. */
   readonly disabled = input(false);
 
-  /** The card after « Utiliser cette image ». */
+  /** The card after « Utiliser cette image » or a deletion. */
   readonly used = output<CardDetail>();
   /** A scene rewritten by Claude, to review before saving. */
   readonly adapted = output<string>();
@@ -155,6 +158,28 @@ export class CardIllustrationsComponent {
     const image = this.selected();
     if (!image) return;
     this.act(this.api.cardsImagesUse({ ...this.target(), imageId: image.id }), this.busy, (card) => this.used.emit(card));
+  }
+
+  /** For good: the server deletes the file too. */
+  protected remove(): void {
+    const image = this.selected();
+    if (!image) return;
+    const asked = this.card;
+    const key = image.in_use ? 'cards.illus_delete_used_confirm' : 'cards.illus_delete_confirm';
+    this.confirm.confirm({
+      header: this.i18n.translate('common.delete'),
+      message: this.i18n.translate(key, { n: image.number }),
+      acceptLabel: this.i18n.translate('common.confirm'),
+      rejectLabel: this.i18n.translate('common.cancel'),
+      accept: () => {
+        if (asked !== this.card) return; // already on another card
+        this.act(this.api.cardsImagesDelete({ ...this.target(), imageId: image.id }), this.busy, (card) => {
+          this.selectedId.set(null);
+          this.used.emit(card);
+          this.load();
+        });
+      },
+    });
   }
 
   protected adapt(): void {

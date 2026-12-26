@@ -37,6 +37,7 @@
     @if (!s.in_use) {
       <p-button class="illus-use" icon="pi pi-check" severity="success" size="small" [label]="'cards.illus_use' | transloco" [disabled]="locked()" (onClick)="use()" />
     }
+    <p-button class="illus-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'common.delete' | transloco" [disabled]="locked() || running()" (onClick)="remove()" />
   </div>
 }
 

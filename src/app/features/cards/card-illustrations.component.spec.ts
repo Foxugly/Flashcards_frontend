@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Confirmation, ConfirmationService } from '@openng/optimus-ui/api';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { CardIllustrationsComponent } from './card-illustrations.component';
@@ -148,6 +149,61 @@ describe('CardIllustrationsComponent', () => {
     expect(root(fixture).querySelector('.illus-review')!.textContent).toContain('Un bonnet rouge de trop.');
     expect(root(fixture).querySelector('.illus-doubt')).not.toBeNull();
     expect(root(fixture).querySelector('.illus-outdated')).not.toBeNull();
+  });
+
+  /** The confirm dialog's request; nothing is accepted until the test does it. */
+  function asked(): { last: () => Confirmation } {
+    const service = TestBed.inject(ConfirmationService);
+    const spy = vi.spyOn(service, 'confirm').mockImplementation(() => service);
+    return { last: () => spy.mock.lastCall![0] };
+  }
+
+  it('deletes the selected image after a confirmation, then reloads the gallery', () => {
+    const { fixture, http } = setup([row(2), SVG]);
+    const confirm = asked();
+    const used = vi.fn();
+    fixture.componentInstance.used.subscribe(used);
+    thumbs(fixture)[0].click();
+    fixture.detectChanges();
+    btn(fixture, '.illus-delete').click();
+    http.expectNone(`${BASE}images/2/`); // not confirmed yet
+    expect(confirm.last().message).toContain('image 2');
+    expect(confirm.last().message).not.toContain("n'aura plus");
+    confirm.last().accept!();
+    const req = http.expectOne(`${BASE}images/2/`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({ code: 'WP-001' });
+    expect(used).toHaveBeenCalledWith({ code: 'WP-001' });
+    http.expectOne(LIST).flush([SVG]);
+    fixture.detectChanges();
+    expect(thumbs(fixture).length).toBe(1);
+    expect(pressed(fixture)).toEqual(['true']);
+  });
+
+  it('warns that the card loses its image when the one in use is deleted', () => {
+    const { fixture } = setup([row(2), SVG]);
+    const confirm = asked();
+    btn(fixture, '.illus-delete').click();
+    expect(confirm.last().message).toContain("n'aura plus");
+  });
+
+  it('a confirmation answered on another card deletes nothing', () => {
+    const { fixture, http } = setup([row(2, { in_use: true })]);
+    const confirm = asked();
+    btn(fixture, '.illus-delete').click();
+    fixture.componentRef.setInput('code', 'WP-002');
+    fixture.detectChanges();
+    http.expectOne(LIST.replace('WP-001', 'WP-002')).flush([]);
+    confirm.last().accept!();
+    http.expectNone((r) => r.method === 'DELETE');
+  });
+
+  it('no deletion while an image is on its way, nor on an archived card', () => {
+    const { fixture } = setup([RUNNING, SVG]);
+    expect(btn(fixture, '.illus-delete').disabled).toBe(true);
+    fixture.componentRef.setInput('archived', true);
+    fixture.detectChanges();
+    expect(btn(fixture, '.illus-delete').disabled).toBe(true);
   });
 
   it('an API refusal is shown', () => {

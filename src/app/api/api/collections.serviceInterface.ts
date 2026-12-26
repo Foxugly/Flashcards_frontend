@@ -92,6 +92,12 @@ export interface CardsImageUploadRequestParams {
     image?: Blob;
 }
 
+export interface CardsImagesDeleteRequestParams {
+    code: string;
+    imageId: number;
+    slug: string;
+}
+
 export interface CardsImagesGenerateRequestParams {
     code: string;
     slug: string;
@@ -432,6 +438,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsImageUpload(requestParameters: CardsImageUploadRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
+     * Deletes this image and its file for good. A card that shows it is left without an image.
+     * @endpoint delete /api/v1/collections/{slug}/cards/{code}/images/{image_id}/
+* @param requestParameters
+     */
+    cardsImagesDelete(requestParameters: CardsImagesDeleteRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
 
     /**
      * 

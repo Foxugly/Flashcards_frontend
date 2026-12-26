@@ -314,6 +314,8 @@
     "illus_zoom": "Agrandir",
     "illus_use": "Utiliser cette image",
     "illus_in_use": "Utilisée",
+    "illus_delete_confirm": "Supprimer définitivement l'image {{n}} ? Son fichier est effacé.",
+    "illus_delete_used_confirm": "Supprimer définitivement l'image {{n}} ? C'est celle de la carte : elle n'aura plus d'illustration tant que tu n'en choisis pas une autre.",
     "illus_running": "En cours…",
     "illus_instruction": "Consigne",
     "illus_instruction_hint": "Ex. : le joueur bleu doit être plus loin",
