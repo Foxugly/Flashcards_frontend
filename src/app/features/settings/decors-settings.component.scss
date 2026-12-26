@@ -14,7 +14,4 @@
 .decor-version { padding: .2rem .6rem; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 1px solid var(--p-content-border-color); border-radius: .375rem; cursor: pointer; }
 .decor-problems ul { margin: 0; padding-left: 1.2rem; }
 .decor-running { margin: 0; }
-.decor-view { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, .5rem); }
-.decor-sliders { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .35rem .75rem; align-items: center; max-width: 48rem; }
-.decor-sliders input { width: 100%; }
 .decor-preview { width: 100%; max-width: 48rem; height: auto; border-radius: .5rem; }

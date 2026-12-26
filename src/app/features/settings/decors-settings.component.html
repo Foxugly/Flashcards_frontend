@@ -72,18 +72,8 @@
       <small class="meta-hint">{{ 'decors.prompt_hint' | transloco }}</small>
     </div>
     <div class="settings-inline">
-      <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [outlined]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
-      <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [outlined]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
-      <p-button class="decor-save" icon="pi pi-save" size="small" [label]="'common.save' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
-      <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
-      @if (shown() && !shown()!.current) {
-        <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: shown()!.number }" [disabled]="busy()" (onClick)="validate()" />
-      }
-    </div>
-
-    <div class="settings-inline">
       @if (!d.base_url) {
-        <p-button class="decor-view-toggle" [icon]="viewOpen() ? 'pi pi-chevron-down' : 'pi pi-chevron-right'" severity="secondary" [text]="true" size="small" [label]="'decors.viewpoint' | transloco" (onClick)="toggleView()" />
+        <p-button class="decor-view-toggle" [icon]="viewOpen() ? 'pi pi-chevron-down' : 'pi pi-video'" severity="secondary" [outlined]="true" size="small" [label]="'decors.viewpoint' | transloco" (onClick)="toggleView()" />
       }
       <label class="p-button p-button-outlined p-button-sm" [class.p-disabled]="busy()">
         <i class="pi pi-upload"></i> {{ 'decors.base_upload' | transloco }}
@@ -92,21 +82,21 @@
       @if (d.base_url) {
         <p-button class="decor-base-remove" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [label]="'decors.base_remove' | transloco" [disabled]="busy()" (onClick)="removeBase()" />
       }
-      <p-button class="decor-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.delete' | transloco" [disabled]="busy() || running()" (onClick)="remove()" />
     </div>
     @if (d.base_url; as url) {
       <figure><img class="decor-preview" [src]="url" [alt]="'decors.base' | transloco" /><figcaption>{{ 'decors.base_hint' | transloco }}</figcaption></figure>
     } @else if (viewOpen() && view()) {
-      <div class="decor-view">
-        <div class="decor-sliders">
-          @for (f of viewFields; track f.key) {
-            <label [for]="'view-' + f.key">{{ 'decors.view_' + f.key | transloco }} <output>{{ view()![f.key] }}</output></label>
-            <input type="range" [id]="'view-' + f.key" [min]="f.min" [max]="f.max" [step]="f.step" [value]="view()![f.key]" (input)="setView(f.key, $any($event.target).value)" />
-          }
-        </div>
-        @if (preview(); as url) { <img class="decor-preview" [src]="url" [alt]="'decors.preview' | transloco" /> }
-        <small class="meta-hint">{{ 'decors.view_hint' | transloco }}</small>
-      </div>
+      <app-decor-viewpoint [view]="view()!" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
     }
+    <div class="settings-inline">
+      <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [outlined]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
+      <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [outlined]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
+      <p-button class="decor-save" icon="pi pi-save" size="small" [label]="'common.save' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
+      <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
+      @if (shown() && !shown()!.current) {
+        <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: shown()!.number }" [disabled]="busy()" (onClick)="validate()" />
+      }
+      <p-button class="decor-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.delete' | transloco" [disabled]="busy() || running()" (onClick)="remove()" />
+    </div>
   </section>
 }

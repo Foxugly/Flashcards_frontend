@@ -1,0 +1,74 @@
+<div class="vp-presets" role="group" [attr.aria-label]="'decors.presets' | transloco">
+  @for (p of presets; track p.key) {
+    <button type="button" class="vp-preset" [attr.aria-pressed]="same(p.view)" (click)="emit(p.view)">{{ 'decors.preset_' + p.key | transloco }}</button>
+  }
+  <p-button class="vp-mirror" icon="pi pi-arrows-h" severity="secondary" [text]="true" size="small" [label]="'decors.mirror' | transloco" (onClick)="mirror()" />
+  @if (changed()) {
+    <p-button class="vp-reset" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [label]="'decors.view_reset' | transloco" (onClick)="emit(saved()!)" />
+  }
+</div>
+
+<div class="vp-panes">
+  <figure>
+    <svg #plan class="vp-plan" [class.vp-plan--dragging]="dragged()" viewBox="-15 -13 55 48" role="group" [attr.aria-label]="'decors.plan' | transloco"
+      (pointerdown)="grab($event, 'target')" (pointermove)="drag($event)" (pointerup)="dragged.set(null)" (pointercancel)="dragged.set(null)">
+      <rect class="vp-ground" x="-15" y="-13" width="55" height="48" />
+      <rect class="vp-water" x="-5" y="-1" width="35" height="22" rx=".4" />
+      <rect class="vp-field" x="0" y="0" width="25" height="20" />
+      @for (side of [0, 1]; track side) {
+        <g [attr.transform]="side ? 'translate(25 0) scale(-1 1)' : null">
+          <path class="vp-red" d="M0 0H2M0 20H2M0 6.5V8.5M0 11.5V13.5M0 18V20" />
+          <path class="vp-yellow" d="M2 0H6M2 20H6" />
+          <path class="vp-white" d="M0 0V6.5M0 13.5V18" />
+          <path class="vp-mark" d="M2 0V20M6 0V20" />
+          <rect class="vp-goal" x="-1.1" y="8.5" width="1.1" height="3" />
+          <rect class="vp-bench" x="-1.9" y="-.4" width="3.8" height=".8" rx=".2" transform="translate(-2 23.6) rotate(45)" />
+        </g>
+      }
+      <path class="vp-green" d="M6 0H19M6 20H19" />
+      <rect class="vp-bench" x="10" y="-4" width="5" height="1.2" rx=".2" />
+      <text x="12.5" y="-5">{{ 'decors.plan_table' | transloco }}</text>
+      <text x="12.5" y="25">{{ 'decors.plan_benches' | transloco }}</text>
+
+      <polygon class="vp-cone" [attr.points]="cone()" />
+      <line class="vp-axis" [attr.x1]="view().x" [attr.y1]="view().y" [attr.x2]="view().target_x" [attr.y2]="view().target_y" />
+      <g class="vp-handle vp-target" tabindex="0" role="button" [attr.aria-label]="'decors.handle_target' | transloco" [attr.transform]="'translate(' + view().target_x + ' ' + view().target_y + ')'"
+        (pointerdown)="grab($event, 'target')" (keydown)="nudge($event, 'target')">
+        <circle class="vp-touch" r="2.4" /><circle class="vp-dot" r="1.1" /><path d="M-1.8 0H1.8M0 -1.8V1.8" />
+      </g>
+      <g class="vp-handle vp-camera" tabindex="0" role="button" [attr.aria-label]="'decors.handle_camera' | transloco" [attr.transform]="'translate(' + view().x + ' ' + view().y + ')'"
+        (pointerdown)="grab($event, 'camera')" (keydown)="nudge($event, 'camera')">
+        <circle class="vp-touch" r="2.4" /><circle class="vp-dot" r="1.7" />
+        <path d="M-.95 -.5H-.4L-.2 -.8H.2L.4 -.5H.95V.65H-.95Z" /><circle class="vp-lens" r=".3" cy=".05" />
+      </g>
+    </svg>
+    <figcaption>{{ 'decors.plan_hint' | transloco }}</figcaption>
+  </figure>
+  <figure>
+    <div class="vp-screen" [attr.aria-busy]="drawing()">
+      @if (preview(); as url) {
+        <img class="decor-preview" [class.vp-stale]="drawing()" [src]="url" [alt]="'decors.preview' | transloco" />
+      }
+      @if (drawing()) { <i class="pi pi-spin pi-spinner vp-wait" aria-hidden="true"></i> }
+    </div>
+    <figcaption>{{ 'decors.view_hint' | transloco }}</figcaption>
+  </figure>
+</div>
+
+<div class="vp-sliders">
+  <div>
+    <label for="view-height">{{ 'decors.height' | transloco }} <output>{{ view().z < 0.5 ? ('decors.half_water' | transloco) : view().z + ' m' }}</output></label>
+    <input type="range" id="view-height" min="0" max="100" step="0.5" [value]="height()" (input)="setHeight($any($event.target).value)" />
+    <span class="vp-ends"><span>{{ 'decors.height_low' | transloco }}</span><span>{{ 'decors.height_high' | transloco }}</span></span>
+  </div>
+  <div>
+    <label for="view-tilt">{{ 'decors.tilt' | transloco }} <output>{{ view().target_z }} m</output></label>
+    <input type="range" id="view-tilt" [min]="limits.target_z[0]" [max]="limits.target_z[1]" step="0.1" [value]="view().target_z" (input)="set('target_z', $any($event.target).value)" />
+    <span class="vp-ends"><span>{{ 'decors.tilt_low' | transloco }}</span><span>{{ 'decors.tilt_high' | transloco }}</span></span>
+  </div>
+  <div>
+    <label for="view-zoom">{{ 'decors.zoom' | transloco }} <output>× {{ view().zoom }}</output></label>
+    <input type="range" id="view-zoom" [min]="limits.zoom[0]" [max]="limits.zoom[1]" step="0.05" [value]="view().zoom" (input)="set('zoom', $any($event.target).value)" />
+    <span class="vp-ends"><span>{{ 'decors.zoom_low' | transloco }}</span><span>{{ 'decors.zoom_high' | transloco }}</span></span>
+  </div>
+</div>
