@@ -9,6 +9,8 @@ const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5,
 /** The backdrop half under water. */
 const SPLIT: DecorView = { x: 8.2, y: 8, z: 0.12, target_x: 0, target_y: 10.8, target_z: -0.05, zoom: 0.6 };
 const ASPECT = 2752 / 1536;
+const SWIMMER = { name: 'Joueur', kind: KindEnum.Water, size: 0.38, text: 'joueur, bonnet bleu' };
+const PANEL = { name: 'Panneau', kind: KindEnum.Object, size: 1.1, text: '' };
 
 function marker(ref = 'A', over: Partial<Marker> = {}): Marker {
   return { ref, kind: KindEnum.Water, x: 24.3, y: 10, z: 0, text: 'Gardien', ...over };
@@ -45,11 +47,11 @@ describe('decor markers maths', () => {
   it('adds inside the picture, with the first free letter, up to Z', () => {
     for (const view of [VIEW, SPLIT]) {
       const markers: Marker[] = [];
-      for (let i = 0; i < 26; i++) markers.push(added(view, ASPECT, markers, KindEnum.Water)!);
+      for (let i = 0; i < 26; i++) markers.push(added(view, ASPECT, markers, SWIMMER)!);
       expect(markers.map((m) => m.ref).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
       expect(markers.filter((m) => outside(view, ASPECT, m))).toEqual([]);
-      expect(added(view, ASPECT, markers, KindEnum.Water)).toBeNull();
-      expect(added(view, ASPECT, markers.filter((m) => m.ref !== 'C'), KindEnum.Water)!.ref).toBe('C');
+      expect(added(view, ASPECT, markers, SWIMMER)).toBeNull();
+      expect(added(view, ASPECT, markers.filter((m) => m.ref !== 'C'), SWIMMER)!.ref).toBe('C');
     }
   });
 
@@ -67,6 +69,7 @@ function setup(markers: Marker[] = []) {
   const set = (value: Marker[]) => fixture.componentRef.setInput('markers', value);
   fixture.componentRef.setInput('url', 'http://api.test/media/d.jpg');
   fixture.componentRef.setInput('view', VIEW);
+  fixture.componentRef.setInput('elements', [SWIMMER, PANEL]);
   set(markers);
   const state = { markers };
   fixture.componentInstance.markersChange.subscribe((v) => {
@@ -87,8 +90,9 @@ describe('DecorMarkersComponent', () => {
 
   it('adds a letter that waits for its explanation', async () => {
     const { fixture, state } = setup();
-    press(fixture, '.mk-add[data-kind="standing"]');
-    expect(state.markers).toMatchObject([{ ref: 'A', kind: 'standing', text: '' }]);
+    expect(all(fixture, '.mk-add').map((b) => b.textContent!.trim())).toEqual(['+ Joueur', '+ Panneau']);
+    press(fixture, '.mk-add[data-kind="object"]');
+    expect(state.markers).toMatchObject([{ ref: 'A', kind: 'object', size: 1.1, text: '' }]);
     expect(all(fixture, '.mk-label').length).toBe(1);
     expect(all(fixture, '.mk-unexplained').length).toBe(1);
     const input = all(fixture, '.mk-text')[0] as HTMLInputElement;
@@ -97,6 +101,22 @@ describe('DecorMarkersComponent', () => {
     fixture.detectChanges();
     expect(state.markers[0].text).toBe('Arbitre');
     expect(all(fixture, '.mk-unexplained').length).toBe(0);
+  });
+
+  it('starts with the text of its element; height and size follow for the selected one', () => {
+    const { fixture, state } = setup();
+    press(fixture, '.mk-add[data-kind="water"]');
+    expect(state.markers[0].text).toBe('joueur, bonnet bleu');
+    const slide = (css: string, value: string) => {
+      const input = all(fixture, css)[0] as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    slide('.mk-height input', '0.8');
+    slide('.mk-size input', '0.5');
+    expect(state.markers[0]).toMatchObject({ z: 0.8, size: 0.5 });
+    expect(all(fixture, '.mk-raised').length).toBe(1);
   });
 
   it('is dragged with the pointer, and stays in the picture', () => {

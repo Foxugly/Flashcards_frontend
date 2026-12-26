@@ -7,6 +7,7 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { MarkerElement } from './marker-element';
 import { TransferBrief } from './transfer-brief';
 
 
@@ -19,6 +20,7 @@ export interface CollectionOut {
     last_number: number;
     image_guidelines: string;
     image_avoid: string;
+    readonly marker_elements: Array<MarkerElement>;
     readonly image_plan_url: string | null;
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };

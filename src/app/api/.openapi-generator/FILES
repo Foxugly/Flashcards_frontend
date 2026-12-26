@@ -54,6 +54,7 @@ model/label-text.ts
 model/languages-enum.ts
 model/login-response.ts
 model/login.ts
+model/marker-element.ts
 model/marker.ts
 model/me-response.ts
 model/member-out.ts
