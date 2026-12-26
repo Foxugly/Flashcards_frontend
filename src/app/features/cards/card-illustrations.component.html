@@ -64,7 +64,7 @@
 @if (!archived()) {
   <div class="form-field illus-adjust">
     <label for="illus-instruction">{{ 'cards.illus_instruction' | transloco }}</label>
-    <textarea pTextarea id="illus-instruction" class="illus-instruction" rows="2" maxlength="1000" [autoResize]="true" [placeholder]="'cards.illus_instruction_hint' | transloco" [ngModelOptions]="{ standalone: true }" [ngModel]="instruction()" (ngModelChange)="instruction.set($event)"></textarea>
+    <textarea pTextarea id="illus-instruction" class="illus-instruction" rows="2" maxlength="1000" [placeholder]="'cards.illus_instruction_hint' | transloco" [ngModelOptions]="{ standalone: true }" [ngModel]="instruction()" (ngModelChange)="instruction.set($event)"></textarea>
     <div class="illus-actions">
       <p-button class="illus-adapt" icon="pi pi-pencil" severity="help" [outlined]="true" size="small" [label]="'cards.illus_adapt' | transloco" [loading]="adapting()" [disabled]="adapting() || busy() || !instruction().trim()" (onClick)="adapt()" />
       <p-button class="illus-retouch" icon="pi pi-image" severity="help" [outlined]="true" size="small" [label]="selected() ? ('cards.illus_retouch_n' | transloco: { n: selected()!.number }) : ('cards.illus_retouch' | transloco)" [disabled]="!canRetouch()" (onClick)="retouch()" />

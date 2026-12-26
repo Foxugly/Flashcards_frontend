@@ -2,6 +2,7 @@
 @use 'styles/tokens'; // design tokens de la flotte (:root + .dark-mode)
 @use 'styles/shell'; // shell partagé main-layout / public-layout
 @use 'styles/forms-meta';
+@use 'styles/textarea';
 
 /* Optimus UI 2 made .p-tab a flex container (display:flex + align-items:center); the
    theme's tab gap (0.5rem) then adds to the margins the tab contents were laid out with

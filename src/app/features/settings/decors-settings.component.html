@@ -68,7 +68,7 @@
     </div>
     <div class="form-field">
       <label for="decor-prompt">{{ 'decors.prompt' | transloco }}</label>
-      <textarea pTextarea id="decor-prompt" rows="6" maxlength="4000" [autoResize]="true" [ngModel]="prompt()" (ngModelChange)="prompt.set($event); copied.set(false)"></textarea>
+      <textarea pTextarea id="decor-prompt" rows="6" maxlength="4000" [ngModel]="prompt()" (ngModelChange)="prompt.set($event); copied.set(false)"></textarea>
       <small class="meta-hint">{{ 'decors.prompt_hint' | transloco }}</small>
     </div>
     <div class="settings-inline">

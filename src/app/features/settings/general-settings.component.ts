@@ -70,10 +70,10 @@ import { SettingsTab } from './settings-base';
       <fieldset class="form-field image-settings">
         <legend>{{ 'settings.illustrations' | transloco }}</legend>
         <label for="gen-image-guidelines">{{ 'settings.image_guidelines' | transloco }}</label>
-        <textarea pTextarea id="gen-image-guidelines" name="image_guidelines" rows="6" [autoResize]="true" [(ngModel)]="imageGuidelines" maxlength="12000"></textarea>
+        <textarea pTextarea id="gen-image-guidelines" name="image_guidelines" rows="6" [(ngModel)]="imageGuidelines" maxlength="12000"></textarea>
         <small class="meta-hint">{{ 'settings.image_guidelines_hint' | transloco }}</small>
         <label for="gen-image-avoid">{{ 'settings.image_avoid' | transloco }}</label>
-        <textarea pTextarea id="gen-image-avoid" name="image_avoid" rows="3" [autoResize]="true" [(ngModel)]="imageAvoid" maxlength="2000"></textarea>
+        <textarea pTextarea id="gen-image-avoid" name="image_avoid" rows="3" [(ngModel)]="imageAvoid" maxlength="2000"></textarea>
         <app-image-plan-settings />
       </fieldset>
       <p-button type="submit" class="settings-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" />
