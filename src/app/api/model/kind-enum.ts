@@ -10,21 +10,23 @@
 
 
 /**
- * * `goal` - goal * `bench` - bench * `table` - table * `cone` - cone * `box` - box * `post` - post * `net` - net
+ * * `box` - box * `cylinder` - cylinder * `cone` - cone * `ball` - ball * `bar` - bar * `ring` - ring * `panel` - panel * `net` - net
  */
 export enum KindEnum {
 
-    Goal = 'goal',
+    Box = 'box',
 
-    Bench = 'bench',
-
-    Table = 'table',
+    Cylinder = 'cylinder',
 
     Cone = 'cone',
 
-    Box = 'box',
+    Ball = 'ball',
 
-    Post = 'post',
+    Bar = 'bar',
+
+    Ring = 'ring',
+
+    Panel = 'panel',
 
     Net = 'net'
 }

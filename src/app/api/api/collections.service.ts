@@ -17,6 +17,8 @@ import { Observable }                                        from 'rxjs';
 import { OpenApiHttpParams, QueryParamStyle } from '../query.params';
 
 // @ts-ignore
+import { AssistOut } from '../model/assist-out';
+// @ts-ignore
 import { CardDetail } from '../model/card-detail';
 // @ts-ignore
 import { CardImageOut } from '../model/card-image-out';
@@ -163,6 +165,7 @@ import {
     StatusesDestroyRequestParams,
     StatusesListRequestParams,
     StatusesUpdateRequestParams,
+    TerrainAssistRequestParams,
     TerrainPreviewRequestParams,
     TransferAcceptRequestParams,
     TransferCancelRequestParams,
@@ -4361,6 +4364,105 @@ export class CollectionsService extends BaseService implements CollectionsServic
             {
                 context: localVarHttpContext,
                 body: patchedStatusIn,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Claude proposes an object, a marking or a shape from words or a photo, or changes the draft. Nothing is saved.
+     * @endpoint post /api/v1/collections/{slug}/terrain/assist/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public terrainAssist(requestParameters: TerrainAssistRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<AssistOut>;
+    public terrainAssist(requestParameters: TerrainAssistRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<AssistOut>>;
+    public terrainAssist(requestParameters: TerrainAssistRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<AssistOut>>;
+    public terrainAssist(requestParameters: TerrainAssistRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling terrainAssist.');
+        }
+        const what = requestParameters?.what;
+        if (what === null || what === undefined) {
+            throw new Error('Required parameter what was null or undefined when calling terrainAssist.');
+        }
+        const instruction = requestParameters?.instruction;
+        const draft = requestParameters?.draft;
+        const photo = requestParameters?.photo;
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'multipart/form-data'
+        ];
+
+        const canConsumeForm = this.canConsumeForm(consumes);
+
+        let localVarFormParams: { append(param: string, value: any): any; };
+        let localVarUseForm = false;
+        let localVarConvertFormParamsToString = false;
+        // use FormData to transmit files using content-type "multipart/form-data"
+        // see https://stackoverflow.com/questions/4007969/application-x-www-form-urlencoded-or-multipart-form-data
+        localVarUseForm = canConsumeForm;
+        if (localVarUseForm) {
+            localVarFormParams = new FormData();
+        } else {
+            localVarFormParams = new HttpParams({encoder: this.encoder});
+        }
+
+        if (what !== undefined) {
+            localVarFormParams = localVarFormParams.append('what', <any>what) as any || localVarFormParams;
+        }
+        if (instruction !== undefined) {
+            localVarFormParams = localVarFormParams.append('instruction', <any>instruction) as any || localVarFormParams;
+        }
+        if (draft !== undefined) {
+            localVarFormParams = localVarFormParams.append('draft', <any>draft) as any || localVarFormParams;
+        }
+        if (photo !== undefined) {
+            localVarFormParams = localVarFormParams.append('photo', <any>photo) as any || localVarFormParams;
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/terrain/assist/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<AssistOut>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: localVarConvertFormParamsToString ? localVarFormParams.toString() : localVarFormParams,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

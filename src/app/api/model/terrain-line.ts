@@ -16,6 +16,8 @@ export interface TerrainLine {
     problem: string;
     style: StyleEnum;
     width: number;
+    dash: number;
+    gap: number;
     checked: boolean;
     framing: boolean;
     surface: boolean;

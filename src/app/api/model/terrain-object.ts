@@ -7,21 +7,16 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { KindEnum } from './kind-enum';
 
 
 export interface TerrainObject { 
-    kind: KindEnum;
+    model: string;
     name: string;
     x: number;
     y: number;
+    z: number;
     angle: number;
-    width: number;
-    depth: number;
-    height: number;
-    seats: number;
+    scale: number;
     color: string;
 }
-
-
 

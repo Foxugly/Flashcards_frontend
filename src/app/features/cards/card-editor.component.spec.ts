@@ -144,7 +144,7 @@ describe('CardEditorComponent', () => {
       .flush({ code: 'ai_not_configured', detail: 'x' }, { status: 503, statusText: 'Unavailable' });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(el(fixture).textContent).toContain('pas configurée');
+    expect(el(fixture).textContent).toContain('pas configuré');
   });
 
   it('the eye button opens the card in a demo modal', async () => {

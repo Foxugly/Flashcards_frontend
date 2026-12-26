@@ -7,12 +7,12 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
+import { TerrainCorner } from './terrain-corner';
 
 
 export interface TerrainZone { 
-    low: Array<number>;
-    high: Array<number>;
     name: string;
+    corners: Array<TerrainCorner>;
     color: string;
 }
 

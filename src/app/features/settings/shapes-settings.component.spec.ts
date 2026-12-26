@@ -140,4 +140,28 @@ describe('ShapesSettingsComponent', () => {
     expect(t.one('.shape-error').textContent).toContain('Joueur blanc, WP-001');
     expect(t.one('.shape-error').textContent).not.toContain('Used by');
   });
+
+  it('Claude draws a shape, then goes back; its level stays and nothing is saved', async () => {
+    const t = await setup();
+    await t.click('.shape-add');
+    const answer = async (shape: Partial<MarkerShape>) => {
+      const req = t.http.expectOne(`${URL}terrain/assist/`);
+      req.flush({ model: null, color: null, lines: null, note: '', shape: { key: 'proposal', name: 'Arbitre', level: 'x', size: 1.8, parts: [[[0, 0], [0.2, 0], [0, 1]]], ...shape } });
+      await t.settle();
+      return req.request.body as FormData;
+    };
+    await t.type('#as-text-shape', 'arbitre');
+    await t.click('.as-go');
+    expect((await answer({})).get('draft')).toBeNull();
+    expect([t.one<HTMLInputElement>('#shape-name').value, t.one<HTMLInputElement>('#shape-size').value]).toEqual(['Arbitre', '1.8']);
+    await t.type('#as-text-shape', 'bras levé');
+    await t.click('.as-go');
+    const sent = await answer({ size: 2.1, parts: [[[0, 0], [0.2, 0], [0, 1]], [[0, 0], [0.3, 0], [0, 1]]] });
+    expect(JSON.parse(sent.get('draft') as string)).toMatchObject({ name: 'Arbitre', size: 1.8 });
+    expect(t.parts().length).toBe(2);
+    await t.click('.as-undo');
+    expect(t.parts().length).toBe(1);
+    await t.click('.shape-save');
+    expect((await t.saved()).at(-1)).toMatchObject({ name: 'Arbitre', size: 1.8, level: LEVELS[0].key });
+  });
 });

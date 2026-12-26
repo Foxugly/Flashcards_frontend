@@ -6,9 +6,10 @@ import { DialogModule } from '@openng/optimus-ui/dialog';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { MarkerElement, MarkerLevel, MarkerShape } from '../../api';
+import { AssistOut, MarkerElement, MarkerLevel, MarkerShape } from '../../api';
 import { NAME_MAX, SIZE, inRange } from '../cards/decor-markers';
 import { SHAPES_MAX, boxOf, levelOf, paths } from '../cards/shapes';
+import { AssistComponent } from './assist.component';
 import { SettingsTab } from './settings-base';
 import { ShapeEditorComponent } from './shape-editor.component';
 
@@ -16,7 +17,7 @@ import { ShapeEditorComponent } from './shape-editor.component';
 @Component({
   selector: 'app-shapes-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule, ShapeEditorComponent],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule, AssistComponent, ShapeEditorComponent],
   template: `
     @if (!open() && errorKey(); as key) { <p-message class="shape-error" severity="error" role="alert">{{ key | transloco }} {{ usedBy() }}</p-message> }
     <p>{{ 'shapes.hint' | transloco }}</p>
@@ -53,7 +54,10 @@ import { ShapeEditorComponent } from './shape-editor.component';
           <label>{{ 'shapes.size' | transloco }}
             <input pInputText id="shape-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [ngModel]="d.size" (ngModelChange)="resize($event)" /></label>
         </div>
-        <app-shape-editor [parts]="d.parts" (partsChange)="redraw($event)" [hides]="level(d).hides" />
+        <app-assist class="shape-assist" what="shape" [draft]="d.parts.length ? asked(d) : null" [undoable]="!!before()" (proposed)="take($event)" (undone)="back()" />
+        @for (n of [version()]; track n) {
+          <app-shape-editor [parts]="d.parts" (partsChange)="redraw($event)" [hides]="level(d).hides" />
+        }
         <div class="shape-form-actions">
           <p-button severity="secondary" [outlined]="true" [label]="'common.cancel' | transloco" (onClick)="draft.set(null)" />
           <p-button class="shape-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!ready()" (onClick)="save()" />
@@ -70,6 +74,7 @@ import { ShapeEditorComponent } from './shape-editor.component';
     .shape-form label { display: grid; gap: .25rem; align-content: start; font-size: .9rem; }
     .shape-form input { width: 100%; min-width: 0; }
     .shape-form select { padding: .5rem; font: inherit; color: inherit; background: var(--p-content-background); border: 1px solid var(--p-content-border-color); border-radius: .4rem; }
+    .shape-assist { margin-bottom: .75rem; }
     .shape-form-actions { display: flex; justify-content: flex-end; gap: .5rem; margin-top: .75rem; }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -112,7 +117,37 @@ export class ShapesSettingsComponent extends SettingsTab {
     this.edit({ key: newKey(), name: '', level: this.levels()[0]?.key ?? '', size: 1, parts: [] });
   }
 
+  /** Before Claude's last proposal. */
+  protected readonly before = signal<MarkerShape | null>(null);
+  /** A drawing that comes from elsewhere: the board is measured again. */
+  protected readonly version = signal(0);
+
+  /** Claude needs a name to talk about it, even for a drawing that has none yet. */
+  protected asked(d: MarkerShape): MarkerShape {
+    return { ...d, name: d.name.trim() || this.i18n.translate('shapes.add') };
+  }
+
+  /** In the draft only: its level and its name, when it has one, stay. */
+  protected take({ shape }: AssistOut): void {
+    const d = this.draft();
+    if (!d || !shape) return;
+    this.before.set(d);
+    this.show({ ...d, name: d.name.trim() ? d.name : shape.name, size: shape.size, parts: shape.parts });
+  }
+
+  protected back(): void {
+    this.show(this.before()!);
+    this.before.set(null);
+  }
+
+  private show(shape: MarkerShape): void {
+    this.draft.set(shape);
+    this.resize(shape.size);
+    this.version.update((n) => n + 1);
+  }
+
   protected edit(shape: MarkerShape): void {
+    this.before.set(null);
     this.errorKey.set(null);
     this.draft.set(shape);
     this.resize(shape.size);

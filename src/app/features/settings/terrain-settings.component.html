@@ -17,19 +17,19 @@
       <g [appTerrain]="land()" [forbidden]="true"></g>
       @if (!land().locked) {
         @for (z of land().zones; track $index) {
-          <rect class="tr-hit" [attr.x]="z.low[0]" [attr.y]="z.low[1]" [attr.width]="z.high[0] - z.low[0]" [attr.height]="z.high[1] - z.low[1]" (pointerdown)="grab($event, 'zones', $index)" />
+          <path class="tr-hit" [attr.d]="path(z.corners)" (pointerdown)="grab($event, 'zones', $index)" />
         }
         @for (l of land().lines; track $index) {
           @let i = $index;
           @for (s of l.segments; track $index) {
-            <line class="tr-hit" [class.tr-hit--on]="isPicked('lines', i)" [attr.x1]="s.start[0]" [attr.y1]="s.start[1]" [attr.x2]="s.end[0]" [attr.y2]="s.end[1]" [attr.stroke-width]="unit() * 1.4" (pointerdown)="grab($event, 'lines', i)" />
+            <path class="tr-hit tr-hit--line" [class.tr-hit--on]="isPicked('lines', i)" [attr.d]="side(s)" [attr.stroke-width]="unit() * 1.4" (pointerdown)="grab($event, 'lines', i)" />
           }
         }
         @for (o of outlines(); track $index) {
           <polygon class="tr-hit" [class.tr-hit--on]="isPicked('objects', $index)" [attr.points]="o" [attr.stroke-width]="unit() * 0.9" (pointerdown)="grab($event, 'objects', $index)" />
         }
         @for (h of handles(); track $index) {
-          <circle class="tr-handle" [attr.cx]="h.at[0]" [attr.cy]="h.at[1]" [attr.r]="unit() * 0.7" [attr.stroke-width]="unit() * 0.25" (pointerdown)="grabHandle($event, h)" />
+          <circle class="tr-handle" [class.tr-handle--bend]="h.bend" [attr.cx]="h.at[0]" [attr.cy]="h.at[1]" [attr.r]="unit() * (h.bend ? 0.45 : 0.7)" [attr.stroke-width]="unit() * 0.25" (pointerdown)="grabHandle($event, h)" />
         }
       }
     </svg>
@@ -40,7 +40,9 @@
       @if (preview(); as url) { <img [class.tr-stale]="drawing()" [src]="url" [alt]="'decors.preview' | transloco" /> }
       @if (drawing()) { <i class="pi pi-spin pi-spinner tr-wait" aria-hidden="true"></i> }
     </div>
-    <figcaption>{{ 'decors.view_hint' | transloco }}</figcaption>
+    <figcaption>{{ 'decors.view_hint' | transloco }}
+      @if (object()) { <button type="button" class="tr-near" [attr.aria-pressed]="near()" (click)="near.set(!near())">{{ (near() ? 'terrain.see_all' : 'terrain.see_near') | transloco }}</button> }
+    </figcaption>
   </figure>
 </div>
 
@@ -72,54 +74,69 @@
         <h3>{{ 'terrain.hall' | transloco }}</h3>
         <div class="tr-fields">
           @for (c of corners; track $index) {
-            <ng-container *ngTemplateOutlet="num; context: { id: 'hall-' + c.side + c.axis, label: 'terrain.' + c.side + '_' + (c.axis ? 'y' : 'x'), value: land().hall[c.side][c.axis], set: setCorner('hall', c.side, c.axis) }" />
+            <ng-container *ngTemplateOutlet="num; context: { id: 'hall-' + c.side + c.axis, label: 'terrain.' + c.side + '_' + (c.axis ? 'y' : 'x'), value: land().hall[c.side][c.axis], set: setWall(c.side, c.axis) }" />
           }
           <ng-container *ngTemplateOutlet="num; context: { id: 'walls', label: 'terrain.walls', value: land().hall.height, set: setWalls }" />
         </div>
         <label class="tr-check"><input type="checkbox" id="tr-pool" [checked]="!!land().pool" (change)="togglePool($any($event.target).checked)" /> {{ 'terrain.pool' | transloco }}</label>
         @if (land().pool; as p) {
           <div class="tr-fields">
-            @for (c of corners; track $index) {
-              <ng-container *ngTemplateOutlet="num; context: { id: 'pool-' + c.side + c.axis, label: 'terrain.' + c.side + '_' + (c.axis ? 'y' : 'x'), value: p[c.side][c.axis], set: setCorner('pool', c.side, c.axis) }" />
-            }
             <ng-container *ngTemplateOutlet="num; context: { id: 'deep', label: 'terrain.pool_depth', value: p.depth, set: setDeep }" />
             <ng-container *ngTemplateOutlet="num; context: { id: 'edge', label: 'terrain.edge', value: land().ground.z, set: setEdge }" />
           </div>
+          <ng-container *ngTemplateOutlet="shape; context: { of: p.corners, set: setPool }" />
         }
       } @else if (current(); as item) {
         <label class="tr-name">{{ 'settings.name' | transloco }}<input pInputText id="tr-name" maxlength="80" [value]="item.name" (input)="change({ name: $any($event.target).value })" /></label>
         @if (object(); as o) {
           <div class="tr-fields">
-            <label>{{ 'terrain.kind' | transloco }}
-              <select id="tr-kind" (change)="setKind($any($event.target).value)">
-                @for (k of kinds; track k) { <option [value]="k" [selected]="k === o.kind">{{ 'terrain.kind_' + k | transloco }}</option> }
-              </select></label>
             <ng-container *ngTemplateOutlet="num; context: { id: 'x', label: 'x (m)', value: o.x, set: setNumber('x') }" />
             <ng-container *ngTemplateOutlet="num; context: { id: 'y', label: 'y (m)', value: o.y, set: setNumber('y') }" />
-            @for (k of asked(o); track k) {
-              <ng-container *ngTemplateOutlet="num; context: { id: k, label: 'terrain.o_' + k, value: o[k], set: setNumber(k), step: k === 'angle' ? 15 : k === 'seats' ? 1 : 0.1 }" />
-            }
-            @if (hasColor(o)) { <label>{{ 'terrain.color' | transloco }}<input type="color" [value]="o.color" (change)="change({ color: $any($event.target).value })" /></label> }
+            <ng-container *ngTemplateOutlet="num; context: { id: 'z', label: 'terrain.o_z', value: o.z, set: setNumber('z') }" />
+            <ng-container *ngTemplateOutlet="num; context: { id: 'angle', label: 'terrain.o_angle', value: o.angle, set: setNumber('angle'), step: 15 }" />
+            <ng-container *ngTemplateOutlet="num; context: { id: 'scale', label: 'terrain.o_scale', value: o.scale, set: setNumber('scale') }" />
+            <label>{{ 'terrain.color' | transloco }}<input type="color" id="tr-color" [value]="o.color" (change)="change({ color: $any($event.target).value })" /></label>
           </div>
+          @for (key of [assisted()]; track key) {
+            <app-assist what="object" [draft]="objectDraft()" [undoable]="undoable()" (proposed)="takeObject($event)" (undone)="undo()" />
+          }
+          <h3>{{ 'terrain.model' | transloco }}</h3>
+          <div class="tr-fields">
+            <label>{{ 'terrain.model_used' | transloco }}
+              <select id="tr-model" (change)="useModel($any($event.target).value)">
+                @for (m of land().models; track m.key) { <option [value]="m.key" [selected]="m.key === o.model">{{ m.name }}</option> }
+              </select></label>
+            <label>{{ 'terrain.model_name' | transloco }}<input pInputText id="tr-model-name" maxlength="80" [value]="model()!.name" (input)="setModel({ key: o.model, layered: model()!.layered, parts: model()!.parts, name: $any($event.target).value })" /></label>
+          </div>
+          @if (sharing() > 1) {
+            <p class="tr-shared">{{ 'terrain.shared' | transloco: { count: sharing() } }}
+              <button type="button" class="tr-near tr-detach" (click)="detach()">{{ 'terrain.detach' | transloco }}</button></p>
+          }
+          @if (unused(); as n) {
+            <button type="button" class="tr-near tr-unused" (click)="dropUnused()">{{ 'terrain.drop_unused' | transloco: { count: n } }}</button>
+          }
+          <app-model-editor [model]="model()!" (modelChange)="setModel($event)" [color]="o.color" />
         }
         @if (zone(); as z) {
-          <div class="tr-fields">
-            @for (c of corners; track $index) {
-              <ng-container *ngTemplateOutlet="num; context: { id: 'zone-' + c.side + c.axis, label: 'terrain.' + c.side + '_' + (c.axis ? 'y' : 'x'), value: z[c.side][c.axis], set: setZone(c.side, c.axis) }" />
-            }
-            <label>{{ 'terrain.color' | transloco }}<input type="color" [value]="z.color" (change)="change({ color: $any($event.target).value })" /></label>
-          </div>
+          <label>{{ 'terrain.color' | transloco }}<input type="color" [value]="z.color" (change)="change({ color: $any($event.target).value })" /></label>
+          <ng-container *ngTemplateOutlet="shape; context: { of: z.corners, set: setZone }" />
         }
         @if (line(); as l) {
+          @for (key of [assisted()]; track key) {
+            <app-assist what="marking" [draft]="linesDraft()" [undoable]="undoable()" (proposed)="takeLines($event)" (undone)="undo()" />
+          }
+          @if (together(); as b) { <p class="tr-shared">{{ 'terrain.together' | transloco: { count: b.count } }}</p> }
           <div class="tr-fields">
             <label>{{ 'terrain.style' | transloco }}
               <select id="tr-style" (change)="change({ style: $any($event.target).value })">
                 @for (s of styles; track s) { <option [value]="s" [selected]="s === l.style">{{ 'terrain.style_' + s | transloco }}</option> }
               </select></label>
             <ng-container *ngTemplateOutlet="num; context: { id: 'thick', label: 'terrain.thick', value: l.width, set: setNumber('width'), step: 0.01 }" />
+            <ng-container *ngTemplateOutlet="num; context: { id: 'dash', label: 'terrain.dash', value: l.dash, set: setNumber('dash'), step: 0.05 }" />
+            <ng-container *ngTemplateOutlet="num; context: { id: 'gap', label: 'terrain.gap', value: l.gap, set: setNumber('gap'), step: 0.05 }" />
           </div>
           <table class="tr-parts">
-            <thead><tr><th>{{ 'terrain.from' | transloco }}</th><th>{{ 'terrain.to' | transloco }}</th><th>{{ 'terrain.color' | transloco }}</th><th></th></tr></thead>
+            <thead><tr><th>{{ 'terrain.from' | transloco }}</th><th>{{ 'terrain.to' | transloco }}</th><th>{{ 'terrain.bend' | transloco }}</th><th>{{ 'terrain.color' | transloco }}</th><th></th></tr></thead>
             <tbody>
               @for (s of l.segments; track $index) {
                 @let i = $index;
@@ -127,9 +144,8 @@
                   @for (end of ends; track end) {
                     <td>@for (axis of axes; track axis) { <input type="number" step="0.1" [attr.aria-label]="('terrain.' + (end === 'start' ? 'from' : 'to') | transloco) + (axis ? ' y' : ' x')" [value]="s[end][axis]" (change)="setEnd(i, end, axis, $any($event.target))" /> }</td>
                   }
-                  <td><select [attr.aria-label]="'terrain.color' | transloco" (change)="setPart(i, { color: $any($event.target).value })">
-                    @for (c of colors; track c) { <option [value]="c" [selected]="c === s.color">{{ 'terrain.color_' + c | transloco }}</option> }
-                  </select></td>
+                  <td><input type="number" step="0.1" class="tr-bend" [attr.aria-label]="'terrain.bend' | transloco" [value]="s.bend" (change)="setBend(i, $any($event.target))" /></td>
+                  <td><input type="color" [attr.aria-label]="'terrain.color' | transloco" [value]="s.color" (change)="setPart(i, { color: $any($event.target).value })" /></td>
                   <td><p-button icon="pi pi-times" severity="secondary" [text]="true" size="small" [ariaLabel]="'common.delete' | transloco" [disabled]="l.segments.length < 2" (onClick)="removePart(i)" /></td>
                 </tr>
               }
@@ -154,4 +170,26 @@
 
 <ng-template #num let-id="id" let-label="label" let-value="value" let-set="set" let-step="step">
   <label>{{ label | transloco }}<input type="number" [id]="'tr-' + id" [step]="step ?? 0.1" [value]="value" (change)="typed($any($event.target), value, set)" /></label>
+</ng-template>
+
+<ng-template #shape let-corners="of" let-set="set">
+  <table class="tr-parts tr-corners">
+    <thead><tr><th>x (m)</th><th>y (m)</th><th>{{ 'terrain.bend_after' | transloco }}</th><th></th></tr></thead>
+    <tbody>
+      @for (c of corners; track $index) {
+        @let i = $index;
+        <tr>
+          @for (axis of axes; track axis) {
+            <td><input type="number" step="0.1" [attr.aria-label]="(axis ? 'y ' : 'x ') + (i + 1)" [value]="c.at[axis]" (change)="typed($any($event.target), c.at[axis], cornerSetter(corners, i, axis, set))" /></td>
+          }
+          <td><input type="number" step="0.1" [attr.aria-label]="('terrain.bend_after' | transloco) + ' ' + (i + 1)" [value]="c.bend" (change)="typed($any($event.target), c.bend, bendSetter(corners, i, set))" /></td>
+          <td>
+            <p-button class="tr-split" icon="pi pi-plus" severity="secondary" [text]="true" size="small" [ariaLabel]="'terrain.add_corner' | transloco" [disabled]="corners.length >= 40" (onClick)="set(split(corners, i))" />
+            <p-button icon="pi pi-times" severity="secondary" [text]="true" size="small" [ariaLabel]="'common.delete' | transloco" [disabled]="corners.length < 3" (onClick)="set(without(corners, i))" />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+  <small class="meta-hint">{{ 'terrain.corners_hint' | transloco }}</small>
 </ng-template>
