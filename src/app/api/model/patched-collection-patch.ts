@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { MarkerElement } from './marker-element';
+import { MarkerShape } from './marker-shape';
 import { NameText } from './name-text';
 
 
@@ -19,6 +20,7 @@ export interface PatchedCollectionPatch {
     image_guidelines?: string;
     image_avoid?: string;
     marker_elements?: Array<MarkerElement>;
+    marker_shapes?: Array<MarkerShape>;
     translations?: { [key: string]: NameText; };
 }
 

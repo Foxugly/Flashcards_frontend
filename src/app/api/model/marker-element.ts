@@ -7,7 +7,6 @@
  * https://openapi-generator.tech
  * Do not edit the class manually.
  */
-import { KindEnum } from './kind-enum';
 
 
 /**
@@ -15,10 +14,8 @@ import { KindEnum } from './kind-enum';
  */
 export interface MarkerElement { 
     name: string;
-    kind: KindEnum;
+    kind: string;
     size: number;
     text: string;
 }
-
-
 

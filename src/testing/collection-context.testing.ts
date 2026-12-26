@@ -11,6 +11,7 @@ export const WP_COLLECTION: CollectionOut = {
   image_guidelines: '',
   image_avoid: '',
   marker_elements: [],
+  marker_shapes: [],
   image_plan_url: null,
   name: { fr: 'Règlement WP' },
   description: {},

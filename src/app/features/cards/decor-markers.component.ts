@@ -4,8 +4,9 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
-import { DecorView, KindEnum, Marker, MarkerElement } from '../../api';
-import { HEIGHT, KINDS, SIZE, SIZES, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
+import { DecorView, Marker, MarkerElement, MarkerShape } from '../../api';
+import { HEIGHT, SIZE, TEXT_MAX, added, dragged, isSplit, outside, project, sizeOf } from './decor-markers';
+import { paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
 /** Units of the drawing over the picture. */
@@ -22,10 +23,11 @@ interface Figure {
   marker: Marker;
   x: number;
   y: number;
-  /** One metre of the usual figure of its kind. */
+  /** Its height, and the paths of its shape with that as unit. */
   scale: number;
-  /** From its foot down to the water, in the same metres. */
-  raised: number;
+  parts: string[];
+  /** The outline's width, in the same unit. */
+  stroke: number;
   top: number;
   labelX: number;
   labelY: number;
@@ -49,16 +51,14 @@ export class DecorMarkersComponent {
   readonly markers = input.required<Marker[]>();
   /** What the collection offers to place. */
   readonly elements = input<MarkerElement[]>([]);
+  readonly shapes = input<MarkerShape[]>([]);
   readonly markersChange = output<Marker[]>();
 
-  protected readonly kinds = KINDS;
   protected readonly height = HEIGHT;
   protected readonly sizes = SIZE;
-  protected readonly sizeOf = sizeOf;
   protected readonly textMax = TEXT_MAX;
   protected readonly width = WIDTH;
   protected readonly disc = DISC;
-  protected readonly object = KindEnum.Object;
   /** Width / height: `field.SIZE` until the picture is there. */
   protected readonly aspect = signal(2752 / 1536);
   protected readonly selected = signal<string | null>(null);
@@ -68,14 +68,16 @@ export class DecorMarkersComponent {
   protected readonly figures = computed<Figure[]>(() => {
     const height = WIDTH / this.aspect();
     const figures = this.markers()
-      .filter((m) => !outside(this.view(), this.aspect(), m))
+      .filter((m) => !outside(this.view(), this.aspect(), m, this.shapes()))
       .map((marker) => {
-        const s = project(this.view(), this.aspect(), marker);
+        const s = project(this.view(), this.aspect(), marker, this.shapes());
         const metre = s.metre * WIDTH;
         const y = s.y * height;
-        const enlarged = sizeOf(marker) / SIZES[marker.kind];
-        const raised = Math.max(marker.z, 0) / enlarged;
-        return { marker, x: s.x * WIDTH, y, scale: metre * enlarged, raised, depth: s.depth, top: y - sizeOf(marker) * metre, labelX: 0, labelY: 0 };
+        const size = this.sizeOf(marker);
+        // Seen from above, the water hides what is below it.
+        const floor = this.split() ? undefined : -Math.max(marker.z, 0) / size;
+        const parts = paths(shapeOf(this.shapes(), marker.kind).parts, floor);
+        return { marker, x: s.x * WIDTH, y, scale: metre * size, parts, stroke: 0.03 / size, depth: s.depth, top: y - size * metre, labelX: 0, labelY: 0 };
       });
     const taken: Figure[] = [];
     for (const f of [...figures].sort((a, b) => a.top - b.top)) {
@@ -98,11 +100,15 @@ export class DecorMarkersComponent {
   }
 
   protected isOutside(m: Marker): boolean {
-    return outside(this.view(), this.aspect(), m);
+    return outside(this.view(), this.aspect(), m, this.shapes());
+  }
+
+  protected sizeOf(m: Marker): number {
+    return sizeOf(m, this.shapes());
   }
 
   protected add(element: MarkerElement): void {
-    const marker = added(this.view(), this.aspect(), this.markers(), element);
+    const marker = added(this.view(), this.aspect(), this.markers(), element, this.shapes());
     if (!marker) return;
     this.markersChange.emit([...this.markers(), marker]);
     this.selected.set(marker.ref);
@@ -113,8 +119,8 @@ export class DecorMarkersComponent {
   }
 
   /** Another shape starts at its usual size. */
-  protected setKind(ref: string, kind: KindEnum): void {
-    this.change(ref, { kind, size: SIZES[kind] });
+  protected setKind(ref: string, kind: string): void {
+    this.change(ref, { kind, size: shapeOf(this.shapes(), kind).size });
   }
 
   protected remove(ref: string): void {
@@ -124,7 +130,7 @@ export class DecorMarkersComponent {
   /** Back into the picture (another decor, another viewpoint). */
   protected bringBack(m: Marker): void {
     const others = this.markers().filter((o) => o.ref !== m.ref);
-    const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: sizeOf(m), text: m.text });
+    const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: this.sizeOf(m), text: m.text }, this.shapes());
     if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0 });
   }
 
@@ -139,7 +145,10 @@ export class DecorMarkersComponent {
 
   protected paste(): void {
     const markers = readClipboard();
-    if (markers) this.markersChange.emit(markers);
+    if (!markers) return;
+    // From another collection: a shape it does not have becomes its first one.
+    const known = this.shapes();
+    this.markersChange.emit(markers.map((m) => (known.length && !known.some((s) => s.key === m.kind) ? { ...m, kind: known[0].key } : m)));
   }
 
   protected grab(event: PointerEvent, marker: Marker): void {
@@ -173,7 +182,7 @@ export class DecorMarkersComponent {
 
   /** A marker always stays in the picture. */
   private move(marker: Marker, dx: number, dy: number): void {
-    const next = dragged(this.view(), this.aspect(), marker, dx, dy);
+    const next = dragged(this.view(), this.aspect(), marker, dx, dy, this.shapes());
     if (!this.isOutside(next)) this.change(marker.ref, { x: next.x, y: next.y });
   }
 }

@@ -8,6 +8,7 @@ import { CollectionContext } from '../../core/api/collection-context';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { loadedContext } from '../../../testing/collection-context.testing';
+import { SHAPES } from '../../../testing/shapes.testing';
 import { CategoriesSettingsComponent } from './categories-settings.component';
 import { DocumentsSettingsComponent } from './documents-settings.component';
 import { ElementsSettingsComponent } from './elements-settings.component';
@@ -259,7 +260,7 @@ describe('ElementsSettingsComponent', () => {
     const { fixture, http } = await setup(ElementsSettingsComponent);
     const ctx = TestBed.inject(CollectionContext);
     const player = { name: 'Joueur', kind: 'water', size: 0.38, text: 'joueur' };
-    ctx.collection.update((c) => ({ ...c!, marker_elements: [player] as never }));
+    ctx.collection.update((c) => ({ ...c!, marker_elements: [player], marker_shapes: SHAPES }));
     await settle(fixture);
     const sent = async (list: unknown[]) => {
       const req = http.expectOne(`${BASE}/`);

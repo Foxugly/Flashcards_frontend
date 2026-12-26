@@ -199,7 +199,9 @@
     "invalid_markers": "De markeringen zijn niet geldig.",
     "markers_incomplete": "Een markering heeft geen uitleg of valt buiten het beeld: pas ze aan in de illustratieprompt.",
     "markers_need_view": "Markeringen hebben een decor met een gezichtspunt nodig.",
-    "invalid_marker_elements": "Een element is niet geldig: het heeft een naam nodig en een grootte van 0,05 tot 3 m."
+    "invalid_marker_elements": "Een element is niet geldig: het heeft een naam nodig en een grootte van 0,05 tot 3 m.",
+    "invalid_marker_shapes": "Een vorm is niet geldig: ze heeft een naam nodig, een grootte van 0,05 tot 3 m en een tekening boven de onderste lijn, niet breder dan 20 keer haar hoogte.",
+    "shape_in_use": "Deze vorm wordt nog gebruikt. Wijzig eerst:"
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -537,13 +539,8 @@
     "title": "Markeringen op het decor",
     "add": "Markering toevoegen:",
     "kind": "Vorm",
-    "kind_water": "In het water",
-    "kind_standing": "Staand",
-    "kind_seated": "Zittend",
-    "kind_object": "Voorwerp",
     "text": "Wat het is",
     "text_hint": "Bv.: blauwe doelman, rode muts nr. 1, kijkt naar het spel",
-    "text_hint_object": "Bv.: de gele bal",
     "height": "Hoogte",
     "hint": "Sleep elke letter naar haar plaats: de grootte volgt de afstand. Beschrijf in de scène de actie; je mag de letters noemen.",
     "outside": "Buiten het beeld van dit decor.",
@@ -561,5 +558,30 @@
     "name_hint": "Bv.: Klok",
     "text_hint": "Bv.: chronometer op de tafel",
     "delete_confirm": "Dit element verwijderen? De kaarten die het gebruiken, behouden hun markeringen."
+  },
+  "shapes": {
+    "title": "Vormen",
+    "hint": "De silhouetten die Gemini ontvangt. Een vorm hertekenen geldt ook voor bestaande kaarten, bij hun volgende afbeelding; hun markeringen houden hun grootte.",
+    "add": "Nieuwe vorm",
+    "edit": "Vorm wijzigen",
+    "duplicate": "Dupliceren",
+    "delete_confirm": "Deze vorm verwijderen?",
+    "name_hint": "Bv.: Arm omhoog",
+    "stands": "Staat",
+    "in_water": "In het water",
+    "on_deck": "Op de kant",
+    "size": "Hoogte (m)",
+    "tools": "Tekengereedschap",
+    "tool_select": "Verplaatsen",
+    "tool_free": "Vrij tekenen",
+    "tool_oval": "Ovaal",
+    "tool_bar": "Rechthoek",
+    "delete_part": "Gekozen deel verwijderen",
+    "undo": "Laatste actie ongedaan maken",
+    "zoom_out": "Uitzoomen",
+    "zoom_in": "Inzoomen",
+    "board": "Tekening van de vorm",
+    "hint_water": "De lijn is het wateroppervlak: wat eronder zit, is alleen onder water te zien, of als het element eruit komt.",
+    "hint_deck": "De lijn is de grond. De naam en het silhouet gaan naar Gemini."
   }
 }

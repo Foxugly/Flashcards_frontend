@@ -5,13 +5,10 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { KindEnum, MarkerElement } from '../../api';
-import { ELEMENTS_MAX, KINDS, NAME_MAX, SIZE, SIZES, TEXT_MAX } from '../cards/decor-markers';
+import { MarkerElement } from '../../api';
+import { ELEMENTS_MAX, NAME_MAX, SIZE, TEXT_MAX, inRange } from '../cards/decor-markers';
+import { shapeOf } from '../cards/shapes';
 import { SettingsTab } from './settings-base';
-
-function blank(): MarkerElement {
-  return { name: '', kind: KindEnum.Water, size: SIZES.water, text: '' };
-}
 
 /** What the editors can place on a decor. A card keeps a copy: a change here only serves the next ones. */
 @Component({
@@ -33,7 +30,7 @@ function blank(): MarkerElement {
             <td><input pInputText class="element-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [ngModel]="e.name" (change)="rename(i, $any($event.target))" /></td>
             <td>
               <select class="element-kind" [attr.aria-label]="'markers.kind' | transloco" (change)="setKind(i, $any($event.target).value)">
-                @for (k of kinds; track k) { <option [value]="k" [selected]="k === e.kind">{{ 'markers.kind_' + k | transloco }}</option> }
+                @for (s of shapes(); track s.key) { <option [value]="s.key" [selected]="s.key === e.kind">{{ s.name }}</option> }
               </select>
             </td>
             <td><input pInputText class="element-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [ngModel]="e.size" (change)="resize(i, $any($event.target))" /></td>
@@ -51,8 +48,8 @@ function blank(): MarkerElement {
           <tr class="settings-add-row">
             <td><input pInputText id="element-new-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [placeholder]="'elements.name_hint' | transloco" [(ngModel)]="draft.name" (keydown.enter)="add()" /></td>
             <td>
-              <select id="element-new-kind" class="element-kind" [attr.aria-label]="'markers.kind' | transloco" [ngModel]="draft.kind" (ngModelChange)="draft.kind = $event; draft.size = usual[draft.kind]">
-                @for (k of kinds; track k) { <option [value]="k">{{ 'markers.kind_' + k | transloco }}</option> }
+              <select id="element-new-kind" class="element-kind" [attr.aria-label]="'markers.kind' | transloco" [ngModel]="draft.kind" (ngModelChange)="draft.kind = $event; draft.size = usual($event)">
+                @for (s of shapes(); track s.key) { <option [value]="s.key">{{ s.name }}</option> }
               </select>
             </td>
             <td><input pInputText id="element-new-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [(ngModel)]="draft.size" /></td>
@@ -73,20 +70,23 @@ function blank(): MarkerElement {
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ElementsSettingsComponent extends SettingsTab {
-  protected readonly kinds = KINDS;
   protected readonly sizes = SIZE;
-  protected readonly usual = SIZES;
   protected readonly nameMax = NAME_MAX;
   protected readonly textMax = TEXT_MAX;
   protected readonly max = ELEMENTS_MAX;
   protected readonly elements = computed(() => this.ctx.collection()?.marker_elements ?? []);
-  protected draft = blank();
+  protected readonly shapes = computed(() => this.ctx.collection()?.marker_shapes ?? []);
+  protected draft = this.blank();
+
+  protected usual(kind: string): number {
+    return shapeOf(this.shapes(), kind).size;
+  }
 
   protected add(): void {
     const name = this.draft.name.trim();
     if (!name || this.busy()) return;
-    const element = { ...this.draft, name, size: inRange(this.draft.size) ?? SIZES[this.draft.kind], text: this.draft.text.trim() };
-    this.save([...this.elements(), element], () => (this.draft = blank()));
+    const element = { ...this.draft, name, size: inRange(this.draft.size) ?? this.usual(this.draft.kind), text: this.draft.text.trim() };
+    this.save([...this.elements(), element], () => (this.draft = this.blank()));
   }
 
   protected update(index: number, over: Partial<MarkerElement>): void {
@@ -106,8 +106,8 @@ export class ElementsSettingsComponent extends SettingsTab {
     else input.value = String(this.elements()[index].size);
   }
 
-  protected setKind(index: number, kind: KindEnum): void {
-    this.update(index, { kind, size: SIZES[kind] });
+  protected setKind(index: number, kind: string): void {
+    this.update(index, { kind, size: this.usual(kind) });
   }
 
   protected move(index: number, delta: -1 | 1): void {
@@ -121,6 +121,11 @@ export class ElementsSettingsComponent extends SettingsTab {
     this.ask('elements.delete_confirm', () => this.save(this.elements().filter((_, i) => i !== index)));
   }
 
+  private blank(): MarkerElement {
+    const shape = this.shapes()[0];
+    return { name: '', kind: shape?.key ?? '', size: shape?.size ?? 1, text: '' };
+  }
+
   /** The list goes as a whole; the answer replaces it at once, so that quick edits follow each other. */
   private save(marker_elements: MarkerElement[], done?: () => void): void {
     this.run(
@@ -132,8 +137,4 @@ export class ElementsSettingsComponent extends SettingsTab {
       false,
     );
   }
-}
-
-function inRange(size: number | null): number | null {
-  return size !== null && size >= SIZE[0] && size <= SIZE[1] ? size : null;
 }

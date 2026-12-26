@@ -199,7 +199,9 @@
     "invalid_markers": "The markers are not valid.",
     "markers_incomplete": "A marker is not explained or is outside the picture: fix it in the illustration prompt.",
     "markers_need_view": "Markers need a decor made from a viewpoint.",
-    "invalid_marker_elements": "An element is not valid: it needs a name and a size from 0.05 to 3 m."
+    "invalid_marker_elements": "An element is not valid: it needs a name and a size from 0.05 to 3 m.",
+    "invalid_marker_shapes": "A shape is not valid: it needs a name, a size from 0.05 to 3 m and a drawing above the bottom line, no wider than 20 times its height.",
+    "shape_in_use": "This shape is still used. First change:"
   },
   "account": {
     "register_title": "Create an account",
@@ -537,13 +539,8 @@
     "title": "Markers on the decor",
     "add": "Add a marker:",
     "kind": "Shape",
-    "kind_water": "In the water",
-    "kind_standing": "Standing",
-    "kind_seated": "Seated",
-    "kind_object": "Object",
     "text": "What it is",
     "text_hint": "E.g. blue goalkeeper, red cap no. 1, facing the play",
-    "text_hint_object": "E.g. the yellow ball",
     "height": "Height",
     "hint": "Drag each letter to its place: the size follows the distance. In the scene, describe the action; you can name the letters.",
     "outside": "Outside the picture of this decor.",
@@ -561,5 +558,30 @@
     "name_hint": "E.g. Clock",
     "text_hint": "E.g. stopwatch on the table",
     "delete_confirm": "Delete this element? The cards that use it keep their markers."
+  },
+  "shapes": {
+    "title": "Shapes",
+    "hint": "The outlines Gemini receives. A new drawing of a shape also serves existing cards, at their next image; their markers keep their size.",
+    "add": "New shape",
+    "edit": "Edit the shape",
+    "duplicate": "Duplicate",
+    "delete_confirm": "Delete this shape?",
+    "name_hint": "E.g. Raised arm",
+    "stands": "Placed",
+    "in_water": "In the water",
+    "on_deck": "On the deck",
+    "size": "Height (m)",
+    "tools": "Drawing tools",
+    "tool_select": "Move",
+    "tool_free": "Draw by hand",
+    "tool_oval": "Oval",
+    "tool_bar": "Rectangle",
+    "delete_part": "Delete the chosen part",
+    "undo": "Undo the last action",
+    "zoom_out": "Zoom out",
+    "zoom_in": "Zoom in",
+    "board": "Drawing of the shape",
+    "hint_water": "The line is the surface of the water: what is below only shows under water, or when the element comes out of it.",
+    "hint_deck": "The line is the ground. The name and the outline are given to Gemini."
   }
 }

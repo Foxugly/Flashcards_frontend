@@ -1,3 +1,4 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Directive, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
@@ -21,6 +22,9 @@ export abstract class SettingsTab {
   protected readonly busy = signal(false);
   protected readonly errorKey = signal<string | null>(null);
 
+  /** The server's own words: names and codes only, shown after the message. */
+  protected readonly errorDetail = signal('');
+
   protected run<T>(call: Observable<T>, done?: (value: T) => void, reload = true): void {
     this.busy.set(true);
     this.errorKey.set(null);
@@ -34,6 +38,7 @@ export abstract class SettingsTab {
       error: (err: unknown) => {
         this.busy.set(false);
         this.errorKey.set(apiErrorKey(err));
+        this.errorDetail.set(err instanceof HttpErrorResponse && typeof err.error?.detail === 'string' ? err.error.detail : '');
       },
     });
   }

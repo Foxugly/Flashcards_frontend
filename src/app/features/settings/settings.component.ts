@@ -13,6 +13,7 @@ import { ElementsSettingsComponent } from './elements-settings.component';
 import { DocumentsSettingsComponent } from './documents-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
+import { ShapesSettingsComponent } from './shapes-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
@@ -34,7 +35,7 @@ function asTab(value: string | null): SettingsTab {
   imports: [
     TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
     CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent, DocumentsSettingsComponent,
-    DecorsSettingsComponent, ElementsSettingsComponent,
+    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
@@ -83,6 +84,8 @@ function asTab(value: string | null): SettingsTab {
           <p-tabpanel value="elements">
             @if (tab() === 'elements') {
               <app-elements-settings />
+              <h2 class="settings-subtitle">{{ 'shapes.title' | transloco }}</h2>
+              <app-shapes-settings />
             }
           </p-tabpanel>
         </p-tabpanels>
