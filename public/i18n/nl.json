@@ -195,7 +195,10 @@
     "too_many_decors": "Maximaal 40 decors.",
     "decor_image_not_ready": "Deze afbeelding is niet klaar.",
     "decor_not_in_collection": "Dit decor bestaat niet meer.",
-    "decor_not_ready": "Dit decor heeft nog geen goedgekeurde afbeelding (Configuratie → Decors)."
+    "decor_not_ready": "Dit decor heeft nog geen goedgekeurde afbeelding (Configuratie → Decors).",
+    "invalid_markers": "De markeringen zijn niet geldig.",
+    "markers_incomplete": "Een markering heeft geen uitleg of valt buiten het beeld: pas ze aan in de illustratieprompt.",
+    "markers_need_view": "Markeringen hebben een decor met een gezichtspunt nodig."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -527,5 +530,24 @@
     "base_remove": "Terug naar het standpunt",
     "base_hint": "Je afbeelding vervangt de tekening op schaal: de lijnen worden niet gecontroleerd.",
     "base_format": "De basisafbeelding moet JPEG, PNG of WebP zijn."
+  },
+  "markers": {
+    "title": "Markeringen op het decor",
+    "add": "Markering toevoegen:",
+    "kind": "Vorm",
+    "kind_water": "In het water",
+    "kind_standing": "Staand",
+    "kind_seated": "Zittend",
+    "kind_object": "Voorwerp",
+    "text": "Wat het is",
+    "text_hint": "Bv.: blauwe doelman, rode muts nr. 1, kijkt naar het spel",
+    "text_hint_object": "Bv.: de gele bal",
+    "height": "Hoogte",
+    "hint": "Sleep elke letter naar haar plaats: de grootte volgt de afstand. Beschrijf in de scène de actie; je mag de letters noemen.",
+    "outside": "Buiten het beeld van dit decor.",
+    "bring_back": "Terug in beeld zetten",
+    "unexplained": "Schrijf wat het is, anders wordt het genereren geweigerd.",
+    "copy": "Markeringen kopiëren",
+    "paste": "Markeringen plakken"
   }
 }

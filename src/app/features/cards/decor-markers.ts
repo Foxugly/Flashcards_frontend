@@ -1,0 +1,101 @@
+import { DecorView, KindEnum, Marker } from '../../api';
+
+/** The server's numbers (`apps/illustrations/markers.py`, `field.py`). */
+export const TEXT_MAX = 300;
+const DECK = 0.3;
+const NEAR = 0.4;
+const LIMITS = { x: [-14, 39], y: [-12, 34] } as const;
+export const HEIGHT = [-1.8, 3] as const;
+export const KINDS = [KindEnum.Water, KindEnum.Standing, KindEnum.Seated, KindEnum.Object] as const;
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+/** Below this height above its plane, up and down in the picture say too little about the distance. */
+const FLAT = 1;
+
+type Vec = readonly [number, number, number];
+
+/** In the picture: `x`, `y` from 0 to 1, one metre as a part of its width, metres from the camera. */
+export interface Spot {
+  x: number;
+  y: number;
+  metre: number;
+  depth: number;
+}
+
+const dot = (a: Vec, b: Vec): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec, b: Vec): Vec => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a: Vec): Vec => {
+  const n = Math.sqrt(dot(a, a));
+  return [a[0] / n, a[1] / n, a[2] / n];
+};
+const clamp = (n: number, [low, high]: readonly [number, number]): number => Math.min(high, Math.max(low, n));
+const round = (n: number): number => Math.round(n * 100) / 100;
+
+function axes(view: DecorView): { forward: Vec; right: Vec; up: Vec } {
+  const forward = unit([view.target_x - view.x, view.target_y - view.y, view.target_z - view.z]);
+  const right = unit(cross([0, 0, 1], forward));
+  const up = cross(right, forward);
+  return { forward, right, up: up[2] >= 0 ? up : [-up[0], -up[1], -up[2]] };
+}
+
+function plane(m: Marker): number {
+  return m.z + (m.kind === KindEnum.Standing || m.kind === KindEnum.Seated ? DECK : 0);
+}
+
+/** Where a marker's foot is in the picture; `aspect` = its width / its height. */
+export function project(view: DecorView, aspect: number, m: Marker): Spot {
+  const { forward, right, up } = axes(view);
+  const v: Vec = [m.x - view.x, m.y - view.y, plane(m) - view.z];
+  const depth = dot(v, forward);
+  const metre = view.zoom / Math.max(depth, 1e-3);
+  return { x: 0.5 + metre * dot(v, right), y: 0.5 - metre * dot(v, up) * aspect, metre, depth };
+}
+
+/** The marker moved by a part of the picture's width and height; unchanged towards the sky. */
+export function dragged(view: DecorView, aspect: number, m: Marker, dx: number, dy: number): Marker {
+  const { forward, right, up } = axes(view);
+  const from = project(view, aspect, m);
+  const drop = plane(m) - view.z;
+  const across = (from.x + dx - 0.5) / view.zoom;
+  let depth: number;
+  if (Math.abs(drop) < FLAT) {
+    // The camera is nearly on the water: down brings nearer, up sends farther.
+    depth = clamp(Math.max(from.depth, 1) * Math.exp(-4 * dy), [1, 40]);
+  } else {
+    const climb = (0.5 - (from.y + dy)) / aspect / view.zoom;
+    depth = drop / (forward[2] + up[2] * climb);
+    if (!(depth > NEAR && depth < 90)) return m;
+  }
+  // `right` is level: only `forward` and `up` bring it to the height of its plane.
+  const climbed = (drop - forward[2] * depth) / up[2];
+  const at = (i: 0 | 1): number => [view.x, view.y][i] + forward[i] * depth + right[i] * across * depth + up[i] * climbed;
+  return { ...m, x: round(clamp(at(0), LIMITS.x)), y: round(clamp(at(1), LIMITS.y)) };
+}
+
+/** A new marker near the middle of the picture, with the first free letter; null after Z. */
+export function added(view: DecorView, aspect: number, markers: readonly Marker[], kind: KindEnum): Marker | null {
+  const ref = [...LETTERS].find((l) => !markers.some((m) => m.ref === l));
+  if (!ref) return null;
+  // Each next one a little aside: they do not hide each other.
+  const n = markers.length;
+  const x = 0.5 + (((n * 3) % 7) - 3) * 0.08;
+  const y = 0.6 + ((n % 3) - 1) * 0.08;
+  const start: Marker = { ref, kind, x: view.target_x, y: view.target_y, z: 0, text: '' };
+  const from = project(view, aspect, start);
+  const flat = Math.abs(plane(start) - view.z) < FLAT;
+  return dragged(view, aspect, start, x - from.x, flat ? 0 : y - from.y);
+}
+
+export function outside(view: DecorView, aspect: number, m: Marker): boolean {
+  const s = project(view, aspect, m);
+  return !(s.depth > NEAR && s.x >= 0 && s.x < 1 && s.y >= 0 && s.y < 1);
+}
+
+/** What the server would refuse to draw. */
+export function incomplete(view: DecorView, aspect: number, markers: readonly Marker[]): boolean {
+  return markers.some((m) => !m.text.trim() || outside(view, aspect, m));
+}
+
+/** Half under water: the whole body of a swimmer shows. */
+export function isSplit(view: DecorView): boolean {
+  return view.z < 0.5;
+}

@@ -494,6 +494,37 @@ describe('CardEditorComponent — illustrations', () => {
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
   });
 
+  it('markers placed on the decor are saved, then drawn without a scene', async () => {
+    const { fixture, http } = await loaded();
+    const refresh = async () => {
+      fixture.detectChanges();
+      await fixture.whenStable();
+      fixture.detectChanges();
+    };
+    http.expectOne(IMAGES).flush([]);
+    const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
+    button(fixture, '.open-image-prompt').click();
+    const view = { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 };
+    http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([
+      { id: 5, name: 'But', prompt: '', view, image_view: view, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [] },
+    ]);
+    editor.decorDraft = 5;
+    await refresh();
+    const generate = () => document.querySelector('.save-generate-image-prompt button') as HTMLButtonElement;
+    expect(generate().disabled).toBe(true);
+    (document.querySelector('.mk-add[data-kind="water"]') as HTMLButtonElement).click();
+    await refresh();
+    generate().click();
+    const saved = http.expectOne(CARD_URL);
+    const { markers } = saved.request.body as { markers: unknown[] };
+    expect(saved.request.body).toEqual({ image_prompt: '', decor: 5, markers });
+    expect(markers).toMatchObject([{ ref: 'A', kind: 'water', text: '' }]);
+    saved.flush({ ...CARD, decor: 5, markers });
+    await refresh();
+    http.expectNone(`${CARD_URL}image-scene/check/`); // no scene to read
+    http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
+  });
+
   it('a scene adapted for the previous card never opens on the next one', async () => {
     const { fixture, harness, http } = await loaded();
     http.expectOne(IMAGES).flush([]);

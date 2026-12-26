@@ -195,7 +195,10 @@
     "too_many_decors": "40 decors at most.",
     "decor_image_not_ready": "This image is not finished.",
     "decor_not_in_collection": "This decor no longer exists.",
-    "decor_not_ready": "This decor has no validated image yet (Settings → Decors)."
+    "decor_not_ready": "This decor has no validated image yet (Settings → Decors).",
+    "invalid_markers": "The markers are not valid.",
+    "markers_incomplete": "A marker is not explained or is outside the picture: fix it in the illustration prompt.",
+    "markers_need_view": "Markers need a decor made from a viewpoint."
   },
   "account": {
     "register_title": "Create an account",
@@ -527,5 +530,24 @@
     "base_remove": "Back to the viewpoint",
     "base_hint": "Your image replaces the drawing to scale: its lines are not checked.",
     "base_format": "The base image must be JPEG, PNG or WebP."
+  },
+  "markers": {
+    "title": "Markers on the decor",
+    "add": "Add a marker:",
+    "kind": "Shape",
+    "kind_water": "In the water",
+    "kind_standing": "Standing",
+    "kind_seated": "Seated",
+    "kind_object": "Object",
+    "text": "What it is",
+    "text_hint": "E.g. blue goalkeeper, red cap no. 1, facing the play",
+    "text_hint_object": "E.g. the yellow ball",
+    "height": "Height",
+    "hint": "Drag each letter to its place: the size follows the distance. In the scene, describe the action; you can name the letters.",
+    "outside": "Outside the picture of this decor.",
+    "bring_back": "Bring back into the picture",
+    "unexplained": "Write what it is, otherwise generating is refused.",
+    "copy": "Copy the markers",
+    "paste": "Paste the markers"
   }
 }

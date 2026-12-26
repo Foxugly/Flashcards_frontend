@@ -49,10 +49,12 @@ model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
 model/image-problem.ts
+model/kind-enum.ts
 model/label-text.ts
 model/languages-enum.ts
 model/login-response.ts
 model/login.ts
+model/marker.ts
 model/me-response.ts
 model/member-out.ts
 model/membership.ts

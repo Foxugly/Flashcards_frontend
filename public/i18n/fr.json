@@ -195,7 +195,10 @@
     "too_many_decors": "40 décors au plus.",
     "decor_image_not_ready": "Cette image n'est pas terminée.",
     "decor_not_in_collection": "Ce décor n'existe plus.",
-    "decor_not_ready": "Ce décor n'a pas encore d'image validée (Configuration → Décors)."
+    "decor_not_ready": "Ce décor n'a pas encore d'image validée (Configuration → Décors).",
+    "invalid_markers": "Les repères ne sont pas valides.",
+    "markers_incomplete": "Un repère n'est pas expliqué ou sort du cadre : corrige-le dans « Prompt d'illustration ».",
+    "markers_need_view": "Les repères ont besoin d'un décor créé avec un point de vue."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -527,5 +530,24 @@
     "base_remove": "Revenir au point de vue",
     "base_hint": "Ton image remplace le dessin à l'échelle : ses lignes ne sont pas contrôlées.",
     "base_format": "L'image de base doit être en JPEG, PNG ou WebP."
+  },
+  "markers": {
+    "title": "Repères sur le décor",
+    "add": "Ajouter un repère :",
+    "kind": "Forme",
+    "kind_water": "Dans l'eau",
+    "kind_standing": "Debout",
+    "kind_seated": "Assis",
+    "kind_object": "Objet",
+    "text": "Ce que c'est",
+    "text_hint": "Ex. : gardien bleu, bonnet rouge n° 1, face au jeu",
+    "text_hint_object": "Ex. : le ballon jaune",
+    "height": "Hauteur",
+    "hint": "Glisse chaque lettre à sa place : la taille suit la distance. Dans la scène, décris l'action ; tu peux y citer les lettres.",
+    "outside": "Hors du cadre de ce décor.",
+    "bring_back": "Remettre dans l'image",
+    "unexplained": "Écris ce que c'est, sinon la génération est refusée.",
+    "copy": "Copier les repères",
+    "paste": "Coller les repères"
   }
 }

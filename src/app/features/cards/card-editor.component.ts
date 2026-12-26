@@ -19,7 +19,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
 
-import { CardDetail, CollectionsService, DecorOut, SceneCheckResponse } from '../../api';
+import { CardDetail, CollectionsService, DecorOut, Marker, SceneCheckResponse } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
@@ -27,6 +27,7 @@ import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
 import { CardIllustrationsComponent } from './card-illustrations.component';
+import { DecorMarkersComponent } from './decor-markers.component';
 import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
@@ -53,7 +54,7 @@ const SIBLINGS_PAGE = 200;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
+    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, DecorMarkersComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -87,6 +88,8 @@ export class CardEditorComponent {
   protected readonly promptOpen = signal(false);
   protected promptDraft = '';
   protected decorDraft: number | null = null;
+  /** Who is where on the decor. */
+  protected readonly markersDraft = signal<Marker[]>([]);
   protected readonly decors = signal<DecorOut[]>([]);
   /** Claude's objections to the scene, and its correction. */
   protected readonly conflict = signal<SceneCheckResponse | null>(null);
@@ -193,6 +196,7 @@ export class CardEditorComponent {
   private openPrompt(scene: string, conflict: SceneCheckResponse | null = null): void {
     this.promptDraft = scene;
     this.decorDraft = this.card()?.decor ?? null;
+    this.markersDraft.set(this.card()?.markers ?? []);
     this.conflict.set(conflict);
     this.promptOpen.set(true);
     this.api.decorsList({ slug: this.ctx.slug() }).subscribe({
@@ -222,7 +226,16 @@ export class CardEditorComponent {
   }
 
   protected promptChanged(): boolean {
-    return this.promptDraft !== this.model.image_prompt || this.decorDraft !== (this.card()?.decor ?? null);
+    return this.promptDraft !== this.model.image_prompt || this.decorDraft !== (this.card()?.decor ?? null) || this.markersChanged();
+  }
+
+  private markersChanged(): boolean {
+    return JSON.stringify(this.markersDraft()) !== JSON.stringify(this.card()?.markers ?? []);
+  }
+
+  /** A scene, or markers on the decor: enough to draw. */
+  protected canDraw(): boolean {
+    return !!this.promptDraft.trim() || (this.decorDraft !== null && this.markersDraft().length > 0);
   }
 
   /** The scene Claude rewrote: reviewed in the dialog, saved from there. */
@@ -245,15 +258,17 @@ export class CardEditorComponent {
     const image_prompt = this.promptDraft;
     const decor = this.decorDraft;
     const saved = this.card()?.decor ?? null;
+    const markers = this.markersDraft();
+    const moved = this.markersChanged();
     const conflict = this.conflict();
     // The objections were read: as it was, or with Claude's own correction, it goes.
-    const force = !!conflict && decor === saved && (image_prompt === this.card()?.image_prompt || image_prompt === conflict.scene);
-    if (generate && image_prompt === this.card()?.image_prompt && decor === saved) {
+    const force = !!conflict && decor === saved && !moved && (image_prompt === this.card()?.image_prompt || image_prompt === conflict.scene);
+    if (generate && image_prompt === this.card()?.image_prompt && decor === saved && !moved) {
       this.promptOpen.set(false);
       this.gallery()?.generate(force);
       return;
     }
-    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt, ...(decor === saved ? {} : { decor }) } }), (card) => {
+    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt, ...(decor === saved ? {} : { decor }), ...(moved ? { markers } : {}) } }), (card) => {
       if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
       this.base.image_prompt = card.image_prompt;

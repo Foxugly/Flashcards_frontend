@@ -1,0 +1,73 @@
+<div class="mk-tools" role="group" [attr.aria-label]="'markers.add' | transloco">
+  <span>{{ 'markers.add' | transloco }}</span>
+  @for (k of kinds; track k) {
+    <button type="button" class="mk-add" [attr.data-kind]="k" (click)="add(k)">+ {{ 'markers.kind_' + k | transloco }}</button>
+  }
+  <span class="mk-space"></span>
+  @if (markers().length) {
+    <p-button class="mk-copy" icon="pi pi-copy" severity="secondary" [text]="true" size="small" [label]="'markers.copy' | transloco" (onClick)="copy()" />
+  }
+  @if (canPaste()) {
+    <p-button class="mk-paste" icon="pi pi-clipboard" severity="secondary" [text]="true" size="small" [label]="'markers.paste' | transloco" (onClick)="paste()" />
+  }
+</div>
+
+<div class="mk-stage">
+  <img class="image-prompt-decor" [src]="url()" alt="" draggable="false" (load)="loaded($event)" />
+  <svg #board class="mk-board" [attr.viewBox]="'0 0 ' + width + ' ' + width / aspect()" role="group" [attr.aria-label]="'markers.title' | transloco"
+    (pointermove)="drag($event)" (pointerup)="release()" (pointercancel)="release()">
+    @for (f of figures(); track f.marker.ref) {
+      <g class="mk-figure" [class.is-selected]="selected() === f.marker.ref" [attr.data-ref]="f.marker.ref" tabindex="0" role="button"
+        [attr.aria-label]="f.marker.ref + ' ' + f.marker.text" (pointerdown)="grab($event, f.marker)" (focus)="selected.set(f.marker.ref)" (keydown)="key($event, f.marker)">
+        <line [attr.x1]="f.labelX" [attr.y1]="f.labelY" [attr.x2]="f.x" [attr.y2]="f.top" />
+        <!-- One unit = one metre, from the foot up (same shapes as `markers.py`). -->
+        <g class="mk-body" [attr.transform]="'translate(' + f.x + ' ' + f.y + ') scale(' + f.metre + ')'">
+          @switch (f.marker.kind) {
+            @case ('object') { <ellipse cy="-.11" rx=".11" ry=".11" /> }
+            @case ('standing') { <rect x="-.25" y="-1.5" width=".5" height="1.5" rx=".08" /><ellipse cy="-1.65" rx=".1" ry=".15" /> }
+            @case ('seated') { <rect x="-.22" y="-.5" width=".44" height=".5" rx=".08" /><rect x="-.25" y="-1.05" width=".5" height=".6" rx=".08" /><ellipse cy="-1.19" rx=".1" ry=".14" /> }
+            @default {
+              @if (split()) { <rect x="-.12" y=".7" width=".24" height=".8" rx=".08" /><rect x="-.21" y="0" width=".42" height=".75" rx=".08" /> }
+              <path d="M-.26 0L-.21 -.14H.21L.26 0Z" /><ellipse cy="-.24" rx=".1" ry=".14" />
+            }
+          }
+        </g>
+      </g>
+    }
+    <!-- The letters last: no figure may hide one. -->
+    @for (f of figures(); track f.marker.ref) {
+      <g class="mk-label" [class.is-selected]="selected() === f.marker.ref" [attr.transform]="'translate(' + f.labelX + ' ' + f.labelY + ')'" (pointerdown)="grab($event, f.marker)">
+        <circle class="mk-touch" [attr.r]="disc * 1.6" /><circle class="mk-disc" [attr.r]="disc" /><text dy=".35em">{{ f.marker.ref }}</text>
+      </g>
+    }
+  </svg>
+</div>
+<small class="meta-hint">{{ 'markers.hint' | transloco }}</small>
+
+@if (markers().length) {
+  <ul class="mk-list">
+    @for (m of markers(); track m.ref) {
+      <li [class.is-selected]="selected() === m.ref" [attr.data-ref]="m.ref">
+        <span class="mk-ref" aria-hidden="true">{{ m.ref }}</span>
+        <select class="mk-kind" [attr.aria-label]="('markers.kind' | transloco) + ' ' + m.ref" (change)="change(m.ref, { kind: $any($event.target).value })">
+          @for (k of kinds; track k) { <option [value]="k" [selected]="k === m.kind">{{ 'markers.kind_' + k | transloco }}</option> }
+        </select>
+        <input pInputText class="mk-text" [attr.maxlength]="textMax" [attr.aria-label]="('markers.text' | transloco) + ' ' + m.ref" [placeholder]="(m.kind === object ? 'markers.text_hint_object' : 'markers.text_hint') | transloco"
+          [ngModel]="m.text" [ngModelOptions]="{ standalone: true }" (ngModelChange)="change(m.ref, { text: $event })" (focus)="selected.set(m.ref)" />
+        <p-button class="mk-remove" icon="pi pi-trash" severity="danger" [text]="true" size="small" [ariaLabel]="('common.remove' | transloco) + ' ' + m.ref" (onClick)="remove(m.ref)" />
+        @if (m.kind === object) {
+          <label class="mk-height">{{ 'markers.height' | transloco }}
+            <input type="range" [min]="height[0]" [max]="height[1]" step="0.1" [value]="m.z" (input)="change(m.ref, { z: +$any($event.target).value })" />
+            <output>{{ m.z }} m</output>
+          </label>
+        }
+        @if (isOutside(m)) {
+          <span class="mk-warn mk-outside"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'markers.outside' | transloco }}
+            <p-button class="mk-back" size="small" [text]="true" [label]="'markers.bring_back' | transloco" (onClick)="bringBack(m)" /></span>
+        } @else if (!m.text.trim()) {
+          <span class="mk-warn mk-unexplained"><i class="pi pi-exclamation-triangle" aria-hidden="true"></i> {{ 'markers.unexplained' | transloco }}</span>
+        }
+      </li>
+    }
+  </ul>
+}
