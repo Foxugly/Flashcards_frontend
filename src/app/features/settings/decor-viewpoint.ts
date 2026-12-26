@@ -19,7 +19,7 @@ export type Handle = 'camera' | 'target';
 
 export const PRESETS: readonly { key: string; view: DecorView }[] = [
   { key: 'all', view: { x: 12.5, y: 33.9, z: 17.5, target_x: 12.5, target_y: 12.2, target_z: 0, zoom: 0.6 } },
-  { key: 'above', view: { x: 12.5, y: 12, z: 26, target_x: 12.5, target_y: 10, target_z: 0, zoom: 0.8 } },
+  { key: 'above', view: { x: 12.5, y: 12, z: 30, target_x: 12.5, target_y: 10.4, target_z: 0, zoom: 0.6 } },
   { key: 'play', view: { x: 16.2, y: 16.5, z: 2.2, target_x: 10.2, target_y: 8.6, target_z: 0.1, zoom: 0.75 } },
   { key: 'goal', view: { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 } },
   { key: 'box', view: { x: 13.5, y: 10, z: 11, target_x: 2.6, target_y: 10, target_z: 0, zoom: 0.6 } },

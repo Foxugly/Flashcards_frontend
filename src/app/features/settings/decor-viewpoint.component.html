@@ -17,9 +17,9 @@
       <rect class="vp-field" x="0" y="0" width="25" height="20" />
       @for (side of [0, 1]; track side) {
         <g [attr.transform]="side ? 'translate(25 0) scale(-1 1)' : null">
-          <path class="vp-red" d="M0 0H2M0 20H2M0 6.5V8.5M0 11.5V13.5M0 18V20" />
+          <path class="vp-red" d="M0 0H2M-1 20H2M0 6.5V8.5M0 11.5V13.5M0 18V20M-1 20V18H0" />
           <path class="vp-yellow" d="M2 0H6M2 20H6" />
-          <path class="vp-white" d="M0 0V6.5M0 13.5V18" />
+          <path class="vp-white" d="M0 0V6.5M0 13.5V18M-5 0H0M-5 20H-1M0 -1V0M0 20V21M-1 -1V8.5M-1 11.5V18M-1 20V21" />
           <path class="vp-mark" d="M2 0V20M6 0V20" />
           <rect class="vp-goal" x="-1.1" y="8.5" width="1.1" height="3" />
           <rect class="vp-bench" x="-1.9" y="-.4" width="3.8" height=".8" rx=".2" transform="translate(-2 23.6) rotate(45)" />
