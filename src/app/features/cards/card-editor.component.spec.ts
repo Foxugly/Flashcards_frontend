@@ -1,3 +1,4 @@
+import { SHAPES } from '../../../testing/shapes.testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -504,7 +505,7 @@ describe('CardEditorComponent — illustrations', () => {
     };
     http.expectOne(IMAGES).flush([]);
     const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
-    TestBed.inject(CollectionContext).collection.update((c) => ({ ...c!, marker_elements: [{ name: 'Joueur', kind: 'water', size: 0.38, text: '' }] as never }));
+    TestBed.inject(CollectionContext).collection.update((c) => ({ ...c!, marker_elements: [{ name: 'Joueur', kind: 'water', size: 0.38, text: '' }], marker_shapes: SHAPES }));
     button(fixture, '.open-image-prompt').click();
     const view = { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 };
     http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([

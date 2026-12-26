@@ -12,7 +12,7 @@
 .mk-figure, .mk-label { cursor: grab; outline: none; touch-action: none; }
 .mk-figure:active, .mk-label:active { cursor: grabbing; }
 .mk-figure line { stroke: #400030; stroke-width: 2; }
-.mk-body { fill: #ff2fd0; stroke: #400030; stroke-width: .03; }
+.mk-body { fill: #ff2fd0; stroke: #400030; }
 .mk-touch { fill: transparent; }
 .mk-disc { fill: #fff; stroke: #400030; stroke-width: 2.5; }
 .mk-label text { font: 700 26px sans-serif; text-anchor: middle; fill: #400030; }

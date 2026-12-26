@@ -199,7 +199,9 @@
     "invalid_markers": "Les repères ne sont pas valides.",
     "markers_incomplete": "Un repère n'est pas expliqué ou sort du cadre : corrige-le dans « Prompt d'illustration ».",
     "markers_need_view": "Les repères ont besoin d'un décor créé avec un point de vue.",
-    "invalid_marker_elements": "Un élément n'est pas valide : il lui faut un nom et une taille de 0,05 à 3 m."
+    "invalid_marker_elements": "Un élément n'est pas valide : il lui faut un nom et une taille de 0,05 à 3 m.",
+    "invalid_marker_shapes": "Une forme n'est pas valide : il lui faut un nom, une taille de 0,05 à 3 m et un dessin qui dépasse la ligne du bas, pas plus large que 20 fois sa hauteur.",
+    "shape_in_use": "Cette forme sert encore. Change d'abord :"
   },
   "account": {
     "register_title": "Créer un compte",
@@ -537,13 +539,8 @@
     "title": "Repères sur le décor",
     "add": "Ajouter un repère :",
     "kind": "Forme",
-    "kind_water": "Dans l'eau",
-    "kind_standing": "Debout",
-    "kind_seated": "Assis",
-    "kind_object": "Objet",
     "text": "Ce que c'est",
     "text_hint": "Ex. : gardien bleu, bonnet rouge n° 1, face au jeu",
-    "text_hint_object": "Ex. : le ballon jaune",
     "height": "Hauteur",
     "hint": "Glisse chaque lettre à sa place : la taille suit la distance. Dans la scène, décris l'action ; tu peux y citer les lettres.",
     "outside": "Hors du cadre de ce décor.",
@@ -561,5 +558,30 @@
     "name_hint": "Ex. : Chrono",
     "text_hint": "Ex. : chronomètre posé sur la table",
     "delete_confirm": "Supprimer cet élément ? Les cartes qui l'utilisent gardent leurs repères."
+  },
+  "shapes": {
+    "title": "Formes",
+    "hint": "Les silhouettes que Gemini reçoit. Redessiner une forme sert aussi aux cartes déjà faites, à leur prochaine image ; leurs repères gardent leur taille.",
+    "add": "Nouvelle forme",
+    "edit": "Modifier la forme",
+    "duplicate": "Dupliquer",
+    "delete_confirm": "Supprimer cette forme ?",
+    "name_hint": "Ex. : Bras levé",
+    "stands": "Se place",
+    "in_water": "Dans l'eau",
+    "on_deck": "Sur le bord",
+    "size": "Hauteur (m)",
+    "tools": "Outils de dessin",
+    "tool_select": "Déplacer",
+    "tool_free": "Dessiner à la main",
+    "tool_oval": "Ovale",
+    "tool_bar": "Rectangle",
+    "delete_part": "Supprimer la partie choisie",
+    "undo": "Annuler la dernière action",
+    "zoom_out": "Dézoomer",
+    "zoom_in": "Zoomer",
+    "board": "Dessin de la forme",
+    "hint_water": "La ligne est la surface de l'eau : ce qui est dessous ne se voit que sous l'eau, ou quand l'élément en sort.",
+    "hint_deck": "La ligne est le sol. Le nom et la silhouette sont donnés à Gemini."
   }
 }
