@@ -201,7 +201,9 @@
     "markers_need_view": "Markeringen hebben een decor met een gezichtspunt nodig.",
     "invalid_marker_elements": "Een element is niet geldig: het heeft een naam nodig en een grootte van 0,05 tot 3 m.",
     "invalid_marker_shapes": "Een vorm is niet geldig: ze heeft een naam nodig, een grootte van 0,05 tot 3 m en een tekening boven de onderste lijn, niet breder dan 20 keer haar hoogte.",
-    "shape_in_use": "Deze vorm wordt nog gebruikt. Wijzig eerst:"
+    "shape_in_use": "Deze vorm wordt nog gebruikt. Wijzig eerst:",
+    "invalid_ai_texts": "Een tekst is niet geldig: hoogstens 6000 tekens.",
+    "invalid_preset": "Dit sjabloon bestaat niet."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -416,7 +418,8 @@
     "image_plan_remove_confirm": "Het referentieplan verwijderen? De volgende illustraties worden zonder dit plan gemaakt.",
     "tab_documents": "Referentiedocumenten",
     "tab_decors": "Decors",
-    "tab_elements": "Elementen"
+    "tab_elements": "Elementen",
+    "tab_texts": "Instructies"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -583,5 +586,38 @@
     "board": "Tekening van de vorm",
     "hint_water": "De lijn is het wateroppervlak: wat eronder zit, is alleen onder water te zien, of als het element eruit komt.",
     "hint_deck": "De lijn is de grond. De naam en het silhouet gaan naar Gemini."
+  },
+  "texts": {
+    "hint": "De vaste teksten voor Gemini en Claude. Ze komen uit een sjabloon; je kunt elke tekst wijzigen en altijd terug naar het sjabloon.",
+    "preset": "Sjabloon",
+    "preset_water-polo": "Waterpolo",
+    "preset_blank": "Neutraal (ander onderwerp)",
+    "preset_confirm": "Van sjabloon veranderen? De teksten die je hebt gewijzigd, blijven; de andere komen uit het nieuwe sjabloon.",
+    "changed": "gewijzigd",
+    "changed_count": "{{ n }} gewijzigd",
+    "reset": "Terug naar het sjabloon",
+    "reset_confirm": "Deze tekst vervangen door die van het sjabloon?",
+    "group_who": "Voor wie de kaarten zijn",
+    "group_scene": "Een scène op een decor tekenen (Gemini)",
+    "group_decor": "Een leeg decor tekenen (Gemini)",
+    "group_plan": "Tekenen zonder decor, met het referentieplan (Gemini)",
+    "group_checks": "Controleren (Claude)",
+    "audience": "Publiek, in de zin “kaarten om … op te leiden” (liefst in het Engels)",
+    "on_decor": "Wat aan het decor toe te voegen",
+    "keep_lines": "Wat niet mag bewegen (geldt ook voor decors)",
+    "markers": "Hoe de markeringen te lezen",
+    "marked_scene": "De scène, met markeringen",
+    "scale": "De schaal, zonder markeringen",
+    "only_the_scene": "De scène, zonder markeringen",
+    "retouch": "Een afbeelding bijwerken",
+    "decor": "Van schets naar decor",
+    "decor_empty": "Wat het decor niet toont",
+    "plan_generation": "Genereren",
+    "plan_retouch": "Bijwerken",
+    "image_check_look": "Afbeelding: waarop te letten",
+    "image_check": "Afbeelding: de te zoeken fouten (één regel “- soort: beschrijving” per fout)",
+    "image_check_fine": "Afbeelding: wat geen fout is",
+    "scene_check": "Scène: te weten vóór het oordeel",
+    "card_check": "Kaart: wat te controleren ({reference} = de referentietaal)"
   }
 }

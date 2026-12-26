@@ -10,6 +10,7 @@
 import { MarkerElement } from './marker-element';
 import { MarkerShape } from './marker-shape';
 import { TransferBrief } from './transfer-brief';
+import { AiText } from './ai-text';
 
 
 export interface CollectionOut { 
@@ -23,6 +24,8 @@ export interface CollectionOut {
     image_avoid: string;
     readonly marker_elements: Array<MarkerElement>;
     readonly marker_shapes: Array<MarkerShape>;
+    preset: string;
+    readonly ai_texts: Array<AiText>;
     readonly image_plan_url: string | null;
     readonly name: { [key: string]: string; };
     readonly description: { [key: string]: string; };

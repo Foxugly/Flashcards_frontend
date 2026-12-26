@@ -16,6 +16,7 @@ encoder.ts
 git_push.sh
 index.ts
 model/account-out.ts
+model/ai-text.ts
 model/allowed-roles-enum.ts
 model/answer-in.ts
 model/answer-out.ts
@@ -78,6 +79,7 @@ model/patched-document-patch.ts
 model/patched-status-in.ts
 model/patched-transition-in.ts
 model/patched-user.ts
+model/preset-enum.ts
 model/refresh-request.ts
 model/register.ts
 model/reset-confirm.ts

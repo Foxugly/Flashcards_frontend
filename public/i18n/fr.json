@@ -201,7 +201,9 @@
     "markers_need_view": "Les repères ont besoin d'un décor créé avec un point de vue.",
     "invalid_marker_elements": "Un élément n'est pas valide : il lui faut un nom et une taille de 0,05 à 3 m.",
     "invalid_marker_shapes": "Une forme n'est pas valide : il lui faut un nom, une taille de 0,05 à 3 m et un dessin qui dépasse la ligne du bas, pas plus large que 20 fois sa hauteur.",
-    "shape_in_use": "Cette forme sert encore. Change d'abord :"
+    "shape_in_use": "Cette forme sert encore. Change d'abord :",
+    "invalid_ai_texts": "Un texte n'est pas valide : 6000 caractères au plus.",
+    "invalid_preset": "Ce modèle n'existe pas."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -416,7 +418,8 @@
     "image_plan_remove_confirm": "Retirer le plan de référence ? Les prochaines illustrations seront générées sans lui.",
     "tab_documents": "Documents de référence",
     "tab_decors": "Décors",
-    "tab_elements": "Éléments"
+    "tab_elements": "Éléments",
+    "tab_texts": "Consignes"
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -583,5 +586,38 @@
     "board": "Dessin de la forme",
     "hint_water": "La ligne est la surface de l'eau : ce qui est dessous ne se voit que sous l'eau, ou quand l'élément en sort.",
     "hint_deck": "La ligne est le sol. Le nom et la silhouette sont donnés à Gemini."
+  },
+  "texts": {
+    "hint": "Les textes fixes envoyés à Gemini et à Claude. Ils viennent d'un modèle ; tu peux changer chacun, et revenir au modèle quand tu veux.",
+    "preset": "Modèle de départ",
+    "preset_water-polo": "Water-polo",
+    "preset_blank": "Neutre (autre sujet)",
+    "preset_confirm": "Changer de modèle ? Les textes que tu as modifiés restent ; les autres prennent ceux du nouveau modèle.",
+    "changed": "modifié",
+    "changed_count": "{{ n }} modifié(s)",
+    "reset": "Revenir au modèle",
+    "reset_confirm": "Remplacer ce texte par celui du modèle ?",
+    "group_who": "À qui s'adressent les cartes",
+    "group_scene": "Dessiner une scène sur un décor (Gemini)",
+    "group_decor": "Dessiner un décor vide (Gemini)",
+    "group_plan": "Dessiner sans décor, avec le plan de référence (Gemini)",
+    "group_checks": "Contrôler (Claude)",
+    "audience": "Public, dans la phrase « cartes pour former … » (en anglais de préférence)",
+    "on_decor": "Ce qu'il faut ajouter au décor",
+    "keep_lines": "Ce qui ne doit pas bouger (sert aussi aux décors)",
+    "markers": "Comment lire les repères",
+    "marked_scene": "La scène, quand il y a des repères",
+    "scale": "L'échelle, sans repères",
+    "only_the_scene": "La scène, sans repères",
+    "retouch": "Retoucher une image",
+    "decor": "Passer du tracé au décor",
+    "decor_empty": "Ce que le décor ne montre pas",
+    "plan_generation": "Générer",
+    "plan_retouch": "Retoucher",
+    "image_check_look": "Image : ce qu'il faut regarder",
+    "image_check": "Image : les erreurs à chercher (une ligne « - sorte : description » par erreur)",
+    "image_check_fine": "Image : ce qui n'est pas une erreur",
+    "scene_check": "Scène : à savoir avant de juger",
+    "card_check": "Carte : ce qu'il faut vérifier ({reference} = la langue de référence)"
   }
 }
