@@ -9,7 +9,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 
-import { CardDetail, CardImageOut, CollectionsService, SceneCheckResponse } from '../../api';
+import { CardDetail, CardImageOut, CollectionsService, Marker, SceneCheckResponse } from '../../api';
 import { apiErrorKey, errorCodeKey } from '../../shared/cards/api-errors';
 
 const POLL_MS = 3000;
@@ -40,6 +40,8 @@ export class CardIllustrationsComponent {
   readonly scene = input('');
   /** The saved decor. */
   readonly decor = input<number | null>(null);
+  /** The saved markers: with a decor, enough to draw without a scene. */
+  readonly markers = input<Marker[] | undefined>([]);
   readonly archived = input(false);
   /** The form has unsaved edits, or an action is in flight. */
   readonly disabled = input(false);
@@ -73,7 +75,8 @@ export class CardIllustrationsComponent {
     return images.find((r) => r.id === this.selectedId()) ?? images.find((r) => r.in_use) ?? null;
   });
   protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy() || this.checking());
-  protected readonly canGenerate = computed(() => !this.locked() && !this.running() && !!this.scene().trim());
+  protected readonly drawable = computed(() => !!this.scene().trim() || (this.decor() !== null && !!this.markers()?.length));
+  protected readonly canGenerate = computed(() => !this.locked() && !this.running() && this.drawable());
   protected readonly canRetouch = computed(
     () => !this.locked() && !this.running() && !!this.selected()?.can_retouch && !!this.instruction().trim(),
   );
@@ -124,7 +127,7 @@ export class CardIllustrationsComponent {
    */
   generate(force = false): void {
     const draw = (): void => this.start(this.api.cardsImagesGenerate(this.target()));
-    if (force) {
+    if (force || !this.scene().trim()) {
       draw();
       return;
     }

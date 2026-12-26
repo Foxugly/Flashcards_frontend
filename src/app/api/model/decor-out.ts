@@ -18,6 +18,7 @@ export interface DecorOut {
     view: DecorView | null;
     readonly base_url: string | null;
     readonly image_url: string | null;
+    image_view?: DecorView | null;
     readonly outdated: boolean;
     readonly cards: number;
     readonly images: Array<DecorImage>;

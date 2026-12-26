@@ -1,0 +1,151 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+
+import { DecorView, KindEnum, Marker } from '../../api';
+import { featureTestProviders } from '../../../testing/feature-test.testing';
+import { added, dragged, incomplete, outside, project } from './decor-markers';
+import { DecorMarkersComponent } from './decor-markers.component';
+
+const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5, target_z: -1.1, zoom: 1.1 };
+/** The backdrop half under water. */
+const SPLIT: DecorView = { x: 8.2, y: 8, z: 0.12, target_x: 0, target_y: 10.8, target_z: -0.05, zoom: 0.6 };
+const ASPECT = 2752 / 1536;
+
+function marker(ref = 'A', over: Partial<Marker> = {}): Marker {
+  return { ref, kind: KindEnum.Water, x: 24.3, y: 10, z: 0, text: 'Gardien', ...over };
+}
+
+describe('decor markers maths', () => {
+  it('puts a marker where the server draws it', () => {
+    // Printed by the server's `markers.place` for the same view.
+    const a = project(VIEW, ASPECT, marker());
+    expect([a.x, a.y, a.metre].map((n) => +n.toFixed(5))).toEqual([0.75513, 0.54234, 0.0433]);
+    const n = project(VIEW, ASPECT, marker('N', { kind: KindEnum.Standing, x: 17.4, y: 22.4 }));
+    expect([n.x, n.y, n.metre].map((v) => +v.toFixed(5))).toEqual([0.5452, 0.92148, 0.0884]);
+  });
+
+  it('follows the pointer, on the water, on the deck and in the air', () => {
+    for (const m of [marker(), marker('B', { kind: KindEnum.Standing }), marker('C', { kind: KindEnum.Object, z: 1.5 })]) {
+      const from = project(VIEW, ASPECT, m);
+      const to = project(VIEW, ASPECT, dragged(VIEW, ASPECT, m, -0.2, 0.1));
+      expect(to.x).toBeCloseTo(from.x - 0.2, 2);
+      expect(to.y).toBeCloseTo(from.y + 0.1, 2);
+      expect(to.metre).toBeGreaterThan(from.metre); // nearer, so larger
+    }
+    expect(dragged(VIEW, ASPECT, marker(), 0, -0.9)).toEqual(marker()); // the sky
+  });
+
+  it('with the camera on the water, down brings nearer without a leap', () => {
+    const m = marker('A', { x: 3, y: 10 });
+    const from = project(SPLIT, ASPECT, m);
+    const to = project(SPLIT, ASPECT, dragged(SPLIT, ASPECT, m, 0.1, 0.1));
+    expect(to.x).toBeCloseTo(from.x + 0.1, 1);
+    expect(to.depth / from.depth).toBeCloseTo(Math.exp(-0.4), 1);
+  });
+
+  it('adds inside the picture, with the first free letter, up to Z', () => {
+    for (const view of [VIEW, SPLIT]) {
+      const markers: Marker[] = [];
+      for (let i = 0; i < 26; i++) markers.push(added(view, ASPECT, markers, KindEnum.Water)!);
+      expect(markers.map((m) => m.ref).join('')).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+      expect(markers.filter((m) => outside(view, ASPECT, m))).toEqual([]);
+      expect(added(view, ASPECT, markers, KindEnum.Water)).toBeNull();
+      expect(added(view, ASPECT, markers.filter((m) => m.ref !== 'C'), KindEnum.Water)!.ref).toBe('C');
+    }
+  });
+
+  it('knows what the server refuses', () => {
+    expect(incomplete(VIEW, ASPECT, [marker()])).toBe(false);
+    expect(incomplete(VIEW, ASPECT, [marker('A', { text: ' ' })])).toBe(true);
+    expect(incomplete(VIEW, ASPECT, [marker('A', { x: -12, y: 33 })])).toBe(true);
+  });
+});
+
+function setup(markers: Marker[] = []) {
+  localStorage.setItem('lang', 'fr');
+  TestBed.configureTestingModule({ providers: featureTestProviders() });
+  const fixture = TestBed.createComponent(DecorMarkersComponent);
+  const set = (value: Marker[]) => fixture.componentRef.setInput('markers', value);
+  fixture.componentRef.setInput('url', 'http://api.test/media/d.jpg');
+  fixture.componentRef.setInput('view', VIEW);
+  set(markers);
+  const state = { markers };
+  fixture.componentInstance.markersChange.subscribe((v) => {
+    state.markers = v;
+    set(v);
+  });
+  fixture.detectChanges();
+  return { fixture, state };
+}
+const all = (f: ComponentFixture<unknown>, css: string) => [...(f.nativeElement as HTMLElement).querySelectorAll(css)];
+const press = (f: ComponentFixture<unknown>, css: string) => {
+  (all(f, css)[0] as HTMLButtonElement).click();
+  f.detectChanges();
+};
+
+describe('DecorMarkersComponent', () => {
+  beforeEach(() => localStorage.removeItem('flashcards.markers'));
+
+  it('adds a letter that waits for its explanation', async () => {
+    const { fixture, state } = setup();
+    press(fixture, '.mk-add[data-kind="standing"]');
+    expect(state.markers).toMatchObject([{ ref: 'A', kind: 'standing', text: '' }]);
+    expect(all(fixture, '.mk-label').length).toBe(1);
+    expect(all(fixture, '.mk-unexplained').length).toBe(1);
+    const input = all(fixture, '.mk-text')[0] as HTMLInputElement;
+    input.value = 'Arbitre';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(state.markers[0].text).toBe('Arbitre');
+    expect(all(fixture, '.mk-unexplained').length).toBe(0);
+  });
+
+  it('is dragged with the pointer, and stays in the picture', () => {
+    const { fixture, state } = setup([marker()]);
+    const board = all(fixture, '.mk-board')[0];
+    board.setPointerCapture = () => undefined; // a made-up pointer cannot be captured
+    vi.spyOn(board, 'getBoundingClientRect').mockReturnValue({ width: 1000, height: 558 } as DOMRect);
+    const at = (target: Element, type: string, x: number, y: number) =>
+      target.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, button: 0, bubbles: true }));
+    at(all(fixture, '.mk-label')[0], 'pointerdown', 755, 300);
+    at(board, 'pointermove', 555, 300);
+    const moved = state.markers[0];
+    expect(project(VIEW, ASPECT, moved).x).toBeCloseTo(0.555, 2);
+    at(board, 'pointermove', 5000, 300);
+    expect(state.markers[0]).toEqual(moved);
+    at(board, 'pointerup', 5000, 300);
+    at(board, 'pointermove', 400, 300);
+    expect(state.markers[0]).toEqual(moved);
+  });
+
+  it('moves with the arrows and goes away with Delete', () => {
+    const { fixture, state } = setup([marker()]);
+    const key = (name: string) => all(fixture, '.mk-figure')[0].dispatchEvent(new KeyboardEvent('keydown', { key: name }));
+    key('ArrowLeft');
+    fixture.detectChanges();
+    expect(project(VIEW, ASPECT, state.markers[0]).x).toBeLessThan(project(VIEW, ASPECT, marker()).x);
+    key('Delete');
+    expect(state.markers).toEqual([]);
+  });
+
+  it('a marker out of the picture says so, and comes back', () => {
+    const { fixture, state } = setup([marker('A', { x: -12, y: 33 })]);
+    expect(all(fixture, '.mk-label').length).toBe(0);
+    press(fixture, '.mk-back button');
+    expect(outside(VIEW, ASPECT, state.markers[0])).toBe(false);
+    expect(all(fixture, '.mk-outside').length).toBe(0);
+  });
+
+  it('letters of players in contact do not hide each other', () => {
+    const { fixture } = setup([marker('A'), marker('B', { x: 24.2 })]);
+    const [a, b] = all(fixture, '.mk-label').map((l) => l.getAttribute('transform')!.match(/[\d.]+/g)!.map(Number));
+    expect(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]))).toBeGreaterThanOrEqual(40);
+  });
+
+  it('are copied, then pasted on another card', () => {
+    press(setup([marker(), marker('B')]).fixture, '.mk-copy button');
+    TestBed.resetTestingModule();
+    const { fixture, state } = setup();
+    press(fixture, '.mk-paste button');
+    expect(state.markers).toEqual([marker(), marker('B')]);
+  });
+});

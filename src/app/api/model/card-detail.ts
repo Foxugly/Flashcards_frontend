@@ -9,6 +9,7 @@
  */
 import { AnswerOut } from './answer-out';
 import { StatusBrief } from './status-brief';
+import { Marker } from './marker';
 import { CardCheck } from './card-check';
 
 
@@ -29,6 +30,7 @@ export interface CardDetail {
     updated_at: string;
     image_prompt: string;
     decor: number | null;
+    markers: Array<Marker>;
     readonly last_check: CardCheck | null;
     readonly translations: { [key: string]: { [key: string]: string; }; };
     answers: Array<AnswerOut>;

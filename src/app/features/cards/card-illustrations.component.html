@@ -5,7 +5,7 @@
 @if (checking()) {
   <small class="meta-hint" role="status">{{ 'cards.illus_checking' | transloco }}</small>
 }
-@if (!scene().trim()) {
+@if (!drawable()) {
   <small class="meta-hint">{{ 'cards.illus_needs_scene' | transloco }}</small>
 }
 

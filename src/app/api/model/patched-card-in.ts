@@ -9,6 +9,7 @@
  */
 import { AnswerIn } from './answer-in';
 import { CardText } from './card-text';
+import { Marker } from './marker';
 
 
 export interface PatchedCardIn { 
@@ -19,5 +20,6 @@ export interface PatchedCardIn {
     active?: boolean;
     image_prompt?: string;
     decor?: number | null;
+    markers?: Array<Marker>;
 }
 
