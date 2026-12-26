@@ -1,4 +1,5 @@
 export * from './account-out';
+export * from './ai-text';
 export * from './allowed-roles-enum';
 export * from './answer-in';
 export * from './answer-out';
@@ -60,6 +61,7 @@ export * from './patched-document-patch';
 export * from './patched-status-in';
 export * from './patched-transition-in';
 export * from './patched-user';
+export * from './preset-enum';
 export * from './refresh-request';
 export * from './register';
 export * from './reset-confirm';

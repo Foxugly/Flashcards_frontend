@@ -10,6 +10,7 @@
 import { MarkerElement } from './marker-element';
 import { MarkerShape } from './marker-shape';
 import { NameText } from './name-text';
+import { PresetEnum } from './preset-enum';
 
 
 export interface PatchedCollectionPatch { 
@@ -21,6 +22,10 @@ export interface PatchedCollectionPatch {
     image_avoid?: string;
     marker_elements?: Array<MarkerElement>;
     marker_shapes?: Array<MarkerShape>;
+    preset?: PresetEnum;
+    ai_texts?: { [key: string]: string | null; };
     translations?: { [key: string]: NameText; };
 }
+
+
 

@@ -12,6 +12,8 @@ export const WP_COLLECTION: CollectionOut = {
   image_avoid: '',
   marker_elements: [],
   marker_shapes: [],
+  preset: 'water-polo',
+  ai_texts: [],
   image_plan_url: null,
   name: { fr: 'Règlement WP' },
   description: {},

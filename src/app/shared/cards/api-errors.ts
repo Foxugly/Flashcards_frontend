@@ -69,6 +69,8 @@ export const API_ERROR_CODES = [
   'invalid_marker_elements',
   'invalid_marker_shapes',
   'shape_in_use',
+  'invalid_ai_texts',
+  'invalid_preset',
   'markers_incomplete',
   'markers_need_view',
   'image_running',

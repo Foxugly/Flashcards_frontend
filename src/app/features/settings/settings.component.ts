@@ -15,9 +15,10 @@ import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { ShapesSettingsComponent } from './shapes-settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
+import { TextsSettingsComponent } from './texts-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
-export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents', 'decors', 'elements'] as const;
+export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents', 'decors', 'elements', 'texts'] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 function asTab(value: string | null): SettingsTab {
@@ -25,8 +26,8 @@ function asTab(value: string | null): SettingsTab {
 }
 
 /**
- * `/c/:slug/settings`: the collection screen for its owner (spec §11), seven
- * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Décors, Éléments. The active tab lives in
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), eight
+ * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Décors, Éléments, Consignes. The active tab lives in
  * `?tab=` (PushIT model) so it can be linked to and survives a reload.
  */
 @Component({
@@ -35,7 +36,7 @@ function asTab(value: string | null): SettingsTab {
   imports: [
     TranslocoPipe, MessageModule, TabsModule, GeneralSettingsComponent, MembersSettingsComponent,
     CategoriesSettingsComponent, StatusesSettingsComponent, TransitionsSettingsComponent, DocumentsSettingsComponent,
-    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent,
+    DecorsSettingsComponent, ElementsSettingsComponent, ShapesSettingsComponent, TextsSettingsComponent,
   ],
   template: `
     @if (!ctx.isOwner()) {
@@ -86,6 +87,11 @@ function asTab(value: string | null): SettingsTab {
               <app-elements-settings />
               <h2 class="settings-subtitle">{{ 'shapes.title' | transloco }}</h2>
               <app-shapes-settings />
+            }
+          </p-tabpanel>
+          <p-tabpanel value="texts">
+            @if (tab() === 'texts') {
+              <app-texts-settings />
             }
           </p-tabpanel>
         </p-tabpanels>

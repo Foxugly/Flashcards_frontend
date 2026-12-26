@@ -16,6 +16,7 @@ import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { SettingsComponent } from './settings.component';
 import { StatusesSettingsComponent } from './statuses-settings.component';
+import { TextsSettingsComponent } from './texts-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
 
 const BASE = `${API}/api/v1/collections/wp`;
@@ -60,7 +61,7 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has seven tabs, the active one taken from ?tab=', async () => {
+  it('has eight tabs, the active one taken from ?tab=', async () => {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
@@ -76,7 +77,7 @@ describe('SettingsComponent', () => {
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors', 'Éléments']);
+    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors', 'Éléments', 'Consignes']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
   });
@@ -289,6 +290,39 @@ describe('ElementsSettingsComponent', () => {
     click(fixture, '.element-delete');
     await sent([clock]);
     expect(el(fixture).querySelectorAll('.element-row').length).toBe(1);
+  });
+});
+
+describe('TextsSettingsComponent', () => {
+  it('changes one text, puts it back, changes the template', async () => {
+    const { fixture, http } = await setup(TextsSettingsComponent);
+    const ctx = TestBed.inject(CollectionContext);
+    const text = (key: string, value: string, changed = false) => ({ key, text: value, changed });
+    const saved = async (body: unknown, ai_texts: unknown) => {
+      const req = http.expectOne(`${BASE}/`);
+      expect(req.request.body).toEqual(body);
+      req.flush({ ...ctx.collection(), ai_texts });
+      await settle(fixture);
+    };
+    ctx.collection.update((c) => ({ ...c!, ai_texts: [text('audience', 'referees'), text('scale', 'Une tête'), text('later', 'x')] }));
+    await settle(fixture);
+    // A text this screen does not know yet is shown too.
+    expect(el(fixture).querySelector('[data-group=checks] [data-key=later]')).not.toBeNull();
+    expect(el(fixture).querySelector('.texts-save')).toBeNull();
+    type(fixture, '#text-scale', 'Deux têtes');
+    type(fixture, '#text-audience', 'coaches');
+    click(fixture, '[data-key=scale] .texts-save');
+    await saved({ ai_texts: { scale: 'Deux têtes' } }, [text('audience', 'referees'), text('scale', 'Deux têtes', true)]);
+    expect((el(fixture).querySelector('#text-audience') as HTMLTextAreaElement).value).toBe('coaches'); // still being typed
+    click(fixture, '[data-key=audience] .texts-cancel');
+    expect(el(fixture).querySelector('.texts-save')).toBeNull();
+    click(fixture, '.texts-reset');
+    await saved({ ai_texts: { scale: null } }, [text('audience', 'referees'), text('scale', 'Une tête')]);
+    expect(el(fixture).querySelector('.texts-reset')).toBeNull();
+    const preset = el(fixture).querySelector('#texts-preset') as HTMLSelectElement;
+    preset.value = 'blank';
+    preset.dispatchEvent(new Event('change'));
+    await saved({ preset: 'blank' }, []);
   });
 });
 

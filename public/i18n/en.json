@@ -201,7 +201,9 @@
     "markers_need_view": "Markers need a decor made from a viewpoint.",
     "invalid_marker_elements": "An element is not valid: it needs a name and a size from 0.05 to 3 m.",
     "invalid_marker_shapes": "A shape is not valid: it needs a name, a size from 0.05 to 3 m and a drawing above the bottom line, no wider than 20 times its height.",
-    "shape_in_use": "This shape is still used. First change:"
+    "shape_in_use": "This shape is still used. First change:",
+    "invalid_ai_texts": "A text is not valid: 6000 characters at most.",
+    "invalid_preset": "This template does not exist."
   },
   "account": {
     "register_title": "Create an account",
@@ -416,7 +418,8 @@
     "image_plan_remove_confirm": "Remove the reference plan? The next illustrations will be generated without it.",
     "tab_documents": "Reference documents",
     "tab_decors": "Decors",
-    "tab_elements": "Elements"
+    "tab_elements": "Elements",
+    "tab_texts": "Instructions"
   },
   "profile": {
     "change_password": "Change password",
@@ -583,5 +586,38 @@
     "board": "Drawing of the shape",
     "hint_water": "The line is the surface of the water: what is below only shows under water, or when the element comes out of it.",
     "hint_deck": "The line is the ground. The name and the outline are given to Gemini."
+  },
+  "texts": {
+    "hint": "The fixed texts sent to Gemini and Claude. They come from a template; you can change each one, and go back to the template at any time.",
+    "preset": "Template",
+    "preset_water-polo": "Water polo",
+    "preset_blank": "Neutral (another subject)",
+    "preset_confirm": "Change the template? The texts you changed stay; the others take those of the new template.",
+    "changed": "changed",
+    "changed_count": "{{ n }} changed",
+    "reset": "Back to the template",
+    "reset_confirm": "Replace this text with the template's?",
+    "group_who": "Who the cards are for",
+    "group_scene": "Drawing a scene on a decor (Gemini)",
+    "group_decor": "Drawing an empty decor (Gemini)",
+    "group_plan": "Drawing without a decor, with the reference plan (Gemini)",
+    "group_checks": "Checking (Claude)",
+    "audience": "Audience, in the sentence “cards to train …”",
+    "on_decor": "What to add to the decor",
+    "keep_lines": "What must not move (also for decors)",
+    "markers": "How to read the markers",
+    "marked_scene": "The scene, with markers",
+    "scale": "The scale, without markers",
+    "only_the_scene": "The scene, without markers",
+    "retouch": "Retouching an image",
+    "decor": "From the drawing to the decor",
+    "decor_empty": "What the decor does not show",
+    "plan_generation": "Generating",
+    "plan_retouch": "Retouching",
+    "image_check_look": "Image: what to look at",
+    "image_check": "Image: the faults to look for (one line “- kind: description” each)",
+    "image_check_fine": "Image: what is not a fault",
+    "scene_check": "Scene: to know before judging",
+    "card_check": "Card: what to check ({reference} = the reference language)"
   }
 }
