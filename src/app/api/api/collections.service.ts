@@ -137,6 +137,7 @@ import {
     DecorsCreateRequestParams,
     DecorsDeleteRequestParams,
     DecorsGenerateRequestParams,
+    DecorsImageDeleteRequestParams,
     DecorsListRequestParams,
     DecorsPreviewRequestParams,
     DecorsUpdateRequestParams,
@@ -2978,6 +2979,74 @@ export class CollectionsService extends BaseService implements CollectionsServic
         let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/decors/${this.configuration.encodeParam({name: "decorId", value: decorId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/generate/`;
         const { basePath, withCredentials } = this.configuration;
         return this.httpClient.request<DecorOut>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Deletes this version and its file for good. Without its version in service, the decor waits for another one to be validated.
+     * @endpoint delete /api/v1/collections/{slug}/decors/{decor_id}/images/{image_id}/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<DecorOut>;
+    public decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<DecorOut>>;
+    public decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<DecorOut>>;
+    public decorsImageDelete(requestParameters: DecorsImageDeleteRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const decorId = requestParameters?.decorId;
+        if (decorId === null || decorId === undefined) {
+            throw new Error('Required parameter decorId was null or undefined when calling decorsImageDelete.');
+        }
+        const imageId = requestParameters?.imageId;
+        if (imageId === null || imageId === undefined) {
+            throw new Error('Required parameter imageId was null or undefined when calling decorsImageDelete.');
+        }
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling decorsImageDelete.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/decors/${this.configuration.encodeParam({name: "decorId", value: decorId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/images/${this.configuration.encodeParam({name: "imageId", value: imageId, in: "path", style: "simple", explode: false, dataType: "number", dataFormat: undefined})}/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<DecorOut>('delete', `${basePath}${localVarPath}`,
             {
                 context: localVarHttpContext,
                 responseType: <any>responseType_,

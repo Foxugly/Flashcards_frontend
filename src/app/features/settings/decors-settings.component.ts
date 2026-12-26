@@ -135,6 +135,23 @@ export class DecorsSettingsComponent extends SettingsTab {
     );
   }
 
+  /** For good: the server deletes the file too. */
+  protected removeVersion(): void {
+    const image = this.shown();
+    const decorId = this.openId();
+    if (!image || decorId === null) return;
+    this.ask(image.current ? 'decors.version_delete_used_confirm' : 'decors.version_delete_confirm', () =>
+      this.run(
+        this.api.decorsImageDelete({ slug: this.ctx.slug(), decorId, imageId: image.id }),
+        (d) => {
+          this.imageId.set(null);
+          this.put(d);
+        },
+        false,
+      ),
+    );
+  }
+
   /** An empty text, to write a new one; nothing is saved. */
   protected clean(): void {
     this.prompt.set('');

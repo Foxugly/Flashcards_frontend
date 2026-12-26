@@ -117,6 +117,30 @@ describe('DecorsSettingsComponent', () => {
     expect(btn(fixture, '.decor-save').disabled).toBe(false);
   });
 
+  it('deletes the version on screen, then shows the one in service', async () => {
+    const both = [version(2), version(1, { current: true })];
+    const { fixture, http } = setup([decor({ images: both })]);
+    await open(fixture);
+    (root(fixture).querySelector('.decor-version') as HTMLButtonElement).click(); // version 2
+    fixture.detectChanges();
+    press(fixture, '.decor-version-delete');
+    const confirm = vi.mocked(TestBed.inject(ConfirmationService).confirm);
+    expect(confirm.mock.lastCall![0].message).not.toContain('cartes');
+    const req = http.expectOne(`${LIST}5/images/2/`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush(decor());
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-main')!.getAttribute('src')).toContain('/1.jpg');
+    // The one the cards use: the confirmation says what is lost.
+    press(fixture, '.decor-version-delete');
+    expect(confirm.mock.lastCall![0].message).toContain('cartes');
+    http.expectOne(`${LIST}5/images/1/`).flush(decor({ image_url: null, images: [] }));
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('.decor-main')).toBeNull();
+    expect(btn(fixture, '.decor-version-delete')).toBeNull();
+    expect(root(fixture).querySelector('.decor-tile')!.textContent).toContain('à valider');
+  });
+
   it('adds and deletes a decor', async () => {
     const { fixture, http } = setup([]);
     await Promise.resolve();
