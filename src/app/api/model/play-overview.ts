@@ -24,6 +24,7 @@ export interface PlayOverview {
     categories: Array<PlayCategory>;
     groups: Array<PlayGroup>;
     games: Array<PlayGame>;
+    marked: Array<string>;
 }
 
 

@@ -857,7 +857,7 @@
     "start": "Play",
     "no_card": "No card to play yet.",
     "last_games": "Your last games",
-    "guest": "Without an account, your scores stay on this device.",
+    "guest": "Without an account, your scores and marked questions stay on this device.",
     "progress": "Progress of the game",
     "stop": "Finish",
     "skip": "Skip this card",
@@ -866,6 +866,8 @@
     "score": "Your score",
     "replay_mistakes": "Replay my mistakes ({{n}})",
     "again": "New game",
-    "mistakes": "Your mistakes"
+    "mistakes": "Your mistakes",
+    "mark": "Mark",
+    "play_marked": "Play my marked questions ({{n}})"
   }
 }

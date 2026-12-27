@@ -17,6 +17,11 @@ p { margin: 0; }
 .play-progress progress { flex: 1; min-width: 0; accent-color: var(--p-primary-color); }
 .play-image { width: 100%; max-height: 45vh; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
 .play-meta { display: flex; gap: .75rem; font-size: .85rem; }
+.play-meta { align-items: center; }
+.play-mark {
+  margin-left: auto; min-height: 2.5rem; padding: .25rem .5rem; border: 0; background: none; color: inherit; font: inherit; cursor: pointer;
+}
+.play-mark[aria-pressed='true'] { color: var(--p-primary-color); font-weight: 600; }
 .play-question { font-size: 1.2rem; }
 .play-content { white-space: pre-wrap; }
 .play-options { display: grid; gap: .5rem; }

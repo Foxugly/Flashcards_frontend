@@ -5,13 +5,13 @@ import { ComponentFixture } from '@angular/core/testing';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { AuthService } from '../../core/auth/auth.service';
 import { PlayComponent } from './play.component';
-import { localGames } from './play-memory';
+import { localGames, localMarks } from './play-memory';
 
 const BASE = `${API}/api/v1/play/wp/`;
 const INFO = {
   slug: 'wp', name: { fr: 'Règlement WP' }, description: {}, languages: ['fr'], max_level: 3, access: 'public', can_preview: false,
   categories: [{ id: 1, name: { fr: 'Fautes' } }, { id: 2, name: { fr: 'Remises' } }, { id: 3, name: { fr: 'Vide' } }],
-  groups: [{ category: 1, level: 1, count: 12, drafts: 0 }, { category: 2, level: 2, count: 3, drafts: 0 }], games: [],
+  groups: [{ category: 1, level: 1, count: 12, drafts: 0 }, { category: 2, level: 2, count: 3, drafts: 0 }], games: [], marked: [],
 };
 const card = (n: number) => ({
   code: `WP-00${n}`, category: 1, level: 1, image_url: null, title: { fr: `Question ${n}` }, content: {},
@@ -149,6 +149,56 @@ describe('PlayComponent', () => {
     setup({ can_preview: true, groups: [{ category: 1, level: 1, count: 0, drafts: 87 }] }, true);
     expect(chip('non publiées')!.getAttribute('aria-pressed')).toBe('true');
     expect(play(1).drafts).toBe(true);
+  });
+
+  const pressed = () => el.querySelector('.play-mark')!.getAttribute('aria-pressed');
+
+  it('a guest marks a question, before or after answering, and plays the marked ones', () => {
+    setup();
+    expect(el.querySelector('.play-marked')).toBeNull();
+    play(1, 2);
+    click('.play-mark');
+    expect(pressed()).toBe('true');
+    expect(localMarks('wp')).toEqual(['WP-001']);
+    http.expectNone((r) => r.url.includes('/marks/'));
+    click('.play-stop button');
+    flush(BASE, INFO);
+    expect(el.querySelector('.play-marked')!.textContent).toContain('(1)');
+    click('.play-marked button');
+    expect(flush(`${BASE}games/`, { id: null, cards: [card(1)] })).toEqual({ codes: ['WP-001'], drafts: false });
+    expect(pressed()).toBe('true');
+    click('.play-mark');
+    expect(localMarks('wp')).toEqual([]);
+  });
+
+  it('an account marks on the server; a refusal puts the mark back as it was', () => {
+    setup({ marked: ['WP-002'] }, true);
+    play(1);
+    expect(pressed()).toBe('false');
+    click('.play-mark');
+    expect(pressed()).toBe('true');
+    let req = http.expectOne(`${BASE}marks/WP-001/`);
+    expect(req.request.method).toBe('PUT');
+    req.flush(null, { status: 204, statusText: 'x' });
+    click('.play-mark');
+    req = http.expectOne(`${BASE}marks/WP-001/`);
+    expect(req.request.method).toBe('DELETE');
+    req.flush({}, { status: 500, statusText: 'x' });
+    fixture.detectChanges();
+    expect(pressed()).toBe('true');
+    expect(el.querySelector('.play-mark-error')).not.toBeNull();
+    expect(el.querySelector('.play-skip')).toBeNull(); // the card itself is fine
+    expect(localMarks('wp')).toEqual([]);
+  });
+
+  it('a mistake can be marked from the score', () => {
+    setup();
+    play(1);
+    click('.play-option', 1);
+    flush(`${BASE}answers/`, verdict(1, false));
+    click('.play-next button');
+    click('.play-review .play-mark');
+    expect(localMarks('wp')).toEqual(['WP-001']);
   });
 
   it('without any card there is nothing to start', () => {

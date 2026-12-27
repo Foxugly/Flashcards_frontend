@@ -1,3 +1,9 @@
+<ng-template #mark let-code>
+  <button type="button" class="play-mark" [attr.aria-pressed]="marks().has(code)" (click)="toggleMark(code)">
+    <i class="pi" [class.pi-bookmark]="!marks().has(code)" [class.pi-bookmark-fill]="marks().has(code)" aria-hidden="true"></i> {{ 'play.mark' | transloco }}
+  </button>
+</ng-template>
+
 @switch (state()) {
   @case ('loading') { <p-skeleton height="12rem" /> }
   @case ('closed') { <app-empty-state icon="pi-lock" tone="gray" [title]="'play.closed' | transloco" /> }
@@ -56,6 +62,9 @@
             }
           </div>
           <p-button class="play-start" severity="success" size="large" icon="pi pi-play" [label]="'play.start' | transloco" [disabled]="!available()" [loading]="busy()" (onClick)="start()" />
+          @if (marks().size) {
+            <p-button class="play-marked" severity="secondary" [outlined]="true" icon="pi pi-bookmark-fill" [label]="'play.play_marked' | transloco: { n: marks().size }" [disabled]="busy()" (onClick)="playMarked()" />
+          }
           @if (!available()) { <small>{{ 'errors.play_empty' | transloco }}</small> }
         } @else {
           <app-empty-state icon="pi-clone" tone="gray" [title]="'play.no_card' | transloco" />
@@ -86,7 +95,9 @@
         <div class="play-meta">
           <span>{{ t.card.code }}</span>
           @if (categoryName(t.card.category); as name) { <span>{{ name }}</span> }
+          <ng-container [ngTemplateOutlet]="mark" [ngTemplateOutletContext]="{ $implicit: t.card.code }" />
         </div>
+        @if (markError(); as key) { <p-message class="play-mark-error" severity="error" size="small" [text]="key | transloco" role="alert" /> }
         <h1 class="play-question">{{ text(t.card.title) }}</h1>
         @if (text(t.card.content); as more) { <p class="play-content">{{ more }}</p> }
         <div class="play-options">
@@ -131,10 +142,11 @@
         @if (errorKey(); as key) { <p-message severity="error" size="small" [text]="key | transloco" role="alert" /> }
         @if (mistakes().length) {
           <h2>{{ 'play.mistakes' | transloco }}</h2>
+          @if (markError(); as key) { <p-message class="play-mark-error" severity="error" size="small" [text]="key | transloco" role="alert" /> }
           <ul class="play-review">
             @for (t of mistakes(); track t.card.code) {
               <li>
-                <span class="play-meta">{{ t.card.code }}</span>
+                <span class="play-meta">{{ t.card.code }} <ng-container [ngTemplateOutlet]="mark" [ngTemplateOutletContext]="{ $implicit: t.card.code }" /></span>
                 <strong>{{ text(t.card.title) }}</strong>
                 <span class="play-bad"><i class="pi pi-times" aria-hidden="true"></i> {{ answerText(t, t.chosen!) }}</span>
                 @for (id of t.verdict!.right; track id) { <span class="play-good"><i class="pi pi-check" aria-hidden="true"></i> {{ answerText(t, id) }}</span> }
