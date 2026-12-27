@@ -50,6 +50,12 @@ describe('PlayComponent', () => {
   };
   const chip = (text: string) => [...el.querySelectorAll<HTMLButtonElement>('.play-chip')].find((b) => b.textContent!.includes(text));
 
+  /** Tick these answers, then validate. */
+  const answer = (...which: number[]) => {
+    which.forEach((i) => click('.play-option', i));
+    click('.play-validate button');
+  };
+
   function play(...cards: number[]) {
     click('.play-start button');
     return flush(`${BASE}games/`, { id: null, cards: cards.map(card) });
@@ -72,26 +78,72 @@ describe('PlayComponent', () => {
     play(1, 2);
     expect(el.textContent).toContain('Question 1');
     expect(el.querySelector('.play-next')).toBeNull();
-    click('.play-option', 1);
-    expect(flush(`${BASE}answers/`, verdict(1, false))).toEqual({ code: 'WP-001', answer: 12, game: null });
+    answer(1);
+    expect(flush(`${BASE}answers/`, verdict(1, false))).toEqual({ code: 'WP-001', answers: [12], game: null });
     const options = [...el.querySelectorAll('.play-option')];
     expect(options[0].classList).toContain('is-right');
     expect(options[1].classList).toContain('is-wrong');
     expect(el.querySelector('.play-verdict')!.textContent).toContain('Parce que 1.');
     click('.play-option', 0); // the first answer counts
+    expect(el.querySelector('.play-validate')).toBeNull();
     http.expectNone(`${BASE}answers/`);
     click('.play-next button');
     expect(el.textContent).toContain('Question 2');
-    click('.play-option', 0);
+    answer(0);
     flush(`${BASE}answers/`, verdict(2, true));
     click('.play-next button');
     expect(el.querySelector('.play-score')!.textContent).toContain('1 / 2');
     expect(el.querySelector('.play-review')!.textContent).toContain('Question 1');
     expect(el.querySelector('.play-review')!.textContent).not.toContain('Question 2');
+    expect(el.querySelector('.play-good-ones')!.textContent).toContain('Question 2');
+    expect(el.textContent).toContain('Pas mal');
     expect(localGames('wp').map((g) => [g.right, g.total])).toEqual([[1, 2]]);
     click('.play-mistakes button');
     expect(flush(`${BASE}games/`, { id: null, cards: [card(1)] })).toEqual({ codes: ['WP-001'], drafts: false });
     expect(el.textContent).toContain('1 / 1');
+  });
+
+  it('nothing is sent before « Valider »; an answer can be unticked', () => {
+    setup();
+    play(1);
+    const validate = () => el.querySelector('.play-validate button') as HTMLButtonElement;
+    expect(validate().disabled).toBe(true);
+    click('.play-option', 0);
+    click('.play-option', 1);
+    click('.play-option', 0);
+    http.expectNone(`${BASE}answers/`);
+    expect([...el.querySelectorAll('.play-option')].map((o) => o.getAttribute('aria-checked'))).toEqual(['false', 'true']);
+    click('.play-validate button');
+    expect(flush(`${BASE}answers/`, verdict(1, false)).answers).toEqual([12]);
+  });
+
+  it('several answers: a missing one is « incomplete » and shown', () => {
+    setup();
+    play(1, 2);
+    answer(0);
+    flush(`${BASE}answers/`, { correct: false, right: [11, 12], explanation: {} });
+    expect(el.querySelector('.play-verdict')!.textContent).toContain('Incomplet');
+    const options = [...el.querySelectorAll('.play-option')].map((o) => o.textContent!.trim().replace(/\s+/g, ' '));
+    expect(options).toEqual(['OuiTa réponse, juste', 'NonIl fallait la cocher']);
+    click('.play-next button');
+    // Nothing stays ticked on the next question.
+    expect((el.querySelector('.play-validate button') as HTMLButtonElement).disabled).toBe(true);
+    answer(0, 1);
+    expect(flush(`${BASE}answers/`, { correct: true, right: [21, 22], explanation: {} }).answers).toEqual([21, 22]);
+  });
+
+  it('the result shows the weakest category first', () => {
+    setup();
+    click('.play-start button');
+    flush(`${BASE}games/`, { id: null, cards: [{ ...card(1), category: 1 }, { ...card(2), category: 2 }] });
+    answer(0);
+    flush(`${BASE}answers/`, verdict(1, true));
+    click('.play-next button');
+    answer(1);
+    flush(`${BASE}answers/`, verdict(2, false));
+    click('.play-next button');
+    const rows = [...el.querySelectorAll('.by-category li')].map((r) => r.textContent!.trim().replace(/\s+/g, ' '));
+    expect(rows).toEqual(['Remises0 / 1', 'Fautes1 / 1']);
   });
 
   it('an account sends its game and sees its own scores, nothing is kept here', () => {
@@ -100,7 +152,7 @@ describe('PlayComponent', () => {
     expect(el.querySelector('.play-guest')).toBeNull();
     click('.play-start button');
     flush(`${BASE}games/`, { id: 9, cards: [card(1)] });
-    click('.play-option');
+    answer(0);
     expect(flush(`${BASE}answers/`, verdict(1, true)).game).toBe(9);
     click('.play-next button');
     expect(localGames('wp')).toEqual([]);
@@ -109,10 +161,10 @@ describe('PlayComponent', () => {
   it('« Terminer » counts what was answered; without answer, back to the choice', () => {
     setup();
     play(1, 2);
-    click('.play-option');
+    answer(0);
     flush(`${BASE}answers/`, verdict(1, true));
     click('.play-stop button');
-    expect(el.querySelector('.play-score')!.textContent).toContain('1 / 1');
+    expect(el.querySelector('.play-score')!.textContent).toContain('100 %');
     click('.play-again button');
     flush(BASE, INFO);
     play(1);
@@ -125,7 +177,7 @@ describe('PlayComponent', () => {
   it('a card that cannot be answered can be tried again or skipped', () => {
     setup();
     play(1, 2);
-    click('.play-option');
+    answer(0);
     flush(`${BASE}answers/`, { code: 'not_found' }, 404);
     expect((el.querySelector('.play-option') as HTMLButtonElement).disabled).toBe(false);
     click('.play-skip button');
@@ -194,7 +246,7 @@ describe('PlayComponent', () => {
   it('a mistake can be marked from the score', () => {
     setup();
     play(1);
-    click('.play-option', 1);
+    answer(1);
     flush(`${BASE}answers/`, verdict(1, false));
     click('.play-next button');
     click('.play-review .play-mark');

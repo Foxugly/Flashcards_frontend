@@ -11,7 +11,8 @@
 
 export interface PlayReply { 
     code: string;
-    answer: number;
+    answers?: Array<number>;
+    answer?: number;
     game?: number | null;
 }
 

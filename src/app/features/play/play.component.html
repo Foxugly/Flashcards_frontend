@@ -100,20 +100,27 @@
         @if (markError(); as key) { <p-message class="play-mark-error" severity="error" size="small" [text]="key | transloco" role="alert" /> }
         <h1 class="play-question">{{ text(t.card.title) }}</h1>
         @if (text(t.card.content); as more) { <p class="play-content">{{ more }}</p> }
-        <div class="play-options">
+        @if (!t.verdict) { <p class="play-hint" id="play-hint">{{ 'play.choose_hint' | transloco }}</p> }
+        <div class="play-options" role="group" [attr.aria-label]="'play.choose_hint' | transloco">
           @for (a of t.card.answers; track a.id; let i = $index) {
-            @let good = !!t.verdict?.right?.includes(a.id);
+            @let was = outcome(t, a.id);
             <button
               type="button"
               class="play-option"
-              [class.is-right]="good"
-              [class.is-wrong]="t.chosen === a.id && !good"
+              role="checkbox"
+              [attr.aria-checked]="t.verdict ? t.chosen.includes(a.id) : picked().has(a.id)"
+              [class.is-right]="was === 'yours_right' || was === 'missed'"
+              [class.is-missed]="was === 'missed'"
+              [class.is-wrong]="was === 'yours'"
+              [class.is-other]="t.verdict && !was"
               [disabled]="busy() || !!t.verdict"
-              (click)="choose(a.id)"
+              (click)="pick(a.id)"
             >
-              <span class="play-key" aria-hidden="true">{{ key(i) }}</span>
+              <span class="play-box" aria-hidden="true">
+                @if (was === 'yours_right' || was === 'missed') { <i class="pi pi-check"></i> } @else if (was === 'yours') { <i class="pi pi-times"></i> } @else if (picked().has(a.id)) { <i class="pi pi-check"></i> }
+              </span>
               <span>{{ text(a.text) }}</span>
-              @if (good) { <i class="pi pi-check" aria-hidden="true"></i> } @else if (t.chosen === a.id) { <i class="pi pi-times" aria-hidden="true"></i> }
+              @if (was) { <em>{{ 'play.' + was | transloco }}</em> }
             </button>
           }
         </div>
@@ -122,43 +129,30 @@
           <p-button class="play-skip" severity="secondary" [text]="true" [label]="'play.skip' | transloco" (onClick)="goOn()" />
         }
         @if (t.verdict; as v) {
-          <div class="play-verdict" [class.is-right]="v.correct" role="status">
-            <strong>{{ (v.correct ? 'cards.preview_right' : 'cards.preview_wrong') | transloco }}</strong>
+          <div #verdict class="play-verdict" [class.is-right]="v.correct" role="status">
+            <strong><i class="pi" [class.pi-check-circle]="v.correct" [class.pi-times-circle]="!v.correct" aria-hidden="true"></i> {{ verdictKey(t) | transloco }}</strong>
             @if (text(v.explanation); as why) { <p>{{ why }}</p> }
           </div>
-          <p-button #next class="play-next" severity="success" size="large" icon="pi pi-arrow-right" iconPos="right" [label]="(index() + 1 < turns().length ? 'play.next' : 'play.result') | transloco" (onClick)="goOn()" />
         }
+        <div class="play-bar">
+          @if (t.verdict) {
+            <p-button #next class="play-next" [fluid]="true" severity="success" size="large" icon="pi pi-arrow-right" iconPos="right" [label]="(index() + 1 < turns().length ? 'play.next' : 'play.result') | transloco" (onClick)="goOn()" />
+          } @else {
+            <p-button class="play-validate" [fluid]="true" severity="success" size="large" icon="pi pi-check" [label]="'play.validate' | transloco" [disabled]="!picked().size" [loading]="busy()" (onClick)="validate()" />
+          }
+        </div>
       </section>
     } @else {
-      <section class="play-panel play-end">
-        <h1>{{ 'play.score' | transloco }}</h1>
-        <p class="play-score" role="status"><strong>{{ right() }} / {{ answered().length }}</strong> {{ percent(right(), answered().length) }} %</p>
-        <div class="play-actions">
-          @if (mistakes().length) {
-            <p-button class="play-mistakes" severity="success" icon="pi pi-replay" [label]="'play.replay_mistakes' | transloco: { n: mistakes().length }" [loading]="busy()" (onClick)="replayMistakes()" />
-          }
-          <p-button class="play-again" severity="secondary" [outlined]="true" icon="pi pi-play" [label]="'play.again' | transloco" (onClick)="back()" />
-        </div>
+      <app-play-result
+        [turns]="answered()" [categories]="d.categories" [reference]="d.languages[0] ?? 'fr'" [marks]="marks()" [busy]="busy()"
+        (mark)="toggleMark($event)" (replay)="replayMistakes()" (again)="back()"
+      >
         @if (errorKey(); as key) { <p-message severity="error" size="small" [text]="key | transloco" role="alert" /> }
-        @if (mistakes().length) {
-          <h2>{{ 'play.mistakes' | transloco }}</h2>
-          @if (markError(); as key) { <p-message class="play-mark-error" severity="error" size="small" [text]="key | transloco" role="alert" /> }
-          <ul class="play-review">
-            @for (t of mistakes(); track t.card.code) {
-              <li>
-                <span class="play-meta">{{ t.card.code }} <ng-container [ngTemplateOutlet]="mark" [ngTemplateOutletContext]="{ $implicit: t.card.code }" /></span>
-                <strong>{{ text(t.card.title) }}</strong>
-                <span class="play-bad"><i class="pi pi-times" aria-hidden="true"></i> {{ answerText(t, t.chosen!) }}</span>
-                @for (id of t.verdict!.right; track id) { <span class="play-good"><i class="pi pi-check" aria-hidden="true"></i> {{ answerText(t, id) }}</span> }
-                @if (text(t.verdict!.explanation); as why) { <small>{{ why }}</small> }
-              </li>
-            }
-          </ul>
-        }
+        @if (markError(); as key) { <p-message class="play-mark-error" severity="error" size="small" [text]="key | transloco" role="alert" /> }
         @if (!signedIn()) {
           <p class="play-guest">{{ 'play.guest' | transloco }} <a routerLink="/login" [queryParams]="{ returnUrl: here() }">{{ 'play.sign_in' | transloco }}</a></p>
         }
-      </section>
+      </app-play-result>
     }
   }
 }

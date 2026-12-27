@@ -863,11 +863,22 @@
     "skip": "Passer cette carte",
     "next": "Suivante",
     "result": "Voir mon score",
-    "score": "Ton score",
     "replay_mistakes": "Rejouer mes erreurs ({{n}})",
     "again": "Nouvelle partie",
     "mistakes": "Tes erreurs",
     "mark": "Marquer",
-    "play_marked": "Jouer mes questions marquées ({{n}})"
+    "play_marked": "Jouer mes questions marquées ({{n}})",
+    "choose_hint": "Coche une ou plusieurs réponses, puis valide.",
+    "validate": "Valider",
+    "yours_right": "Ta réponse, juste",
+    "missed": "Il fallait la cocher",
+    "yours": "Ta réponse, fausse",
+    "partly": "Incomplet : il manquait une bonne réponse",
+    "by_category": "Par catégorie",
+    "good_ones": "Tes bonnes réponses ({{n}})",
+    "praise_perfect": "Sans faute !",
+    "praise_good": "Très bien !",
+    "praise_fair": "Pas mal, continue !",
+    "praise_low": "À retravailler : revois tes erreurs."
   }
 }
