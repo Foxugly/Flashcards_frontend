@@ -558,7 +558,17 @@
     "base_remove": "Back to the viewpoint",
     "base_format": "The base image must be JPEG, PNG or WebP.",
     "preset_corner": "At an angle",
-    "preset_level": "At eye level"
+    "preset_level": "At eye level",
+    "step_describe": "Describe",
+    "step_generate": "Generate",
+    "step_validate": "Validate",
+    "from_view": "Drawn from a viewpoint on the terrain",
+    "from_photo": "Drawn from your picture",
+    "save_only": "Save without generating",
+    "base_replace": "Replace my picture",
+    "base_remove_confirm": "Go back to the viewpoint? Your picture and its measures are deleted from this decor. The versions already generated stay.",
+    "generate_hint": "Your text and view are saved, then a new version is drawn. The cards keep the validated version.",
+    "outdated_hint": "You changed this decor since this version: generate a new one, then validate it."
   },
   "photo": {
     "title": "Measures of the photo",

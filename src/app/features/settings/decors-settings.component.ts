@@ -124,7 +124,11 @@ export class DecorsSettingsComponent extends SettingsTab {
   /** The text and the view on screen are what is drawn. */
   protected generate(): void {
     const start = (id: number): void =>
-      this.run(this.api.decorsGenerate({ slug: this.ctx.slug(), decorId: id }), (d) => this.put(d), false);
+      this.run(this.api.decorsGenerate({ slug: this.ctx.slug(), decorId: id }), (d) => {
+        // The result takes the place of the viewpoint.
+        this.viewOpen.set(false);
+        this.put(d);
+      }, false);
     if (this.dirty()) this.saveThen(start);
     else start(this.openId()!);
   }
@@ -242,7 +246,8 @@ export class DecorsSettingsComponent extends SettingsTab {
   }
 
   protected removeBase(): void {
-    this.run(this.api.decorsBaseDelete({ slug: this.ctx.slug(), decorId: this.openId()! }), () => this.load(), false);
+    const decorId = this.openId()!;
+    this.ask('decors.base_remove_confirm', () => this.run(this.api.decorsBaseDelete({ slug: this.ctx.slug(), decorId }), () => this.load(), false));
   }
 
   private saveThen(done: (id: number) => void): void {

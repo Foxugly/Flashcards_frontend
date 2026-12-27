@@ -558,7 +558,17 @@
     "base_remove": "Revenir au point de vue",
     "base_format": "L'image de base doit être en JPEG, PNG ou WebP.",
     "preset_corner": "En biais",
-    "preset_level": "À hauteur d'yeux"
+    "preset_level": "À hauteur d'yeux",
+    "step_describe": "Décrire",
+    "step_generate": "Générer",
+    "step_validate": "Valider",
+    "from_view": "Dessiné depuis un point de vue du terrain",
+    "from_photo": "Dessiné depuis ton image",
+    "save_only": "Enregistrer sans générer",
+    "base_replace": "Remplacer mon image",
+    "base_remove_confirm": "Revenir au point de vue ? Ton image et ses mesures sont supprimées de ce décor. Les versions déjà générées restent.",
+    "generate_hint": "Ton texte et ta vue sont enregistrés, puis une nouvelle version est dessinée. Les cartes gardent la version validée.",
+    "outdated_hint": "Tu as modifié ce décor depuis cette version : génère-en une nouvelle, puis valide-la."
   },
   "photo": {
     "title": "Mesures de la photo",

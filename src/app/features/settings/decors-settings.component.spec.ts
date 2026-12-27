@@ -180,4 +180,44 @@ describe('DecorsSettingsComponent', () => {
     expect(root(fixture).querySelector('.decor-validate')).not.toBeNull();
     expect(btn(fixture, '.decor-save').disabled).toBe(true);
   });
+
+  it('three steps: each button is where it is used', async () => {
+    const { fixture, http } = setup([decor({ images: [version(2), version(1, { current: true })] })]);
+    await open(fixture);
+    const step = (css: string) => root(fixture).querySelector(css)!.closest('section.step')?.querySelector('.step-number')?.textContent?.trim();
+    expect(['#decor-prompt', '.decor-copy', '.decor-clean', '.decor-view-toggle', '.decor-base', '.decor-save'].map(step)).toEqual(Array(6).fill('1'));
+    expect(step('.decor-generate')).toBe('2');
+    expect(['.decor-main', '.decor-version', '.decor-version-delete'].map(step)).toEqual(['3', '3', '3']);
+    expect(step('.decor-delete')).toBeUndefined();
+    (root(fixture).querySelector('.decor-version') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(step('.decor-validate')).toBe('3');
+    http.verify();
+  });
+
+  it('once drawing has started the viewpoint folds: the result is in sight', async () => {
+    const { fixture, http } = setup();
+    await open(fixture);
+    press(fixture, '.decor-view-toggle');
+    expect(root(fixture).querySelector('app-decor-viewpoint')).not.toBeNull();
+    press(fixture, '.decor-generate');
+    http.expectOne(`${LIST}5/generate/`).flush(decor());
+    fixture.detectChanges();
+    expect(root(fixture).querySelector('app-decor-viewpoint')).toBeNull();
+    vi.advanceTimersByTime(200);
+    http.expectOne(`${LIST}preview/`).flush(new Blob(['x']));
+  });
+
+  it('asks before the picture it was given is deleted', async () => {
+    const own = decor({ base_url: 'http://api.test/media/b.jpg', landmarks: null });
+    const { fixture, http } = setup([own]);
+    await open(fixture);
+    const confirm = vi.mocked(TestBed.inject(ConfirmationService).confirm);
+    confirm.mockImplementationOnce(() => TestBed.inject(ConfirmationService));
+    press(fixture, '.decor-base-remove');
+    http.expectNone((r) => r.method === 'DELETE');
+    press(fixture, '.decor-base-remove');
+    http.expectOne((r) => r.method === 'DELETE' && r.url.endsWith('/base/')).flush(null);
+    http.expectOne(LIST).flush([decor()]);
+  });
 });

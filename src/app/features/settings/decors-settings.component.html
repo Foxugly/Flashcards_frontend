@@ -31,76 +31,104 @@
 
 @if (decor(); as d) {
   <section class="decor-editor" [attr.aria-label]="d.name">
-    @if (shown(); as s) {
-      <figure>
-        <a [href]="s.url" target="_blank" rel="noopener"><img class="decor-main" [src]="s.url" [alt]="d.name" /></a>
-        <figcaption>
-          {{ 'decors.version' | transloco: { n: s.number } }} · {{ s.created_at | date: 'short' }} ·
-          {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}
-          <p-button class="decor-version-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.version_delete' | transloco: { n: s.number }" [disabled]="busy() || running()" (onClick)="removeVersion()" />
-        </figcaption>
-      </figure>
-      @if (s.problems.length) {
-        <p-message severity="warn" class="decor-problems">
-          <ul>@for (p of s.problems; track $index) { <li>{{ p.detail }}</li> }</ul>
-        </p-message>
-      }
-    } @else {
-      <p class="meta-hint">{{ 'decors.no_image' | transloco }}</p>
-    }
-    @if (versions().length > 1) {
-      <div class="settings-inline decor-versions">
-        @for (v of versions(); track v.id) {
-          <button type="button" class="decor-version" [attr.aria-pressed]="v.id === shown()?.id" (click)="imageId.set(v.id)">
-            {{ 'decors.version' | transloco: { n: v.number } }} @if (v.current) { <i class="pi pi-check" aria-hidden="true"></i> }
-          </button>
-        }
+    <div class="decor-head">
+      <div class="form-field">
+        <label for="decor-name">{{ 'decors.name' | transloco }}</label>
+        <input pInputText id="decor-name" maxlength="80" [ngModel]="name()" (ngModelChange)="name.set($event)" />
       </div>
-    }
-    @if (running()) {
-      <p role="status" class="decor-running"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'decors.running' | transloco }}</p>
-    } @else if (failure(); as key) {
-      <p-message severity="error" [text]="key | transloco" />
-    }
-
-    <div class="form-field">
-      <label for="decor-name">{{ 'decors.name' | transloco }}</label>
-      <input pInputText id="decor-name" maxlength="80" [ngModel]="name()" (ngModelChange)="name.set($event)" />
-    </div>
-    <div class="form-field">
-      <label for="decor-prompt">{{ 'decors.prompt' | transloco }}</label>
-      <textarea pTextarea id="decor-prompt" rows="6" maxlength="4000" [ngModel]="prompt()" (ngModelChange)="prompt.set($event); copied.set(false)"></textarea>
-      <small class="meta-hint">{{ 'decors.prompt_hint' | transloco }}</small>
-    </div>
-    <div class="settings-inline">
-      @if (!d.base_url) {
-        <p-button class="decor-view-toggle" [icon]="viewOpen() ? 'pi pi-chevron-down' : 'pi pi-video'" severity="secondary" [outlined]="true" size="small" [label]="'decors.viewpoint' | transloco" (onClick)="toggleView()" />
-      }
-      <label class="p-button p-button-outlined p-button-sm" [class.p-disabled]="busy()">
-        <i class="pi pi-upload"></i> {{ 'decors.base_upload' | transloco }}
-        <input class="decor-base" type="file" [accept]="accept" hidden (change)="uploadBase($event)" [disabled]="busy()" />
-      </label>
-      @if (d.base_url) {
-        <p-button class="decor-base-remove" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [label]="'decors.base_remove' | transloco" [disabled]="busy()" (onClick)="removeBase()" />
-      }
-    </div>
-    @if (d.base_url; as url) {
-      <app-photo-marks [url]="url" [marks]="marks()" (marksChange)="marks.set($event)" />
-    } @else if (viewOpen() && view()) {
-      <app-decor-viewpoint [view]="view()!" [terrain]="ctx.collection()!.terrain" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
-    }
-    <div class="settings-inline">
-      <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [outlined]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
-      <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [outlined]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
-      <p-button class="decor-save" icon="pi pi-save" size="small" [label]="'common.save' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
-      <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
-      @if (d.base_url) {
-        <p-button class="decor-base-use" icon="pi pi-image" severity="secondary" [outlined]="true" size="small" [label]="'photo.use' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="useBase()" />
-      }
-      @if (shown() && !shown()!.current) {
-        <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: shown()!.number }" [disabled]="busy()" (onClick)="validate()" />
-      }
       <p-button class="decor-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.delete' | transloco" [disabled]="busy() || running()" (onClick)="remove()" />
+    </div>
+
+    <div class="decor-work" [class.decor-work--wide]="viewOpen() || !!d.base_url">
+      <div class="decor-steps">
+        <section class="step">
+          <h3 class="step-title"><span class="step-number" aria-hidden="true">1</span> {{ 'decors.step_describe' | transloco }}</h3>
+          <div class="form-field">
+            <label for="decor-prompt">{{ 'decors.prompt' | transloco }}</label>
+            <textarea pTextarea id="decor-prompt" rows="6" maxlength="4000" [ngModel]="prompt()" (ngModelChange)="prompt.set($event); copied.set(false)"></textarea>
+            <small class="meta-hint">{{ 'decors.prompt_hint' | transloco }}</small>
+          </div>
+          <div class="settings-inline">
+            <p-button class="decor-copy" icon="pi pi-copy" severity="secondary" [text]="true" size="small" [label]="(copied() ? 'decors.copied' : 'decors.copy') | transloco" [disabled]="!prompt()" (onClick)="copy()" />
+            <p-button class="decor-clean" icon="pi pi-eraser" severity="secondary" [text]="true" size="small" [label]="'decors.clean' | transloco" [disabled]="!prompt()" (onClick)="clean()" />
+          </div>
+          <span class="decor-from">{{ (d.base_url ? 'decors.from_photo' : 'decors.from_view') | transloco }}</span>
+          <div class="settings-inline">
+            @if (!d.base_url) {
+              <p-button class="decor-view-toggle" [icon]="viewOpen() ? 'pi pi-chevron-down' : 'pi pi-video'" severity="secondary" [outlined]="true" size="small" [label]="'decors.viewpoint' | transloco" [attr.aria-expanded]="viewOpen()" (onClick)="toggleView()" />
+            }
+            <label class="p-button p-button-outlined p-button-sm" [class.p-disabled]="busy()">
+              <i class="pi pi-upload" aria-hidden="true"></i> {{ (d.base_url ? 'decors.base_replace' : 'decors.base_upload') | transloco }}
+              <input class="decor-base" type="file" [accept]="accept" hidden (change)="uploadBase($event)" [disabled]="busy()" />
+            </label>
+            @if (d.base_url) {
+              <p-button class="decor-base-remove" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [label]="'decors.base_remove' | transloco" [disabled]="busy()" (onClick)="removeBase()" />
+            }
+          </div>
+          @if (d.base_url; as url) {
+            <app-photo-marks [url]="url" [marks]="marks()" (marksChange)="marks.set($event)" />
+          } @else if (viewOpen() && view()) {
+            <app-decor-viewpoint [view]="view()!" [terrain]="ctx.collection()!.terrain" [saved]="d.view" [preview]="preview()" [drawing]="drawing()" (viewChange)="setView($event)" />
+          }
+          <div class="settings-inline">
+            <p-button class="decor-save" icon="pi pi-save" severity="secondary" [outlined]="true" size="small" [label]="'decors.save_only' | transloco" [disabled]="busy() || !dirty() || !name().trim()" (onClick)="save()" />
+          </div>
+        </section>
+
+        <section class="step">
+          <h3 class="step-title"><span class="step-number" aria-hidden="true">2</span> {{ 'decors.step_generate' | transloco }}</h3>
+          <div class="settings-inline">
+            <p-button class="decor-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'decors.generate' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="generate()" />
+            @if (d.base_url) {
+              <p-button class="decor-base-use" icon="pi pi-image" severity="secondary" [outlined]="true" size="small" [label]="'photo.use' | transloco" [disabled]="busy() || running() || !name().trim()" (onClick)="useBase()" />
+            }
+          </div>
+          @if (running()) {
+            <p role="status" class="decor-running"><i class="pi pi-spin pi-spinner" aria-hidden="true"></i> {{ 'decors.running' | transloco }}</p>
+          } @else if (failure(); as key) {
+            <p-message severity="error" [text]="key | transloco" />
+          } @else {
+            <small class="meta-hint">{{ 'decors.generate_hint' | transloco }}</small>
+          }
+        </section>
+      </div>
+
+      <section class="step decor-result">
+        <h3 class="step-title"><span class="step-number" aria-hidden="true">3</span> {{ 'decors.step_validate' | transloco }}</h3>
+        @if (shown(); as s) {
+          <figure>
+            <a [href]="s.url" target="_blank" rel="noopener"><img class="decor-main" [src]="s.url" [alt]="d.name" /></a>
+            <figcaption>
+              {{ 'decors.version' | transloco: { n: s.number } }} · {{ s.created_at | date: 'short' }} ·
+              {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}
+            </figcaption>
+          </figure>
+          @if (s.problems.length) {
+            <p-message severity="warn" class="decor-problems">
+              <ul>@for (p of s.problems; track $index) { <li>{{ p.detail }}</li> }</ul>
+            </p-message>
+          }
+          @if (s.current && d.outdated) { <p class="decor-old">{{ 'decors.outdated_hint' | transloco }}</p> }
+          <div class="settings-inline">
+            @if (!s.current) {
+              <p-button class="decor-validate" icon="pi pi-check" severity="success" size="small" [label]="'decors.validate' | transloco: { n: s.number }" [disabled]="busy()" (onClick)="validate()" />
+            }
+            <p-button class="decor-version-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'decors.version_delete' | transloco: { n: s.number }" [disabled]="busy() || running()" (onClick)="removeVersion()" />
+          </div>
+          @if (versions().length > 1) {
+            <div class="decor-versions">
+              @for (v of versions(); track v.id) {
+                <button type="button" class="decor-version" [attr.aria-pressed]="v.id === s.id" (click)="imageId.set(v.id)">
+                  <img [src]="v.url" alt="" loading="lazy" />
+                  <span>{{ 'decors.version' | transloco: { n: v.number } }} @if (v.current) { <i class="pi pi-check" role="img" [attr.aria-label]="'decors.in_service' | transloco"></i> }</span>
+                </button>
+              }
+            </div>
+          }
+        } @else {
+          <p class="meta-hint">{{ 'decors.no_image' | transloco }}</p>
+        }
+      </section>
     </div>
   </section>
 }
