@@ -78,6 +78,10 @@ export class ElementsSettingsComponent extends SettingsTab {
   protected readonly shapes = computed(() => this.ctx.collection()?.marker_shapes ?? []);
   protected draft = this.blank();
 
+  override unsaved(): boolean {
+    return !!(this.draft.name.trim() || this.draft.text.trim());
+  }
+
   protected usual(kind: string): number {
     return shapeOf(this.shapes(), kind).size;
   }

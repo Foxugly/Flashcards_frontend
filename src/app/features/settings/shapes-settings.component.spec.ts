@@ -30,6 +30,7 @@ async function setup() {
   await settle();
   // The dialog is appended to the body.
   const one = <T extends Element>(css: string) => document.querySelector(css) as unknown as T;
+  const unsaved = () => fixture.componentInstance.unsaved();
   const click = async (css: string) => {
     (one<HTMLElement>(`${css} button`) ?? one<HTMLElement>(css)).click();
     await settle();
@@ -61,7 +62,7 @@ async function setup() {
   };
   const board = () => one<Element>('.se-board');
   const parts = () => [...document.querySelectorAll('.se-part')];
-  return { fixture, http, settle, one, click, type, drag, saved, board, parts };
+  return { unsaved, fixture, http, settle, one, click, type, drag, saved, board, parts };
 }
 
 describe('ShapesSettingsComponent', () => {
@@ -163,5 +164,14 @@ describe('ShapesSettingsComponent', () => {
     expect(t.parts().length).toBe(1);
     await t.click('.shape-save');
     expect((await t.saved()).at(-1)).toMatchObject({ name: 'Arbitre', size: 1.8, level: LEVELS[0].key });
+  });
+
+  it('says what would be lost: a drawing that was changed, not one that was only opened', async () => {
+    const t = await setup();
+    expect(t.unsaved()).toBe(false);
+    await t.click('.shape-edit');
+    expect(t.unsaved()).toBe(false);
+    await t.type('.shape-form-name input', 'Autre');
+    expect(t.unsaved()).toBe(true);
   });
 });

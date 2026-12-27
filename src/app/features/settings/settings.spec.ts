@@ -15,6 +15,7 @@ import { ElementsSettingsComponent } from './elements-settings.component';
 import { GeneralSettingsComponent } from './general-settings.component';
 import { MembersSettingsComponent } from './members-settings.component';
 import { SettingsComponent } from './settings.component';
+import { SettingsTab } from './settings-base';
 import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TextsSettingsComponent } from './texts-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
@@ -61,25 +62,124 @@ describe('SettingsComponent', () => {
     expect(el(fixture).textContent).toContain("Vous n'avez pas le droit");
   });
 
-  it('has nine tabs, the active one taken from ?tab=', async () => {
+  /** The page at that address; `answer` is what is chosen when it asks before leaving. */
+  async function page(tab: string, answer = false) {
     // jsdom has no ResizeObserver; Optimus tabs watch their list size with it.
     globalThis.ResizeObserver ??= class {
       observe(): void {}
       unobserve(): void {}
       disconnect(): void {}
     } as unknown as typeof ResizeObserver;
+    localStorage.clear();
     localStorage.setItem('lang', 'fr');
     TestBed.configureTestingModule({
       providers: [...featureTestProviders([{ path: 'c/:slug/settings', component: SettingsComponent }]), loadedContext('owner')],
     });
+    const confirm = vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(function (this: ConfirmationService, c) {
+      if (answer) c.accept?.();
+      return this;
+    });
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/c/wp/settings?tab=members', SettingsComponent);
+    const component = await harness.navigateByUrl(`/c/wp/settings?tab=${tab}`, SettingsComponent);
     harness.detectChanges();
     const root = harness.routeNativeElement as HTMLElement;
+    const settle = async () => {
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    };
+    await settle();
+    return {
+      root, confirm, component,
+      active: () => root.querySelector('p-tab[aria-selected=true]')!.textContent!.trim(),
+      press: async (css: string) => {
+        (root.querySelector(css) as HTMLElement).click();
+        harness.detectChanges();
+        await settle();
+      },
+      write: async (css: string, text: string) => {
+        const input = root.querySelector(css) as HTMLInputElement;
+        input.value = text;
+        input.dispatchEvent(new Event('input'));
+        await settle();
+      },
+    };
+  }
+  const tabAt = (n: number) => `p-tab:nth-of-type(${n})`;
+
+  it('has six tabs, the active one taken from ?tab=', async () => {
+    const { root } = await page('members');
     const tabs = [...root.querySelectorAll('p-tab')].map((t) => t.textContent!.trim());
-    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Décors', 'Terrain', 'Éléments', 'Consignes']);
+    expect(tabs).toEqual(['Options', 'Catégories', 'Statuts et workflow', 'Membres', 'Documents de référence', 'Illustrations']);
     expect(root.querySelector('app-members-settings')).not.toBeNull();
     expect(root.querySelector('app-general-settings')).toBeNull();
+    expect(root.querySelector('.settings-steps')).toBeNull();
+  });
+
+  it('the pages of the illustrations follow each other; their old addresses still work', async () => {
+    const { root, press, active } = await page('texts');
+    expect(active()).toBe('Illustrations');
+    expect([...root.querySelectorAll('.settings-steps button')].map((b) => b.textContent!.trim())).toEqual(['Terrain', 'Décors', 'Éléments', 'Consignes']);
+    expect(root.querySelector('app-texts-settings')).not.toBeNull();
+    await press('[data-step=elements]');
+    expect(root.querySelector('app-elements-settings')).not.toBeNull();
+    expect(root.querySelector('[data-step=elements]')!.getAttribute('aria-current')).toBe('page');
+    // Back from another tab: where one was.
+    await press(tabAt(4));
+    expect(root.querySelector('app-members-settings')).not.toBeNull();
+    await press(tabAt(6));
+    expect(root.querySelector('app-elements-settings')).not.toBeNull();
+  });
+
+  it('asks before what is typed is lost: refused, everything stays', async () => {
+    const { root, press, write, confirm, component, active } = await page('options');
+    await press(tabAt(4));
+    expect(confirm).not.toHaveBeenCalled();
+    await press(tabAt(1));
+    expect(component.hasUnsavedChanges()).toBe(false);
+    await write('#gen-image-avoid', 'Pas de texte.');
+    expect(component.hasUnsavedChanges()).toBe(true);
+    await press(tabAt(4));
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect([active(), (root.querySelector('#gen-image-avoid') as HTMLTextAreaElement).value]).toEqual(['Options', 'Pas de texte.']);
+  });
+
+  it('accepted, it goes there and forgets', async () => {
+    const { root, press, write, confirm, component, active } = await page('elements', true);
+    await write('#element-new-name', 'Ballon');
+    await press('[data-step=texts]');
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('app-texts-settings')).not.toBeNull();
+    expect([active(), component.hasUnsavedChanges()]).toEqual(['Illustrations', false]);
+  });
+});
+
+/** Each page says itself what would be lost. */
+describe('unsaved settings', () => {
+  const unsaved = (f: ComponentFixture<SettingsTab>) => f.componentInstance.unsaved();
+
+  it('options: a change, until it is put back', async () => {
+    const { fixture } = await setup(GeneralSettingsComponent);
+    const old = (el(fixture).querySelector('#gen-image-avoid') as HTMLTextAreaElement).value;
+    expect(unsaved(fixture)).toBe(false);
+    type(fixture, '#gen-image-avoid', 'Non');
+    expect(unsaved(fixture)).toBe(true);
+    type(fixture, '#gen-image-avoid', old);
+    expect(unsaved(fixture)).toBe(false);
+  });
+
+  it('options: nothing more to lose once saved', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    type(fixture, '#gen-image-avoid', 'Non');
+    el(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
+    http.expectOne((r) => r.method === 'PATCH').flush(TestBed.inject(CollectionContext).collection());
+    expect(unsaved(fixture)).toBe(false);
+  });
+
+  it('elements: a row that was started', async () => {
+    const { fixture } = await setup(ElementsSettingsComponent);
+    expect(unsaved(fixture)).toBe(false);
+    type(fixture, '#element-new-name', 'Ballon');
+    expect(unsaved(fixture)).toBe(true);
   });
 });
 
@@ -314,8 +414,10 @@ describe('TextsSettingsComponent', () => {
     click(fixture, '[data-key=scale] .texts-save');
     await saved({ ai_texts: { scale: 'Deux têtes' } }, [text('audience', 'referees'), text('scale', 'Deux têtes', true)]);
     expect((el(fixture).querySelector('#text-audience') as HTMLTextAreaElement).value).toBe('coaches'); // still being typed
+    expect(fixture.componentInstance.unsaved()).toBe(true);
     click(fixture, '[data-key=audience] .texts-cancel');
     expect(el(fixture).querySelector('.texts-save')).toBeNull();
+    expect(fixture.componentInstance.unsaved()).toBe(false);
     click(fixture, '.texts-reset');
     await saved({ ai_texts: { scale: null } }, [text('audience', 'referees'), text('scale', 'Une tête')]);
     expect(el(fixture).querySelector('.texts-reset')).toBeNull();

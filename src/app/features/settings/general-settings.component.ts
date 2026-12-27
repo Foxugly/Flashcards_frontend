@@ -93,6 +93,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected imageGuidelines = '';
   protected imageAvoid = '';
   private lastNumber = 0;
+  /** What is saved, as `now` writes it. */
+  private base = '';
 
   ngOnInit(): void {
     const c = this.ctx.collection()!;
@@ -108,6 +110,15 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.lastNumber = c.last_number;
     this.imageGuidelines = c.image_guidelines;
     this.imageAvoid = c.image_avoid;
+    this.base = this.now();
+  }
+
+  private now(): string {
+    return JSON.stringify([this.names, this.used, this.reference, this.maxLevel, this.codeDigits, this.codePrefix, this.imageGuidelines, this.imageAvoid]);
+  }
+
+  override unsaved(): boolean {
+    return this.now() !== this.base;
   }
 
   /** The code the next card will get (prefix, digits and last number). */
@@ -136,6 +147,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
 
   protected save(): void {
     const others = this.uiLanguages.map((l) => l.code).filter((c) => this.used[c] && c !== this.reference);
+    const sent = this.now();
     const languages = this.used[this.reference] ? [this.reference, ...others] : others;
     this.run(
       this.api.collectionsUpdate({
@@ -150,6 +162,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
           translations: this.names,
         },
       }),
+      () => (this.base = sent),
     );
   }
 }

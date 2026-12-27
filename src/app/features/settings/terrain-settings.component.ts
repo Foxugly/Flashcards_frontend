@@ -194,6 +194,10 @@ export class TerrainSettingsComponent extends SettingsTab {
 
   // --- the whole ---
 
+  override unsaved(): boolean {
+    return this.dirty();
+  }
+
   protected setLock(locked: boolean): void {
     const set = (): void => this.send({ ...this.saved(), locked });
     if (locked) set();

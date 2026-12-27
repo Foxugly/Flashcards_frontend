@@ -21,6 +21,13 @@
   .form-check { display: inline-flex; align-items: center; gap: var(--space-2, .5rem); margin-right: var(--space-3, .75rem); }
 }
 
+.settings-steps { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-bottom: 1rem; }
+.settings-steps button { padding: .35rem .9rem; font: inherit; font-size: .95rem; color: inherit; background: transparent; border: 1px solid var(--p-content-border-color); border-radius: 1rem; cursor: pointer; }
+.settings-steps button:hover { background: var(--p-content-hover-background); }
+.settings-steps button[aria-current] { color: var(--accent-contrast); background: var(--accent); border-color: var(--accent); }
+.settings-steps button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.settings-steps i { color: var(--p-text-muted-color); }
+
 .settings-subtitle {
   font-size: 1.05rem;
   margin: var(--space-5, 1.5rem) 0 var(--space-2, 0.5rem);

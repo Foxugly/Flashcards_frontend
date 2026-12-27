@@ -442,7 +442,8 @@
     "tab_decors": "Decors",
     "tab_elements": "Elements",
     "tab_texts": "Instructions",
-    "tab_terrain": "Field"
+    "tab_terrain": "Field",
+    "tab_illustrations": "Illustrations"
   },
   "profile": {
     "change_password": "Change password",
