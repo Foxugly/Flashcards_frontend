@@ -12,6 +12,7 @@ describe('card filters', () => {
         active: ['true'],
         missing: ['nl', 'en'],
         image: ['true', 'false'],
+        illustration: ['done', 'x', 'todo'],
         q: 'faute',
         page: '3',
       }),
@@ -23,9 +24,16 @@ describe('card filters', () => {
       active: [true],
       missing: ['nl', 'en'],
       image: [true, false],
+      illustrations: ['todo', 'done'],
       q: 'faute',
       page: 3,
     });
+  });
+
+  it('the illustration state goes to the URL and to the API', () => {
+    const f = filtersFromQuery(convertToParamMap({ illustration: 'review' }));
+    expect(filtersToQuery(f)).toEqual({ illustration: ['review'] });
+    expect(filtersToRequest('wp', f)).toEqual({ slug: 'wp', page: 1, illustration: ['review'] });
   });
 
   it('nothing selected means no filter', () => {

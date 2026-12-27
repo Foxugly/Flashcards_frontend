@@ -95,6 +95,9 @@ export const API_ERROR_CODES = [
   'decor_image_not_ready',
   'decor_not_in_collection',
   'decor_not_ready',
+  'batch_running',
+  'batch_empty',
+  'not_found',
 ] as const;
 
 const KNOWN = new Set<string>(API_ERROR_CODES);

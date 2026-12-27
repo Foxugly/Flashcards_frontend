@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, Injector, afterNextRender, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink, convertToParamMap } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -28,6 +28,7 @@ import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview
 import { CardHistoryComponent } from './card-history.component';
 import { CardIllustrationsComponent } from './card-illustrations.component';
 import { CardSceneComponent } from './card-scene.component';
+import { filtersFromQuery, filtersToQuery, filtersToRequest } from './card-filters';
 import { CardModel, Drawing, cardPatch, cloneModel, drawingOf, drawingPatch, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
@@ -65,6 +66,7 @@ export class CardEditorComponent {
   protected readonly ctx = inject(CollectionContext);
   private readonly api = inject(CollectionsService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly confirm = inject(ConfirmationService);
   private readonly toast = inject(MessageService);
   private readonly i18n = inject(TranslocoService);
@@ -92,12 +94,16 @@ export class CardEditorComponent {
   /** Claude's objections to the scene, and its correction. */
   protected readonly conflict = signal<SceneCheckResponse | null>(null);
   protected readonly gallery = viewChild(CardIllustrationsComponent);
-  /** The collection's (non-archived) card codes, in list order: the pager at the bottom. */
+  /** The codes of the list this card was opened from (its filters are in the URL), in order. They stay
+   * as they were: a card that no longer matches once saved does not shift the others. */
   protected readonly siblings = signal<string[]>([]);
   protected readonly navIndex = computed(() => {
     const code = this.card()?.code;
     return code ? this.siblings().indexOf(code) : -1;
   });
+  protected readonly nextCode = computed(() => (this.navIndex() < 0 ? null : (this.siblings()[this.navIndex() + 1] ?? null)));
+  /** The pager follows a filtered list. */
+  protected readonly filtered = signal(false);
   protected readonly moreOpen = signal(false);
   protected readonly lang = signal<string>('');
   /** Demo modal (eye button). */
@@ -369,13 +375,26 @@ export class CardEditorComponent {
 
   // --- save & immediate actions -----------------------------------------------
 
-  protected save(): void {
+  /** Saves what is not saved yet, then opens the next card of the list. */
+  protected saveAndNext(): void {
+    const next = this.nextCode();
+    if (!next || this.busy()) return;
+    if (this.dirty()) this.save(next);
+    else this.openCard(next);
+  }
+
+  private openCard(code: string, replaceUrl = false): void {
+    // The filters of the list stay in the URL, from card to card and back.
+    void this.router.navigate(['/c', this.ctx.slug(), 'cards', code], { queryParamsHandling: 'preserve', replaceUrl });
+  }
+
+  protected save(next?: string): void {
     if (this.busy()) return;
     const slug = this.ctx.slug();
     if (this.isNew()) {
       this.run(this.api.cardsCreate({ slug, cardIn: newCardPayload(this.model) }), (card) => {
         this.reset(modelFromDetail(card, this.languages()));
-        void this.router.navigate(['/c', slug, 'cards', card.code], { replaceUrl: true });
+        this.openCard(card.code, true);
       });
       return;
     }
@@ -385,7 +404,8 @@ export class CardEditorComponent {
       this.conflict.set(null); // it judged the previous scene
       this.show(card);
       this.notify('cards.saved');
-      if (card.code !== this.code()) void this.router.navigate(['/c', slug, 'cards', card.code], { replaceUrl: true });
+      if (next) this.openCard(next);
+      else if (card.code !== this.code()) this.openCard(card.code, true);
     });
   }
 
@@ -441,7 +461,7 @@ export class CardEditorComponent {
     const slug = this.ctx.slug();
     this.run(this.api.cardsClone({ slug, code: this.code()! }), (card) => {
       this.notify('cards.cloned');
-      void this.router.navigate(['/c', slug, 'cards', card.code]);
+      this.openCard(card.code);
     });
   }
 
@@ -483,13 +503,20 @@ export class CardEditorComponent {
     }, CHECK_POLL_MS);
   }
 
-  /** Every page of the list (200 codes per request), ordered by code like the list. */
-  private loadSiblings(slug: string, page = 1, acc: string[] = []): void {
-    this.api.cardsList({ slug, archived: false, page, pageSize: SIBLINGS_PAGE }).subscribe({
+  /** Every page of the list (200 codes per request), ordered by code like the list. A card that is
+   * not in the filtered list (link, reload after a change) is paged among all of them. */
+  private loadSiblings(slug: string, page = 1, acc: string[] = [], filters = filtersFromQuery(this.route.snapshot.queryParamMap)): void {
+    const { page: _page, ...criteria } = filtersToQuery(filters);
+    const filtered = Object.keys(criteria).length > 0;
+    this.api.cardsList({ archived: false, ...filtersToRequest(slug, filters), page, pageSize: SIBLINGS_PAGE }).subscribe({
       next: (res) => {
         const codes = [...acc, ...res.results.map((c) => c.code)];
-        if (res.next && codes.length < res.count) this.loadSiblings(slug, page + 1, codes);
-        else this.siblings.set(codes);
+        if (res.next && codes.length < res.count) this.loadSiblings(slug, page + 1, codes, filters);
+        else if (filtered && this.code() && !codes.includes(this.code()!)) this.loadSiblings(slug, 1, [], filtersFromQuery(convertToParamMap({})));
+        else {
+          this.siblings.set(codes);
+          this.filtered.set(filtered);
+        }
       },
       error: () => this.siblings.set([]),
     });
@@ -497,7 +524,7 @@ export class CardEditorComponent {
 
   protected goTo(event: PaginatorState): void {
     const code = this.siblings()[event.page ?? 0];
-    if (code && code !== this.card()?.code) void this.router.navigate(['/c', this.ctx.slug(), 'cards', code]);
+    if (code && code !== this.card()?.code) this.openCard(code);
   }
 
   private load(code: string): void {

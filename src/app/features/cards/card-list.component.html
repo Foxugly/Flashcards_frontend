@@ -160,6 +160,8 @@
   </div>
 }
 
+<app-card-batch [slug]="ctx.slug()" [owner]="ctx.isOwner()" [shown]="filters().illustrations" (show)="showIllustrations($event)" (progressed)="refresh()" (started)="clearSelection()" />
+
 @if (ctx.isOwner() || run()) {
   <section class="check-bar" [attr.aria-label]="'checks.title' | transloco">
     @if (run(); as r) {
@@ -198,10 +200,16 @@
             }
           </app-empty-state>
         } @else if (s.kind === 'ok') {
+          @if (selection().length) {
+            <app-card-selection [slug]="ctx.slug()" [owner]="ctx.isOwner()" [cards]="selection()" [total]="s.count" [selecting]="selecting()" [drawing]="!!batch()?.running()" (all)="pickAll()" (cleared)="clearSelection()" (moved)="moved()" (draw)="batch()?.ask($event)" />
+          }
           <p class="cards-count">{{ (s.count === 1 ? 'cards.count_one' : 'cards.count_other') | transloco: { n: s.count } }}</p>
           <p-table [value]="s.items" [rowHover]="true" styleClass="cards-table">
             <ng-template #header>
               <tr>
+                @if (!filters().archived) {
+                  <th class="card-pick"><p-checkbox class="pick-page" [binary]="true" [ngModel]="pageSelected()" (onChange)="pickPage($event.checked)" [ariaLabel]="'cards.select_page' | transloco" /></th>
+                }
                 <th>{{ 'cards.code' | transloco }}</th>
                 <th>{{ 'cards.title' | transloco }}</th>
                 <th>{{ 'cards.level' | transloco }}</th>
@@ -211,15 +219,25 @@
             </ng-template>
             <ng-template #body let-item>
               <tr class="card-row" tabindex="0" (click)="open(item)" (keydown.enter)="open(item)">
-                <td><a [routerLink]="['/c', ctx.slug(), 'cards', item.code]" (click)="$event.stopPropagation()">{{ item.code }}</a></td>
+                @if (!filters().archived) {
+                  <td class="card-pick" (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()"><p-checkbox [binary]="true" [ngModel]="selected().has(item.code)" (onChange)="pickCards([item], $event.checked)" [ariaLabel]="('cards.select' | transloco) + ' ' + item.code" /></td>
+                }
+                <td><a [routerLink]="['/c', ctx.slug(), 'cards', item.code]" queryParamsHandling="preserve" (click)="$event.stopPropagation()">{{ item.code }}</a></td>
                 <td>
-                  <span class="card-title">{{ title(item) }}</span>
-                  @if (item.has_image) {
-                    <i class="pi pi-image card-has-image" [attr.title]="'cards.with_image' | transloco"></i>
-                  }
-                  @if (item.category) {
-                    <small class="card-category">{{ ctx.categoryName(item.category) }}</small>
-                  }
+                  <div class="card-main">
+                    @if (item.thumb_url) {
+                      <img class="card-thumb" [src]="item.thumb_url" alt="" loading="lazy" />
+                    } @else {
+                      <span class="card-thumb card-thumb--none"><i class="pi pi-image" aria-hidden="true"></i></span>
+                    }
+                    <div>
+                      <span class="card-title">{{ title(item) }}</span>
+                      @if (item.category) {
+                        <small class="card-category">{{ ctx.categoryName(item.category) }}</small>
+                      }
+                      <small class="card-illustration" [class]="'card-illustration card-illustration--' + item.illustration">{{ 'cards.illustration_' + item.illustration | transloco }}@if (decorName(item.decor); as d) { · {{ d }}}</small>
+                    </div>
+                  </div>
                 </td>
                 <td><p-rating [ngModel]="item.level" [readonly]="true" [stars]="maxLevel()" [attr.aria-label]="('cards.level' | transloco) + ' ' + item.level" /></td>
                 <td><app-lang-badges [complete]="item.languages_complete" /></td>

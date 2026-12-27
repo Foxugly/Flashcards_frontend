@@ -22,6 +22,12 @@ model/answer-in.ts
 model/answer-out.ts
 model/answer-text.ts
 model/assist-out.ts
+model/batch-problem-state-enum.ts
+model/batch-problem.ts
+model/batch-request.ts
+model/bulk-refused.ts
+model/bulk-transition-request.ts
+model/bulk-transition-response.ts
 model/card-check.ts
 model/card-detail.ts
 model/card-image-out.ts
@@ -50,6 +56,11 @@ model/document-out.ts
 model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
+model/illustration-counts.ts
+model/illustration-enum.ts
+model/illustrations.ts
+model/image-batch-state-enum.ts
+model/image-batch.ts
 model/image-problem.ts
 model/kind-enum.ts
 model/label-text.ts

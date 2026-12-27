@@ -1,5 +1,5 @@
 <app-page-header [title]="isNew() ? ('cards.add' | transloco) : (code() ?? '')" icon="pi-file-edit">
-  <a slot="left" [routerLink]="['/c', ctx.slug()]"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
+  <a slot="left" [routerLink]="['/c', ctx.slug()]" queryParamsHandling="preserve"><i class="pi pi-arrow-left"></i> {{ 'collection.tab_cards' | transloco }}</a>
   <div slot="right" class="preview-buttons">
     @if (card(); as c) {
       <p-button class="card-clone" icon="pi pi-clone" severity="secondary" [outlined]="true" [ariaLabel]="'cards.clone' | transloco" [pTooltip]="'cards.clone' | transloco" tooltipPosition="bottom" [disabled]="busy() || dirty()" (onClick)="cloneCard()" />
@@ -222,16 +222,20 @@
         @if (dirty()) {
           <span class="card-save-bar__state"><i class="pi pi-circle-fill"></i> {{ 'cards.unsaved' | transloco }}</span>
         }
-        <a pButton class="card-cancel" severity="secondary" [outlined]="true" [routerLink]="['/c', ctx.slug()]">
+        <a pButton class="card-cancel" severity="secondary" [outlined]="true" [routerLink]="['/c', ctx.slug()]" queryParamsHandling="preserve">
           <span pButtonLabel>{{ 'common.cancel' | transloco }}</span>
         </a>
         <p-button type="submit" class="card-save" severity="success" icon="pi pi-check" [label]="'common.save' | transloco" [loading]="busy()" [disabled]="!dirty() && !isNew()" />
+        @if (nextCode()) {
+          <p-button class="card-next" severity="success" [outlined]="true" icon="pi pi-arrow-right" iconPos="right" [label]="(dirty() ? 'cards.save_next' : 'cards.next') | transloco" [disabled]="busy()" (onClick)="saveAndNext()" />
+        }
       </div>
     </form>
     @if (navIndex() >= 0) {
       <nav class="card-pager" [attr.aria-label]="'cards.pager' | transloco">
         <p-paginator [rows]="1" [totalRecords]="siblings().length" [first]="navIndex()" [pageLinkSize]="5"
           [showCurrentPageReport]="true" [currentPageReportTemplate]="'{currentPage} / {totalPages}'" (onPageChange)="goTo($event)" />
+        @if (filtered()) { <small class="meta-hint card-pager__hint">{{ 'cards.pager_filtered' | transloco }}</small> }
       </nav>
     }
   }

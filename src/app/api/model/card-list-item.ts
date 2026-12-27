@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { StatusBrief } from './status-brief';
+import { IllustrationEnum } from './illustration-enum';
 
 
 export interface CardListItem { 
@@ -24,6 +25,11 @@ export interface CardListItem {
     readonly languages_complete: { [key: string]: boolean; };
     readonly correct_answers: number;
     readonly check: string | null;
+    readonly illustration: IllustrationEnum;
+    decor: number | null;
+    readonly thumb_url: string | null;
     updated_at: string;
 }
+
+
 

@@ -59,7 +59,7 @@ describe('CardIllustrationsComponent', () => {
   });
 
   it('shows the image in use; selecting another sends nothing, « use » posts and emits', () => {
-    const { fixture, http } = setup([row(2), SVG]);
+    const { fixture, http } = setup([row(2), row(1, { in_use: true })]);
     const used = vi.fn();
     fixture.componentInstance.used.subscribe(used);
     expect(pressed(fixture)).toEqual(['false', 'true']);
@@ -76,6 +76,12 @@ describe('CardIllustrationsComponent', () => {
     fixture.componentRef.setInput('imageUrl', 'http://api.test/media/2.jpg');
     fixture.detectChanges();
     http.expectOne(LIST).flush([row(2, { in_use: true }), row(1)]);
+  });
+
+  it('the image that waits for a choice is shown before the drawing of the deck', () => {
+    const { fixture } = setup([row(2), SVG]);
+    expect(pressed(fixture)).toEqual(['true', 'false']);
+    expect(btn(fixture, '.illus-use').disabled).toBe(false);
   });
 
   it('a first image, not chosen yet, is shown and can be used', () => {
@@ -189,7 +195,7 @@ describe('CardIllustrationsComponent', () => {
   });
 
   it('warns that the card loses its image when the one in use is deleted', () => {
-    const { fixture } = setup([row(2), SVG]);
+    const { fixture } = setup([row(2), row(1, { in_use: true })]);
     const confirm = asked();
     btn(fixture, '.illus-delete').click();
     expect(confirm.last().message).toContain("n'aura plus");
