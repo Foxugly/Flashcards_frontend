@@ -216,7 +216,10 @@
     "empty_instruction": "Describe what you want, or send a photo.",
     "batch_running": "Illustrations for several cards are already being made.",
     "batch_empty": "No card to illustrate in this selection.",
-    "not_found": "Not found."
+    "not_found": "Not found.",
+    "play_account_required": "Sign in to play.",
+    "play_empty": "No card matches this choice.",
+    "invalid_play_access": "Unknown player access."
   },
   "account": {
     "register_title": "Create an account",
@@ -477,7 +480,15 @@
     "tab_elements": "Elements",
     "tab_texts": "Instructions",
     "tab_terrain": "Field",
-    "tab_illustrations": "Illustrations"
+    "tab_illustrations": "Illustrations",
+    "play": "Players",
+    "play_access": "Who can play?",
+    "play_public": "Open to everyone (no account)",
+    "play_account": "With an account only",
+    "play_closed": "Closed",
+    "play_hint": "Players only see the active cards. Anyone with the link can open it.",
+    "copy": "Copy the link",
+    "copied": "Copied"
   },
   "profile": {
     "change_password": "Change password",
@@ -824,5 +835,37 @@
     "busy": "Claude is working…",
     "undo": "Go back",
     "check": "Check the measures: Claude can be wrong. Nothing is kept before “Save”."
+  },
+  "play": {
+    "title": "Play",
+    "to_play": "To play",
+    "closed": "This game is not open at the moment.",
+    "closed_team": "Closed to players: only the team can play.",
+    "account_title": "You need an account to play",
+    "account_text": "Your scores follow you on all your devices.",
+    "sign_in": "Sign in",
+    "sign_up": "Create an account",
+    "retry": "Try again",
+    "manage": "Manage the cards",
+    "drafts": "Also play the {{n}} unpublished cards (scores not kept)",
+    "categories": "Categories",
+    "levels": "Levels",
+    "level": "Level",
+    "none_is_all": "no choice = all",
+    "size": "Number of cards",
+    "all": "All ({{n}})",
+    "start": "Play",
+    "no_card": "No card to play yet.",
+    "last_games": "Your last games",
+    "guest": "Without an account, your scores stay on this device.",
+    "progress": "Progress of the game",
+    "stop": "Finish",
+    "skip": "Skip this card",
+    "next": "Next",
+    "result": "See my score",
+    "score": "Your score",
+    "replay_mistakes": "Replay my mistakes ({{n}})",
+    "again": "New game",
+    "mistakes": "Your mistakes"
   }
 }

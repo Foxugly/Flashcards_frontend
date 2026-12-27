@@ -1,0 +1,159 @@
+import { HttpTestingController } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { ComponentFixture } from '@angular/core/testing';
+
+import { API, featureTestProviders } from '../../../testing/feature-test.testing';
+import { AuthService } from '../../core/auth/auth.service';
+import { PlayComponent } from './play.component';
+import { localGames } from './play-memory';
+
+const BASE = `${API}/api/v1/play/wp/`;
+const INFO = {
+  slug: 'wp', name: { fr: 'Règlement WP' }, description: {}, languages: ['fr'], max_level: 3, access: 'public', can_preview: false,
+  categories: [{ id: 1, name: { fr: 'Fautes' } }, { id: 2, name: { fr: 'Remises' } }, { id: 3, name: { fr: 'Vide' } }],
+  groups: [{ category: 1, level: 1, count: 12, drafts: 0 }, { category: 2, level: 2, count: 3, drafts: 0 }], games: [],
+};
+const card = (n: number) => ({
+  code: `WP-00${n}`, category: 1, level: 1, image_url: null, title: { fr: `Question ${n}` }, content: {},
+  answers: [{ id: n * 10 + 1, text: { fr: 'Oui' } }, { id: n * 10 + 2, text: { fr: 'Non' } }],
+});
+const verdict = (n: number, correct: boolean) => ({ correct, right: [n * 10 + 1], explanation: { fr: `Parce que ${n}.` } });
+
+describe('PlayComponent', () => {
+  let fixture: ComponentFixture<PlayComponent>;
+  let http: HttpTestingController;
+  let el: HTMLElement;
+
+  beforeEach(() => localStorage.clear());
+
+  function setup(info: Record<string, unknown> | null = {}, signedIn = false) {
+    TestBed.configureTestingModule({ providers: featureTestProviders() });
+    vi.spyOn(TestBed.inject(AuthService), 'isAuthenticated').mockReturnValue(signedIn);
+    fixture = TestBed.createComponent(PlayComponent);
+    fixture.componentRef.setInput('slug', 'wp');
+    fixture.detectChanges();
+    http = TestBed.inject(HttpTestingController);
+    el = fixture.nativeElement;
+    if (info) flush(BASE, { ...INFO, ...info });
+  }
+
+  function flush(url: string, body: object, status = 200) {
+    const req = http.expectOne(url);
+    req.flush(body, { status, statusText: 'x' });
+    fixture.detectChanges();
+    return req.request.body;
+  }
+
+  const click = (selector: string, i = 0) => {
+    (el.querySelectorAll(selector)[i] as HTMLElement).click();
+    fixture.detectChanges();
+  };
+  const chip = (text: string) => [...el.querySelectorAll<HTMLButtonElement>('.play-chip')].find((b) => b.textContent!.includes(text));
+
+  function play(...cards: number[]) {
+    click('.play-start button');
+    return flush(`${BASE}games/`, { id: null, cards: cards.map(card) });
+  }
+
+  it('offers only what has cards, and sends the choice', () => {
+    setup();
+    expect(chip('Vide')).toBeUndefined();
+    expect(chip('Toutes')!.textContent).toContain('15');
+    chip('Remises')!.click();
+    fixture.detectChanges();
+    expect(chip('Toutes')!.textContent).toContain('3'); // fewer than 10: only « all »
+    expect(el.querySelectorAll('.play-size').length).toBe(1);
+    expect(chip('Toutes')!.getAttribute('aria-pressed')).toBe('true');
+    expect(play(1)).toEqual({ categories: [2], levels: [], count: 10, drafts: false });
+  });
+
+  it('plays: answer, explanation, score, mistakes to replay; a guest keeps the score here', () => {
+    setup();
+    play(1, 2);
+    expect(el.textContent).toContain('Question 1');
+    expect(el.querySelector('.play-next')).toBeNull();
+    click('.play-option', 1);
+    expect(flush(`${BASE}answers/`, verdict(1, false))).toEqual({ code: 'WP-001', answer: 12, game: null });
+    const options = [...el.querySelectorAll('.play-option')];
+    expect(options[0].classList).toContain('is-right');
+    expect(options[1].classList).toContain('is-wrong');
+    expect(el.querySelector('.play-verdict')!.textContent).toContain('Parce que 1.');
+    click('.play-option', 0); // the first answer counts
+    http.expectNone(`${BASE}answers/`);
+    click('.play-next button');
+    expect(el.textContent).toContain('Question 2');
+    click('.play-option', 0);
+    flush(`${BASE}answers/`, verdict(2, true));
+    click('.play-next button');
+    expect(el.querySelector('.play-score')!.textContent).toContain('1 / 2');
+    expect(el.querySelector('.play-review')!.textContent).toContain('Question 1');
+    expect(el.querySelector('.play-review')!.textContent).not.toContain('Question 2');
+    expect(localGames('wp').map((g) => [g.right, g.total])).toEqual([[1, 2]]);
+    click('.play-mistakes button');
+    expect(flush(`${BASE}games/`, { id: null, cards: [card(1)] })).toEqual({ codes: ['WP-001'], drafts: false });
+    expect(el.textContent).toContain('1 / 1');
+  });
+
+  it('an account sends its game and sees its own scores, nothing is kept here', () => {
+    setup({ games: [{ id: 4, total: 10, answered: 8, right: 6, created_at: '2026-12-27T10:00:00Z' }] }, true);
+    expect(el.querySelector('.play-history')!.textContent).toContain('6 / 8');
+    expect(el.querySelector('.play-guest')).toBeNull();
+    click('.play-start button');
+    flush(`${BASE}games/`, { id: 9, cards: [card(1)] });
+    click('.play-option');
+    expect(flush(`${BASE}answers/`, verdict(1, true)).game).toBe(9);
+    click('.play-next button');
+    expect(localGames('wp')).toEqual([]);
+  });
+
+  it('« Terminer » counts what was answered; without answer, back to the choice', () => {
+    setup();
+    play(1, 2);
+    click('.play-option');
+    flush(`${BASE}answers/`, verdict(1, true));
+    click('.play-stop button');
+    expect(el.querySelector('.play-score')!.textContent).toContain('1 / 1');
+    click('.play-again button');
+    flush(BASE, INFO);
+    play(1);
+    click('.play-stop button');
+    flush(BASE, INFO);
+    expect(el.querySelector('.play-setup')).not.toBeNull();
+    expect(localGames('wp').length).toBe(1);
+  });
+
+  it('a card that cannot be answered can be tried again or skipped', () => {
+    setup();
+    play(1, 2);
+    click('.play-option');
+    flush(`${BASE}answers/`, { code: 'not_found' }, 404);
+    expect((el.querySelector('.play-option') as HTMLButtonElement).disabled).toBe(false);
+    click('.play-skip button');
+    expect(el.textContent).toContain('Question 2');
+    expect(el.querySelector('p-message')).toBeNull();
+  });
+
+  it('asks to sign in, with the way back, when the owner wants accounts', () => {
+    setup(null);
+    flush(BASE, { code: 'play_account_required' }, 403);
+    expect(el.querySelector('.play-account a')!.getAttribute('href')).toBe('/login?returnUrl=%2Fplay%2Fwp');
+  });
+
+  it('says that the game is closed', () => {
+    setup(null);
+    flush(BASE, { code: 'not_found' }, 404);
+    expect(el.textContent).toContain("n'est pas ouvert");
+  });
+
+  it('the team starts with the drafts when nothing is published', () => {
+    setup({ can_preview: true, groups: [{ category: 1, level: 1, count: 0, drafts: 87 }] }, true);
+    expect(chip('non publiées')!.getAttribute('aria-pressed')).toBe('true');
+    expect(play(1).drafts).toBe(true);
+  });
+
+  it('without any card there is nothing to start', () => {
+    setup({ groups: [] });
+    expect(el.textContent).toContain('Pas encore de carte');
+    expect(el.querySelector('.play-start')).toBeNull();
+  });
+});

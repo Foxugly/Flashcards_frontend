@@ -216,7 +216,10 @@
     "empty_instruction": "Décris ce que tu veux, ou envoie une photo.",
     "batch_running": "Une génération de plusieurs cartes est déjà en cours.",
     "batch_empty": "Aucune carte à illustrer dans cette sélection.",
-    "not_found": "Introuvable."
+    "not_found": "Introuvable.",
+    "play_account_required": "Connecte-toi pour jouer.",
+    "play_empty": "Aucune carte ne correspond à ce choix.",
+    "invalid_play_access": "Accès des joueurs inconnu."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -477,7 +480,15 @@
     "tab_elements": "Éléments",
     "tab_texts": "Consignes",
     "tab_terrain": "Terrain",
-    "tab_illustrations": "Illustrations"
+    "tab_illustrations": "Illustrations",
+    "play": "Joueurs",
+    "play_access": "Qui peut jouer ?",
+    "play_public": "Ouvert à tous (sans compte)",
+    "play_account": "Avec un compte seulement",
+    "play_closed": "Fermé",
+    "play_hint": "Les joueurs ne voient que les cartes actives. Toute personne qui a le lien peut l'ouvrir.",
+    "copy": "Copier le lien",
+    "copied": "Copié"
   },
   "profile": {
     "change_password": "Changer de mot de passe",
@@ -824,5 +835,37 @@
     "busy": "Claude travaille…",
     "undo": "Revenir à avant",
     "check": "Vérifie les mesures : Claude peut se tromper. Rien n'est gardé avant « Enregistrer »."
+  },
+  "play": {
+    "title": "Jouer",
+    "to_play": "À jouer",
+    "closed": "Ce jeu n'est pas ouvert pour le moment.",
+    "closed_team": "Fermé aux joueurs : seule l'équipe peut jouer.",
+    "account_title": "Un compte est nécessaire pour jouer",
+    "account_text": "Tes scores te suivront sur tous tes appareils.",
+    "sign_in": "Se connecter",
+    "sign_up": "Créer un compte",
+    "retry": "Réessayer",
+    "manage": "Gérer les cartes",
+    "drafts": "Jouer aussi avec les {{n}} cartes non publiées (scores non gardés)",
+    "categories": "Catégories",
+    "levels": "Niveaux",
+    "level": "Niveau",
+    "none_is_all": "aucun choix = tout",
+    "size": "Nombre de cartes",
+    "all": "Toutes ({{n}})",
+    "start": "Jouer",
+    "no_card": "Pas encore de carte à jouer.",
+    "last_games": "Tes dernières parties",
+    "guest": "Sans compte, tes scores restent sur cet appareil.",
+    "progress": "Avancement de la partie",
+    "stop": "Terminer",
+    "skip": "Passer cette carte",
+    "next": "Suivante",
+    "result": "Voir mon score",
+    "score": "Ton score",
+    "replay_mistakes": "Rejouer mes erreurs ({{n}})",
+    "again": "Nouvelle partie",
+    "mistakes": "Tes erreurs"
   }
 }

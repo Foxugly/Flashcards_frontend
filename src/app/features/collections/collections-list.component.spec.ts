@@ -50,6 +50,21 @@ function flushLists(http: HttpTestingController, collections: unknown[] = [], in
   http.expectOne(INCOMING).flush(incoming);
 }
 
+describe('CollectionsListComponent — to play', () => {
+  afterEach(() => localStorage.clear());
+
+  it('shows what I played, and what I played before signing up, not my own collections', async () => {
+    localStorage.setItem('flashcards.play.last', JSON.stringify({ slug: 'avant', name: { fr: 'Avant' } }));
+    const { fixture, http } = await setup();
+    flushLists(http, [WP]);
+    http.expectOne(`${API}/api/v1/play/`).flush([{ slug: 'reglement-wp', name: { fr: 'Règlement WP' } }, { slug: 'autre', name: { fr: 'Autre' } }]);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.to-play a')].map((a) => a.getAttribute('href'));
+    expect(links).toEqual(['/play/autre', '/play/avant']);
+  });
+});
+
 describe('CollectionsListComponent', () => {
   it('lists my collections with their role and links to the cards', async () => {
     const { fixture, http } = await setup();

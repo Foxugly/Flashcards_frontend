@@ -8,13 +8,14 @@ import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { BehaviorSubject, Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
 
-import { CollectionOut, CollectionsService, TransferOut, TransfersService } from '../../api';
+import { CollectionOut, CollectionsService, PlayService, Played, TransferOut, TransfersService } from '../../api';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { pickLang } from '../../shared/i18n/pick-lang';
+import { lastPlayed } from '../play/play-memory';
 
 type State<T> = { kind: 'loading' } | { kind: 'error' } | { kind: 'ok'; items: T[] };
 
@@ -63,6 +64,30 @@ export class CollectionsListComponent {
   protected readonly incoming = toSignal(load(() => this.transfers.transfersIncoming(), this.reload$), {
     initialValue: { kind: 'loading' } as State<TransferOut>,
   });
+
+  /** The collections this account played, and the one played before signing up. */
+  protected readonly played = toSignal(
+    inject(PlayService)
+      .playPlayed()
+      .pipe(
+        catchError(() => of<Played[]>([])), // the page works without them
+        map((rows) => {
+          const last = lastPlayed();
+          return last && !rows.some((r) => r.slug === last.slug) ? [...rows, last] : rows;
+        }),
+      ),
+    { initialValue: [] as Played[] },
+  );
+  /** Those of the list above have their own « Jouer » button. */
+  protected readonly toPlay = computed(() => {
+    const s = this.state();
+    const mine = s.kind === 'ok' ? s.items.map((c) => c.slug) : [];
+    return s.kind === 'ok' ? this.played().filter((p) => !mine.includes(p.slug)) : [];
+  });
+
+  protected playedName(p: Played): string {
+    return pickLang(p.name, this.lang.activeLang(), 'fr') || p.slug;
+  }
 
   protected name(c: CollectionOut): string {
     return pickLang(c.name, this.lang.activeLang(), c.languages[0] ?? 'fr') || c.slug;

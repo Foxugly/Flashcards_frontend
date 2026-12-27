@@ -11,6 +11,7 @@ export const WP_COLLECTION: CollectionOut = {
   last_number: 86,
   image_guidelines: '',
   image_avoid: '',
+  play_access: 'public',
   marker_elements: [],
   marker_levels: [],
   marker_shapes: [],

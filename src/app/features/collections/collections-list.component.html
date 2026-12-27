@@ -37,6 +37,19 @@
   }
 }
 
+@if (toPlay().length) {
+  <section class="to-play" [attr.aria-label]="'play.to_play' | transloco">
+    <h2>{{ 'play.to_play' | transloco }}</h2>
+    <div class="collection-grid">
+      @for (p of toPlay(); track p.slug) {
+        <a class="collection-card" [routerLink]="['/play', p.slug]">
+          <span class="collection-card__name"><i class="pi pi-play" aria-hidden="true"></i> {{ playedName(p) }}</span>
+        </a>
+      }
+    </div>
+  </section>
+}
+
 @switch (state().kind) {
   @case ('loading') {
     <div class="collection-grid">
@@ -50,7 +63,8 @@
   }
   @default {
     @if (state(); as s) {
-      @if (s.kind === 'ok' && s.items.length === 0) {
+      @if (s.kind === 'ok' && s.items.length === 0 && toPlay().length) {
+      } @else if (s.kind === 'ok' && s.items.length === 0) {
         <app-empty-state
           icon="pi-clone"
           [title]="'collections.empty_title' | transloco"

@@ -21,6 +21,7 @@ export interface CollectionOut {
     languages: Array<string>;
     max_level: number;
     code_digits: number;
+    play_access: string;
     last_number: number;
     image_guidelines: string;
     image_avoid: string;
