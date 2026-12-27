@@ -857,7 +857,7 @@
     "start": "Jouer",
     "no_card": "Pas encore de carte à jouer.",
     "last_games": "Tes dernières parties",
-    "guest": "Sans compte, tes scores restent sur cet appareil.",
+    "guest": "Sans compte, tes scores et tes questions marquées restent sur cet appareil.",
     "progress": "Avancement de la partie",
     "stop": "Terminer",
     "skip": "Passer cette carte",
@@ -866,6 +866,8 @@
     "score": "Ton score",
     "replay_mistakes": "Rejouer mes erreurs ({{n}})",
     "again": "Nouvelle partie",
-    "mistakes": "Tes erreurs"
+    "mistakes": "Tes erreurs",
+    "mark": "Marquer",
+    "play_marked": "Jouer mes questions marquées ({{n}})"
   }
 }

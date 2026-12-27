@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -13,7 +13,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { pickLang } from '../../shared/i18n/pick-lang';
-import { LocalGame, localGames, rememberGame, rememberPlayed } from './play-memory';
+import { LocalGame, localGames, localMarks, rememberGame, rememberMarks, rememberPlayed } from './play-memory';
 
 /** One card of the game and what was answered. */
 interface Turn {
@@ -28,7 +28,7 @@ const SIZES = [10, 20, null] as const;
 @Component({
   selector: 'app-play',
   standalone: true,
-  imports: [DatePipe, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent],
   templateUrl: './play.component.html',
   styleUrl: './play.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -76,8 +76,14 @@ export class PlayComponent {
     this.signedIn() ? (this.info()?.games ?? []).map((g) => ({ total: g.answered, right: g.right, created_at: g.created_at })) : this.local(),
   );
 
+  /** Codes of the questions to see again. */
+  protected readonly marks = signal<ReadonlySet<string>>(new Set());
+  protected readonly markError = signal<string | null>(null);
+
   // --- the game ----------------------------------------------------------------
   private readonly gameId = signal<number | null>(null);
+  /** This game may hold unpublished cards: not scored. */
+  private readonly withDrafts = signal(false);
   protected readonly turns = signal<Turn[]>([]);
   protected readonly index = signal(0);
   protected readonly turn = computed<Turn | null>(() => this.turns()[this.index()] ?? null);
@@ -113,6 +119,7 @@ export class PlayComponent {
         // The team tries a deck that is not published yet.
         if (info.can_preview && !info.groups.some((g) => g.count)) this.drafts.set(true);
         this.local.set(localGames(slug));
+        this.marks.set(new Set(this.signedIn() ? info.marked : localMarks(slug)));
         this.state.set('ready');
         rememberPlayed({ slug, name: info.name });
       },
@@ -153,7 +160,33 @@ export class PlayComponent {
   }
 
   protected replayMistakes(): void {
-    this.deal({ codes: this.mistakes().map((t) => t.card.code), drafts: this.drafts() });
+    this.deal({ codes: this.mistakes().map((t) => t.card.code), drafts: this.withDrafts() });
+  }
+
+  protected playMarked(): void {
+    this.deal({ codes: [...this.marks()], drafts: !!this.info()?.can_preview });
+  }
+
+  /** Shown at once; put back if the server refuses. */
+  protected toggleMark(code: string): void {
+    const on = !this.marks().has(code);
+    this.setMark(code, on);
+    this.markError.set(null);
+    if (!this.signedIn()) return rememberMarks(this.slug(), [...this.marks()]);
+    const request = { slug: this.slug(), code };
+    (on ? this.api.playMark(request) : this.api.playUnmark(request)).subscribe({
+      error: (err: unknown) => {
+        this.setMark(code, !on);
+        this.markError.set(apiErrorKey(err));
+      },
+    });
+  }
+
+  private setMark(code: string, on: boolean): void {
+    const next = new Set(this.marks());
+    if (on) next.add(code);
+    else next.delete(code);
+    this.marks.set(next);
   }
 
   private deal(playStart: PlayStart): void {
@@ -163,6 +196,7 @@ export class PlayComponent {
       next: (deal) => {
         this.busy.set(false);
         this.gameId.set(deal.id);
+        this.withDrafts.set(!!playStart.drafts);
         this.index.set(0);
         this.turns.set(deal.cards.map((card) => ({ card, chosen: null, verdict: null })));
         this.toTop();
@@ -189,6 +223,7 @@ export class PlayComponent {
   /** The next card, also past one that could not be answered (withdrawn meanwhile). */
   protected goOn(): void {
     this.errorKey.set(null);
+    this.markError.set(null);
     this.index.update((i) => i + 1);
     this.toTop();
     if (this.over()) this.finish();
@@ -232,7 +267,7 @@ export class PlayComponent {
 
   private finish(): void {
     const total = this.answered().length;
-    if (total && !this.signedIn() && !this.drafts()) {
+    if (total && !this.signedIn() && !this.withDrafts()) {
       rememberGame(this.slug(), { total, right: this.right(), created_at: new Date().toISOString() });
     }
   }

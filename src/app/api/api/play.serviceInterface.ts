@@ -27,6 +27,11 @@ export interface PlayAnswerRequestParams {
     playReply: PlayReply;
 }
 
+export interface PlayMarkRequestParams {
+    code: string;
+    slug: string;
+}
+
 export interface PlayOverviewRequestParams {
     slug: string;
 }
@@ -34,6 +39,11 @@ export interface PlayOverviewRequestParams {
 export interface PlayStartRequestParams {
     slug: string;
     playStart?: PlayStart;
+}
+
+export interface PlayUnmarkRequestParams {
+    code: string;
+    slug: string;
 }
 
 
@@ -48,6 +58,14 @@ export interface PlayServiceInterface {
 * @param requestParameters
      */
     playAnswer(requestParameters: PlayAnswerRequestParams, extraHttpRequestParams?: any): Observable<PlayVerdict>;
+
+    /**
+     * 
+     * A question to see again; a guest\&#39;s marks stay on the device.
+     * @endpoint put /api/v1/play/{slug}/marks/{code}/
+* @param requestParameters
+     */
+    playMark(requestParameters: PlayMarkRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * 
@@ -71,5 +89,13 @@ export interface PlayServiceInterface {
 * @param requestParameters
      */
     playStart(requestParameters: PlayStartRequestParams, extraHttpRequestParams?: any): Observable<PlayDeal>;
+
+    /**
+     * 
+     * A question to see again; a guest\&#39;s marks stay on the device.
+     * @endpoint delete /api/v1/play/{slug}/marks/{code}/
+* @param requestParameters
+     */
+    playUnmark(requestParameters: PlayUnmarkRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
 }

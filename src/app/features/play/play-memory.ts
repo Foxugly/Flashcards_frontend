@@ -11,6 +11,7 @@ export interface LastPlayed {
 }
 
 const GAMES = 'flashcards.play.games.';
+const MARKS = 'flashcards.play.marks.';
 const LAST = 'flashcards.play.last';
 const KEPT = 10;
 
@@ -37,6 +38,16 @@ export function localGames(slug: string): LocalGame[] {
 
 export function rememberGame(slug: string, game: LocalGame): void {
   write(GAMES + slug, [game, ...localGames(slug)].slice(0, KEPT));
+}
+
+/** The codes of the questions to see again. */
+export function localMarks(slug: string): string[] {
+  const marks = read<string[]>(MARKS + slug);
+  return Array.isArray(marks) ? marks : [];
+}
+
+export function rememberMarks(slug: string, codes: string[]): void {
+  write(MARKS + slug, codes);
 }
 
 /** So that « Mes collections » shows it after signing up. */

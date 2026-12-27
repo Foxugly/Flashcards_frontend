@@ -857,7 +857,7 @@
     "start": "Spelen",
     "no_card": "Nog geen kaart om te spelen.",
     "last_games": "Je laatste spellen",
-    "guest": "Zonder account blijven je scores op dit toestel.",
+    "guest": "Zonder account blijven je scores en gemarkeerde vragen op dit toestel.",
     "progress": "Voortgang van het spel",
     "stop": "Beëindigen",
     "skip": "Deze kaart overslaan",
@@ -866,6 +866,8 @@
     "score": "Je score",
     "replay_mistakes": "Mijn fouten opnieuw spelen ({{n}})",
     "again": "Nieuw spel",
-    "mistakes": "Je fouten"
+    "mistakes": "Je fouten",
+    "mark": "Markeren",
+    "play_marked": "Mijn gemarkeerde vragen spelen ({{n}})"
   }
 }
