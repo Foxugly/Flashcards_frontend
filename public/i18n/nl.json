@@ -670,7 +670,7 @@
     "unlock_confirm": "Dit terrein ontgrendelen? Als het verandert, moeten de decors opnieuw gemaakt en gevalideerd worden. De afbeeldingen van de kaarten blijven.",
     "template": "Terug naar het sjabloon",
     "template_confirm": "Je terrein vervangen door dat van het sjabloon? Je wijzigingen gaan verloren.",
-    "plan_hint": "Versleep een lijn, een voorwerp of een zone; de witte punten verplaatsen de hoeken, de roze punten buigen de zijden.",
+    "plan_hint": "Versleep een lijn, een voorwerp of een zone; de witte punten verplaatsen de hoeken, de roze punten buigen de zijden. De pijltjestoetsen verplaatsen wat gekozen is (Shift: 1 m).",
     "plan_locked": "Ontgrendel het terrein om het te wijzigen.",
     "parts": "Delen van het terrein",
     "general": "Afmetingen en bad",
@@ -756,7 +756,13 @@
     "corners_hint": "Een rechthoek blijft een rechthoek als je aan een hoek trekt. Voor een andere vorm: voeg een hoek toe of typ de maten.",
     "see_all": "Het hele terrein zien",
     "see_near": "Het voorwerp van dichtbij zien",
-    "together": "Deze {{count}} lijnen horen samen: je volgende vraag aan Claude verandert ze allemaal."
+    "together": "Deze {{count}} lijnen horen samen: je volgende vraag aan Claude verandert ze allemaal.",
+    "undo": "Laatste wijziging ongedaan maken",
+    "redo": "Opnieuw uitvoeren",
+    "discard": "Alles verwerpen",
+    "fine": "Precieze instellingen",
+    "colors": "Deze lijn heeft meerdere kleuren: je wijzigt ze in de precieze instellingen.",
+    "pool_shape": "Vorm van het bad"
   },
   "assist": {
     "create": "Beschrijf het, Claude bouwt het",

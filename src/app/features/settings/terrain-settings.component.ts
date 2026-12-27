@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterRenderEffect, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
@@ -9,12 +9,14 @@ import { Subject, catchError, of, switchMap, timer } from 'rxjs';
 import { AssistOut, StyleEnum, Terrain, TerrainCorner, TerrainLine, TerrainModel, TerrainObject, TerrainPreview, TerrainZone } from '../../api';
 import { asDataUrl } from '../../shared/cards/data-url';
 import { AssistComponent } from './assist.component';
+import { History } from './history';
 import { ModelEditorComponent } from './model-editor.component';
 import { SettingsTab } from './settings-base';
 import { Point, belly, bendTo, closeUp, cornersPath, modelOf, movedCorner, movedLine, movedPoint, newModel, outline, pointsOf, rectangle, round, shifted, sidePath, sidesOf, unitOf, viewBox } from './terrain';
 import { TerrainDrawingComponent } from './terrain-drawing.component';
 
 const PREVIEW_MS = 300;
+const ARROWS: Record<string, Point> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 type Group = 'lines' | 'zones' | 'objects';
 interface Picked {
   group: Group;
@@ -35,6 +37,7 @@ interface Handle {
   imports: [NgTemplateOutlet, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, AssistComponent, ModelEditorComponent, TerrainDrawingComponent],
   templateUrl: './terrain-settings.component.html',
   styleUrl: './terrain-settings.component.scss',
+  host: { '(window:keydown)': 'press($event)', '(input)': 'writing = $event.target', '(change)': 'writing = null' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TerrainSettingsComponent extends SettingsTab {
@@ -70,6 +73,11 @@ export class TerrainSettingsComponent extends SettingsTab {
     if (l?.checked && !l.forbidden) out.push('framing', ...(this.land().pool ? (['surface'] as const) : []));
     return out;
   });
+  /** The colour of the whole line; empty when its parts have several. */
+  protected readonly lineColor = computed(() => {
+    const colors = new Set(this.line()?.segments.map((s) => s.color));
+    return colors.size === 1 ? [...colors][0] : '';
+  });
   /** The corners and the sides of the zone, the parts of the line; without a choice, the pool's. */
   protected readonly handles = computed<Handle[]>(() => {
     const [line, zone, pool] = [this.line(), this.zone(), this.land().pool];
@@ -96,6 +104,17 @@ export class TerrainSettingsComponent extends SettingsTab {
   protected readonly unused = computed(() => this.land().models.filter((m) => !this.land().objects.some((o) => o.model === m.key)).length);
   /** The preview comes near the object that is picked. */
   protected readonly near = signal(true);
+
+  /** The precise settings are open, for whatever is picked. */
+  protected readonly fine = signal(false);
+
+  // --- step by step ---
+
+  protected readonly history = new History<Terrain | null>(null);
+  /** The field of the change that is being made, when it is typed letter by letter. */
+  private field = '';
+  /** A field whose value is not taken yet: the keyboard is its own. */
+  protected writing: EventTarget | null = null;
 
   // --- with Claude ---
 
@@ -127,6 +146,7 @@ export class TerrainSettingsComponent extends SettingsTab {
   /** The server's words: which part is wrong. */
   protected readonly detail = computed(() => (this.errorKey() === 'errors.invalid_terrain' ? this.errorDetail() : ''));
 
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly plan = viewChild.required<ElementRef<SVGSVGElement>>('plan');
   protected grabbed: { from: Point; land: Terrain; move: (land: Terrain, to: Point, from: Point) => Terrain } | null = null;
   private readonly wanted$ = new Subject<TerrainPreview>();
@@ -149,6 +169,20 @@ export class TerrainSettingsComponent extends SettingsTab {
         this.drawing.set(false);
       });
     inject(DestroyRef).onDestroy(() => sub.unsubscribe());
+    // Everything that one action changes is one step.
+    effect(() => {
+      this.draft();
+      untracked(() => this.record());
+    });
+    afterRenderEffect(() => {
+      this.picked();
+      const list = this.host.nativeElement.querySelector<HTMLElement>('.tr-list');
+      const item = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!list || !item) return;
+      const [top, bottom] = [item.offsetTop, item.offsetTop + item.offsetHeight];
+      if (top < list.scrollTop) list.scrollTop = top;
+      else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    });
     effect(() => {
       const [terrain, object] = [this.land(), this.near() ? this.object() : null];
       this.drawing.set(true);
@@ -188,6 +222,7 @@ export class TerrainSettingsComponent extends SettingsTab {
         this.ctx.collection.set(collection);
         this.draft.set(null);
         this.before.set(null);
+        this.history.clear(null);
         if (!this.current()) this.pick(null);
       },
       false,
@@ -229,6 +264,8 @@ export class TerrainSettingsComponent extends SettingsTab {
   }
 
   protected pick(what: Picked | null): void {
+    this.record();
+    this.history.seal();
     this.picked.set(what);
   }
 
@@ -349,7 +386,7 @@ export class TerrainSettingsComponent extends SettingsTab {
     this.before.set({ draft: this.draft(), key: this.assisted() });
   }
 
-  protected undo(): void {
+  protected backToMine(): void {
     this.draft.set(this.before()!.draft);
     this.forget();
     if (!this.current()) this.pick(null);
@@ -358,6 +395,20 @@ export class TerrainSettingsComponent extends SettingsTab {
   protected change(over: Partial<TerrainLine> | Partial<TerrainZone> | Partial<TerrainObject>): void {
     const { group, index } = this.picked()!;
     this.draft.set(replaced(this.land(), group, index, { ...this.current()!, ...over }));
+  }
+
+  /** Letter after letter: one step for the field. */
+  protected type(field: string, set: () => void): void {
+    this.field = `${this.assisted()} ${field}`;
+    set();
+  }
+
+  protected readonly rename = (name: string) => () => this.change({ name });
+  protected readonly warn = (problem: string) => () => this.change({ problem });
+  protected readonly renameModel = (name: string) => () => this.setModel({ ...this.model()!, name });
+
+  protected setLineColor(color: string): void {
+    this.change({ segments: this.line()!.segments.map((s) => ({ ...s, color })) });
   }
 
   protected setFlag(flag: 'checked' | 'forbidden' | 'framing' | 'surface', on: boolean): void {
@@ -420,13 +471,19 @@ export class TerrainSettingsComponent extends SettingsTab {
 
   protected grab(event: PointerEvent, group: Group, index: number): void {
     this.pick({ group, index });
+    const move = this.mover();
+    this.hold(event, (t, [x, y], [fx, fy]) => move(t, x - fx, y - fy));
+  }
+
+  /** Moves what is picked from where it is now. */
+  private mover(): (t: Terrain, dx: number, dy: number) => Terrain {
+    const { group, index } = this.picked()!;
     const [line, zone, object] = [this.line(), this.zone(), this.object()];
-    this.hold(event, (t, [x, y], [fx, fy]) => {
-      const [dx, dy] = [x - fx, y - fy];
+    return (t, dx, dy) => {
       if (line) return replaced(t, group, index, movedLine(line, dx, dy));
       if (zone) return replaced(t, group, index, { ...zone, corners: shifted(zone.corners, dx, dy) });
       return replaced(t, group, index, { ...object!, x: round(object!.x + dx), y: round(object!.y + dy) });
-    });
+    };
   }
 
   protected grabHandle(event: PointerEvent, handle: Handle): void {
@@ -446,6 +503,50 @@ export class TerrainSettingsComponent extends SettingsTab {
     const g = this.grabbed;
     if (!g || !to || (to[0] === g.from[0] && to[1] === g.from[1] && !this.dirty())) return;
     this.draft.set(g.move(g.land, to, g.from));
+  }
+
+  /** The whole drag is one step. */
+  protected release(): void {
+    this.grabbed = null;
+    this.record();
+  }
+
+  // --- undo, redo, arrows ---
+
+  private record(): void {
+    if (this.grabbed) return;
+    this.history.record(this.draft(), this.field);
+    this.field = '';
+  }
+
+  protected step(way: 'undo' | 'redo'): void {
+    if (this.busy() || this.grabbed || this.saved().locked) return;
+    this.record();
+    const old = this.land();
+    const draft = this.history[way]();
+    if (draft === undefined) return;
+    this.draft.set(draft);
+    // An index only means the same thing in a list of the same length.
+    const p = this.picked();
+    if (this.land().lines.length !== old.lines.length) this.batch.set(null);
+    this.before.set(null);
+    if (p && this.land()[p.group].length !== old[p.group].length) this.pick(null);
+  }
+
+  protected press(event: KeyboardEvent): void {
+    const on = event.target as HTMLElement;
+    if (this.saved().locked || this.busy() || (on !== document.body && !this.host.nativeElement.contains(on))) return;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && (key === 'z' || key === 'y')) {
+      if (on === this.writing || on.matches('textarea, input[type=text], input:not([type])')) return;
+      event.preventDefault();
+      return this.step(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+    }
+    const way = ARROWS[event.key];
+    if (!way || event.ctrlKey || event.metaKey || event.altKey || !this.current() || this.grabbed || !(on === document.body || on.closest('.tr-plan, .tr-list'))) return;
+    event.preventDefault();
+    const metres = event.shiftKey ? 1 : 0.1;
+    this.type('arrows', () => this.draft.set(this.mover()(this.land(), way[0] * metres, way[1] * metres)));
   }
 
   /** In metres, by steps of 10 cm. */
