@@ -558,7 +558,17 @@
     "base_remove": "Terug naar het standpunt",
     "base_format": "De basisafbeelding moet JPEG, PNG of WebP zijn.",
     "preset_corner": "Schuin",
-    "preset_level": "Op ooghoogte"
+    "preset_level": "Op ooghoogte",
+    "step_describe": "Beschrijven",
+    "step_generate": "Genereren",
+    "step_validate": "Goedkeuren",
+    "from_view": "Getekend vanuit een gezichtspunt op het terrein",
+    "from_photo": "Getekend vanuit jouw afbeelding",
+    "save_only": "Opslaan zonder te genereren",
+    "base_replace": "Mijn afbeelding vervangen",
+    "base_remove_confirm": "Terug naar het gezichtspunt? Je afbeelding en haar maten worden uit dit decor verwijderd. De al gegenereerde versies blijven.",
+    "generate_hint": "Je tekst en je gezichtspunt worden opgeslagen, daarna wordt een nieuwe versie getekend. De kaarten houden de goedgekeurde versie.",
+    "outdated_hint": "Je hebt dit decor gewijzigd sinds deze versie: genereer een nieuwe en keur ze goed."
   },
   "photo": {
     "title": "Maten van de foto",
