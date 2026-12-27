@@ -167,6 +167,16 @@ describe('unsaved settings', () => {
     expect(unsaved(fixture)).toBe(false);
   });
 
+  it('options: who may play is sent, with the link to give', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    expect(el(fixture).querySelector('.play-settings a')?.getAttribute('href')).toMatch(/\/play\/wp$/);
+    (fixture.componentInstance as unknown as { playAccess: string }).playAccess = 'closed';
+    expect(unsaved(fixture)).toBe(true);
+    el(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
+    const req = http.expectOne((r) => r.method === 'PATCH');
+    expect(req.request.body.play_access).toBe('closed');
+  });
+
   it('options: nothing more to lose once saved', async () => {
     const { fixture, http } = await setup(GeneralSettingsComponent);
     type(fixture, '#gen-image-avoid', 'Non');

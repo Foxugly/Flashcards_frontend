@@ -1,5 +1,5 @@
 import { inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { Route, Router, Routes } from '@angular/router';
 import { AuthService } from './core/auth/auth.service';
 import { unsavedChangesGuard } from './features/cards/unsaved-changes.guard';
 import { authGuard, mfaPendingGuard } from './core/auth/auth.guard';
@@ -7,7 +7,22 @@ import { mfaLeaveGuard } from './features/auth/mfa/mfa-leave.guard';
 import { MainLayoutComponent } from './core/layout/main-layout/main-layout.component';
 import { PublicLayoutComponent } from './core/layout/public-layout/public-layout.component';
 
+/** Open to guests; the shell is the one of the visitor. */
+const play: Route = {
+  path: 'play/:slug',
+  loadComponent: () => import('./features/play/play.component').then((m) => m.PlayComponent),
+  data: { titleKey: 'play.title' },
+};
+
 export const routes: Routes = [
+  {
+    path: '',
+    canMatch: [() => inject(AuthService).isAuthenticated()],
+    component: MainLayoutComponent,
+    children: [play],
+  },
+  { path: '', component: PublicLayoutComponent, children: [play] },
+
   // Authenticated area (main-layout, topmenu mode="authenticated")
   {
     path: '',

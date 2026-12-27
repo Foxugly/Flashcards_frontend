@@ -19,6 +19,7 @@ export interface PatchedCollectionPatch {
     languages?: Array<string>;
     max_level?: number;
     code_digits?: number;
+    play_access?: string;
     code_prefix?: string;
     image_guidelines?: string;
     image_avoid?: string;

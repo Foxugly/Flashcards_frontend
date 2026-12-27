@@ -216,7 +216,10 @@
     "empty_instruction": "Beschrijf wat je wilt, of stuur een foto.",
     "batch_running": "Er worden al illustraties voor meerdere kaarten gemaakt.",
     "batch_empty": "Geen kaart om te illustreren in deze selectie.",
-    "not_found": "Niet gevonden."
+    "not_found": "Niet gevonden.",
+    "play_account_required": "Meld je aan om te spelen.",
+    "play_empty": "Geen enkele kaart past bij deze keuze.",
+    "invalid_play_access": "Onbekende toegang voor spelers."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -477,7 +480,15 @@
     "tab_elements": "Elementen",
     "tab_texts": "Instructies",
     "tab_terrain": "Terrein",
-    "tab_illustrations": "Illustraties"
+    "tab_illustrations": "Illustraties",
+    "play": "Spelers",
+    "play_access": "Wie mag spelen?",
+    "play_public": "Open voor iedereen (zonder account)",
+    "play_account": "Alleen met een account",
+    "play_closed": "Gesloten",
+    "play_hint": "Spelers zien alleen de actieve kaarten. Iedereen met de link kan hem openen.",
+    "copy": "Link kopiëren",
+    "copied": "Gekopieerd"
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",
@@ -824,5 +835,37 @@
     "busy": "Claude is bezig…",
     "undo": "Terug naar daarvoor",
     "check": "Controleer de maten: Claude kan zich vergissen. Niets wordt bewaard vóór “Opslaan”."
+  },
+  "play": {
+    "title": "Spelen",
+    "to_play": "Te spelen",
+    "closed": "Dit spel is momenteel niet open.",
+    "closed_team": "Gesloten voor spelers: alleen het team kan spelen.",
+    "account_title": "Je hebt een account nodig om te spelen",
+    "account_text": "Je scores volgen je op al je toestellen.",
+    "sign_in": "Aanmelden",
+    "sign_up": "Account aanmaken",
+    "retry": "Opnieuw proberen",
+    "manage": "Kaarten beheren",
+    "drafts": "Ook spelen met de {{n}} niet-gepubliceerde kaarten (scores niet bewaard)",
+    "categories": "Categorieën",
+    "levels": "Niveaus",
+    "level": "Niveau",
+    "none_is_all": "geen keuze = alles",
+    "size": "Aantal kaarten",
+    "all": "Alle ({{n}})",
+    "start": "Spelen",
+    "no_card": "Nog geen kaart om te spelen.",
+    "last_games": "Je laatste spellen",
+    "guest": "Zonder account blijven je scores op dit toestel.",
+    "progress": "Voortgang van het spel",
+    "stop": "Beëindigen",
+    "skip": "Deze kaart overslaan",
+    "next": "Volgende",
+    "result": "Mijn score bekijken",
+    "score": "Je score",
+    "replay_mistakes": "Mijn fouten opnieuw spelen ({{n}})",
+    "again": "Nieuw spel",
+    "mistakes": "Je fouten"
   }
 }

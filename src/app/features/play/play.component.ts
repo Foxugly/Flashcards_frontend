@@ -1,0 +1,248 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { ButtonModule } from '@openng/optimus-ui/button';
+import { MessageModule } from '@openng/optimus-ui/message';
+import { SkeletonModule } from '@openng/optimus-ui/skeleton';
+
+import { PlayCard, PlayOverview, PlayService, PlayStart, PlayVerdict } from '../../api';
+import { AuthService } from '../../core/auth/auth.service';
+import { LanguageService } from '../../core/i18n/language.service';
+import { apiErrorKey } from '../../shared/cards/api-errors';
+import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
+import { pickLang } from '../../shared/i18n/pick-lang';
+import { LocalGame, localGames, rememberGame, rememberPlayed } from './play-memory';
+
+/** One card of the game and what was answered. */
+interface Turn {
+  card: PlayCard;
+  chosen: number | null;
+  verdict: PlayVerdict | null;
+}
+
+const SIZES = [10, 20, null] as const;
+
+/** `/play/:slug`: choose a game, play it, see the score. Open to guests. */
+@Component({
+  selector: 'app-play',
+  standalone: true,
+  imports: [DatePipe, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent],
+  templateUrl: './play.component.html',
+  styleUrl: './play.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class PlayComponent {
+  private readonly api = inject(PlayService);
+  private readonly lang = inject(LanguageService);
+  protected readonly signedIn = inject(AuthService).isAuthenticated;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  readonly slug = input.required<string>();
+
+  protected readonly sizes = SIZES;
+  protected readonly state = signal<'loading' | 'ready' | 'account' | 'closed' | 'error'>('loading');
+  protected readonly info = signal<PlayOverview | null>(null);
+  protected readonly busy = signal(false);
+  protected readonly errorKey = signal<string | null>(null);
+
+  // --- the choice --------------------------------------------------------------
+  protected readonly categories = signal<ReadonlySet<number>>(new Set());
+  protected readonly levels = signal<ReadonlySet<number>>(new Set());
+  protected readonly size = signal<number | null>(10);
+  protected readonly drafts = signal(false);
+  protected readonly local = signal<LocalGame[]>([]);
+
+  protected readonly categoryOptions = computed(() => {
+    const used = new Set(this.groups().map((g) => g.category));
+    return (this.info()?.categories ?? []).filter((c) => used.has(c.id));
+  });
+  protected readonly levelOptions = computed(() => [...new Set(this.groups().map((g) => g.level))].sort((a, b) => a - b));
+  /** The groups that hold a card this player may get. */
+  private readonly groups = computed(() =>
+    (this.info()?.groups ?? [])
+      .map((g) => ({ ...g, count: g.count + (this.drafts() ? g.drafts : 0) }))
+      .filter((g) => g.count > 0),
+  );
+  protected readonly draftCount = computed(() => (this.info()?.groups ?? []).reduce((n, g) => n + g.drafts, 0));
+  protected readonly available = computed(() =>
+    this.groups()
+      .filter((g) => !this.categories().size || (g.category !== null && this.categories().has(g.category)))
+      .filter((g) => !this.levels().size || this.levels().has(g.level))
+      .reduce((n, g) => n + g.count, 0),
+  );
+  protected readonly history = computed<LocalGame[]>(() =>
+    this.signedIn() ? (this.info()?.games ?? []).map((g) => ({ total: g.answered, right: g.right, created_at: g.created_at })) : this.local(),
+  );
+
+  // --- the game ----------------------------------------------------------------
+  private readonly gameId = signal<number | null>(null);
+  protected readonly turns = signal<Turn[]>([]);
+  protected readonly index = signal(0);
+  protected readonly turn = computed<Turn | null>(() => this.turns()[this.index()] ?? null);
+  protected readonly over = computed(() => this.turns().length > 0 && this.index() >= this.turns().length);
+  protected readonly answered = computed(() => this.turns().filter((t) => t.verdict));
+  protected readonly right = computed(() => this.answered().filter((t) => t.verdict!.correct).length);
+  protected readonly mistakes = computed(() => this.answered().filter((t) => !t.verdict!.correct));
+  private readonly nextButton = viewChild('next', { read: ElementRef<HTMLElement> });
+
+  constructor() {
+    effect(() => {
+      this.slug();
+      untracked(() => {
+        this.turns.set([]);
+        this.load();
+      });
+    });
+    // After an answer, Enter goes on and the verdict is on the screen of a phone.
+    effect(() => {
+      const button = this.nextButton()?.nativeElement.querySelector('button') as HTMLButtonElement | null | undefined;
+      button?.focus({ preventScroll: true });
+      button?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    });
+  }
+
+  protected load(): void {
+    const slug = this.slug();
+    this.state.set('loading');
+    this.api.playOverview({ slug }).subscribe({
+      next: (info) => {
+        if (slug !== this.slug()) return;
+        this.info.set(info);
+        // The team tries a deck that is not published yet.
+        if (info.can_preview && !info.groups.some((g) => g.count)) this.drafts.set(true);
+        this.local.set(localGames(slug));
+        this.state.set('ready');
+        rememberPlayed({ slug, name: info.name });
+      },
+      error: (err: unknown) => {
+        const status = err instanceof HttpErrorResponse ? err.status : 0;
+        this.state.set(err instanceof HttpErrorResponse && err.error?.code === 'play_account_required' ? 'account' : status === 404 ? 'closed' : 'error');
+      },
+    });
+  }
+
+  protected text(map: Record<string, string> | null | undefined): string {
+    return pickLang(map, this.lang.activeLang(), this.info()?.languages[0] ?? 'fr');
+  }
+
+  protected categoryName(id: number | null): string {
+    return this.text(this.info()?.categories.find((c) => c.id === id)?.name);
+  }
+
+  protected toggle(which: 'categories' | 'levels', value: number): void {
+    const next = new Set(this[which]());
+    if (!next.delete(value)) next.add(value);
+    this[which].set(next);
+  }
+
+  protected toggleDrafts(): void {
+    this.drafts.update((on) => !on);
+    this.categories.set(new Set());
+    this.levels.set(new Set());
+  }
+
+  protected start(): void {
+    this.deal({
+      categories: [...this.categories()],
+      levels: [...this.levels()],
+      count: this.size(),
+      drafts: this.drafts(),
+    });
+  }
+
+  protected replayMistakes(): void {
+    this.deal({ codes: this.mistakes().map((t) => t.card.code), drafts: this.drafts() });
+  }
+
+  private deal(playStart: PlayStart): void {
+    this.busy.set(true);
+    this.errorKey.set(null);
+    this.api.playStart({ slug: this.slug(), playStart }).subscribe({
+      next: (deal) => {
+        this.busy.set(false);
+        this.gameId.set(deal.id);
+        this.index.set(0);
+        this.turns.set(deal.cards.map((card) => ({ card, chosen: null, verdict: null })));
+        this.toTop();
+      },
+      error: (err: unknown) => this.fail(err),
+    });
+  }
+
+  protected choose(answer: number): void {
+    const turn = this.turn();
+    if (!turn || turn.verdict || this.busy()) return;
+    const at = this.index();
+    this.busy.set(true);
+    this.errorKey.set(null);
+    this.api.playAnswer({ slug: this.slug(), playReply: { code: turn.card.code, answer, game: this.gameId() } }).subscribe({
+      next: (verdict) => {
+        this.busy.set(false);
+        this.turns.update((all) => all.map((t, i) => (i === at ? { ...t, chosen: answer, verdict } : t)));
+      },
+      error: (err: unknown) => this.fail(err),
+    });
+  }
+
+  /** The next card, also past one that could not be answered (withdrawn meanwhile). */
+  protected goOn(): void {
+    this.errorKey.set(null);
+    this.index.update((i) => i + 1);
+    this.toTop();
+    if (this.over()) this.finish();
+  }
+
+  /** Ends now; what was answered counts. */
+  protected stop(): void {
+    if (!this.answered().length) return this.back();
+    this.errorKey.set(null);
+    this.index.set(this.turns().length);
+    this.toTop();
+    this.finish();
+  }
+
+  /** Back to the choice, with the last scores. */
+  protected back(): void {
+    this.turns.set([]);
+    this.errorKey.set(null);
+    this.load();
+  }
+
+  protected percent(right: number, total: number): number {
+    return total ? Math.round((right / total) * 100) : 0;
+  }
+
+  protected answerText(turn: Turn, id: number): string {
+    return this.text(turn.card.answers.find((a) => a.id === id)?.text);
+  }
+
+  protected stars(level: number): number[] {
+    return Array.from({ length: level }, (_, i) => i);
+  }
+
+  protected key(i: number): string {
+    return String.fromCharCode(65 + i);
+  }
+
+  protected here(): string {
+    return `/play/${this.slug()}`;
+  }
+
+  private finish(): void {
+    const total = this.answered().length;
+    if (total && !this.signedIn() && !this.drafts()) {
+      rememberGame(this.slug(), { total, right: this.right(), created_at: new Date().toISOString() });
+    }
+  }
+
+  private fail(err: unknown): void {
+    this.busy.set(false);
+    this.errorKey.set(apiErrorKey(err));
+  }
+
+  private toTop(): void {
+    this.host.nativeElement.scrollIntoView?.({ block: 'start' });
+  }
+}

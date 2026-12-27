@@ -96,6 +96,9 @@ export const API_ERROR_CODES = [
   'decor_not_in_collection',
   'decor_not_ready',
   'batch_running',
+  'play_account_required',
+  'play_empty',
+  'invalid_play_access',
   'batch_empty',
   'not_found',
 ] as const;

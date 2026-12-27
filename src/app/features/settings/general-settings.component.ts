@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -67,6 +67,18 @@ import { SettingsTab } from './settings-base';
         <small class="meta-hint">{{ 'settings.code_digits_hint' | transloco }}</small>
       </div>
       <p class="meta-hint next-code">{{ 'settings.next_code' | transloco: { code: nextCode() } }}</p>
+      <fieldset class="form-field play-settings">
+        <legend>{{ 'settings.play' | transloco }}</legend>
+        <label for="gen-play-access">{{ 'settings.play_access' | transloco }}</label>
+        <p-select inputId="gen-play-access" name="play_access" [options]="playOptions()" optionLabel="label" optionValue="value" [(ngModel)]="playAccess" />
+        <small class="meta-hint">{{ 'settings.play_hint' | transloco }}</small>
+        @if (playAccess !== 'closed') {
+          <span class="form-check">
+            <a [href]="playLink()" target="_blank" rel="noopener">{{ playLink() }}</a>
+            <p-button class="play-copy" severity="secondary" [text]="true" size="small" [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'" [label]="(copied() ? 'settings.copied' : 'settings.copy') | transloco" (onClick)="copyLink()" />
+          </span>
+        }
+      </fieldset>
       <fieldset class="form-field image-settings">
         <legend>{{ 'settings.illustrations' | transloco }}</legend>
         <label for="gen-image-guidelines">{{ 'settings.image_guidelines' | transloco }}</label>
@@ -92,6 +104,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected codePrefix = '';
   protected imageGuidelines = '';
   protected imageAvoid = '';
+  protected playAccess = 'public';
+  protected readonly copied = signal(false);
   private lastNumber = 0;
   /** What is saved, as `now` writes it. */
   private base = '';
@@ -110,11 +124,30 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.lastNumber = c.last_number;
     this.imageGuidelines = c.image_guidelines;
     this.imageAvoid = c.image_avoid;
+    this.playAccess = c.play_access;
     this.base = this.now();
   }
 
   private now(): string {
-    return JSON.stringify([this.names, this.used, this.reference, this.maxLevel, this.codeDigits, this.codePrefix, this.imageGuidelines, this.imageAvoid]);
+    return JSON.stringify([this.names, this.used, this.reference, this.maxLevel, this.codeDigits, this.codePrefix, this.imageGuidelines, this.imageAvoid, this.playAccess]);
+  }
+
+  protected playOptions() {
+    return ['public', 'account', 'closed'].map((value) => ({ value, label: this.i18n.translate('settings.play_' + value) }));
+  }
+
+  /** What to send to the players. */
+  protected playLink(): string {
+    return `${location.origin}/play/${this.ctx.slug()}`;
+  }
+
+  protected async copyLink(): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(this.playLink());
+      this.copied.set(true);
+    } catch {
+      this.copied.set(false); // refused by the browser: the link itself is shown
+    }
   }
 
   override unsaved(): boolean {
@@ -159,6 +192,7 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
           code_prefix: this.codePrefix,
           image_guidelines: this.imageGuidelines,
           image_avoid: this.imageAvoid,
+          play_access: this.playAccess,
           translations: this.names,
         },
       }),
