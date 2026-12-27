@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { ConfirmationService } from '@openng/optimus-ui/api';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { loadedContext } from '../../../testing/collection-context.testing';
@@ -23,12 +24,15 @@ const ITEM = {
   title: { nl: 'Fout' },
   languages_complete: { fr: false, nl: true, en: false },
   correct_answers: 1,
+  illustration: 'todo',
+  decor: 5,
+  thumb_url: 'http://api.test/media/thumb-1.jpg',
   updated_at: '2026-12-06T10:00:00Z',
 };
 
 const isList = (r: { url: string }) => r.url === `${API}/api/v1/collections/wp/cards/`;
 
-async function setup(url = '/c/wp') {
+async function setup(url = '/c/wp', role?: 'owner' | 'moderator') {
   localStorage.setItem('lang', 'fr');
   TestBed.configureTestingModule({
     providers: [
@@ -37,7 +41,7 @@ async function setup(url = '/c/wp') {
         { path: 'c/:slug/cards/:code', component: Stub },
         { path: 'c/:slug/cards/new', component: Stub },
       ]),
-      loadedContext(),
+      loadedContext(role),
     ],
   });
   const harness = await RouterTestingHarness.create();
@@ -132,11 +136,11 @@ describe('CardListComponent', () => {
     expect((fixture.nativeElement.querySelector('.cards-count') as HTMLElement).textContent).toContain('1 carte');
   });
 
-  it('has five columns: category under the question, « active » inside the status', async () => {
+  it('has a selection column and five more: category under the question, « active » inside the status', async () => {
     const { fixture, http } = await setup();
     await flush(fixture, http.expectOne(isList));
     const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelectorAll('thead th').length).toBe(5);
+    expect(el.querySelectorAll('thead th').length).toBe(6);
     const row = el.querySelector('tbody tr') as HTMLElement;
     expect(row.querySelector('.card-category')?.textContent).toContain('Exclusions');
     expect(row.querySelector('.card-active-mark')).not.toBeNull();
@@ -189,5 +193,175 @@ describe('CardListComponent', () => {
     (el.querySelector('.clear-filters button') as HTMLButtonElement).click();
     await fixture.whenStable();
     expect(router.url).toBe('/c/wp');
+  });
+});
+
+describe('CardListComponent — cards in series', () => {
+  const at = (path: string) => `${API}/api/v1/collections/wp/${path}`;
+  const item = (n: number, over: Record<string, unknown> = {}) => ({ ...ITEM, id: n, code: `WP-00${n}`, status: { ...ITEM.status, key: 'draft' }, ...over });
+  const overview = (over: Record<string, unknown> = {}) => ({ counts: { todo: 76, review: 2, done: 9 }, batch: null, card_cost_usd: [0.2, 0.3], ...over });
+  const batch = (over: Record<string, unknown> = {}) => ({
+    id: 4, state: 'running', total: 2, finished: 0, drawn: 0, problems: [], created_at: '2026-12-27T10:00:00Z', finished_at: null, ...over,
+  });
+  const TRANSITIONS = [
+    { id: 1, from: 'draft', to: 'to_validate', allowed_roles: 'owner_moderator', label: {} },
+    { id: 2, from: 'to_validate', to: 'validated', allowed_roles: 'owner', label: {} },
+  ];
+
+  async function open(role: 'owner' | 'moderator' = 'owner', items = [item(1), item(2)], url = '/c/wp') {
+    localStorage.removeItem('flashcards.batch.hidden');
+    const ctx = await setup(url, role);
+    ctx.http.expectOne(at('decors/')).flush([{ id: 5, name: 'Banc' }]);
+    ctx.http.expectOne(at('illustrations/')).flush(overview());
+    await flush(ctx.fixture, ctx.http.expectOne(isList), items as never);
+    const el = ctx.fixture.nativeElement as HTMLElement;
+    const settle = async () => {
+      ctx.fixture.detectChanges();
+      await ctx.fixture.whenStable();
+      ctx.fixture.detectChanges();
+    };
+    const tick = async (i: number) => {
+      (el.querySelectorAll('.card-pick input')[i] as HTMLInputElement).click();
+      await settle();
+    };
+    const press = async (selector: string) => {
+      (el.querySelector(`${selector} button`) as HTMLButtonElement).click();
+      await settle();
+    };
+    /** Accepts every confirmation, keeps its text. */
+    const asked: string[] = [];
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockImplementation(function (this: ConfirmationService, c) {
+      asked.push(c.message!);
+      c.accept!();
+      return this;
+    });
+    return { ...ctx, el, settle, tick, press, asked };
+  }
+
+  it('shows the thumbnail, the decor and where the illustration stands', async () => {
+    const { el } = await open();
+    expect(el.querySelector('tbody .card-thumb')?.getAttribute('src')).toBe('http://api.test/media/thumb-1.jpg');
+    expect(el.querySelector('tbody .card-illustration')?.textContent?.trim()).toBe('À illustrer · Banc');
+  });
+
+  it('each count filters the list, and unfilters it', async () => {
+    const { el, router, settle } = await open();
+    const count = (s: string) => el.querySelector(`.batch-count[data-state=${s}]`) as HTMLButtonElement;
+    expect(count('todo').textContent).toContain('76');
+    count('review').click();
+    await settle();
+    expect(router.url).toBe('/c/wp?illustration=review');
+    expect(count('review').getAttribute('aria-pressed')).toBe('true');
+    count('review').click();
+    await settle();
+    expect(router.url).toBe('/c/wp');
+  });
+
+  it('opening a card keeps the filters; ticking one does not open it', async () => {
+    const { el, router, settle, tick } = await open('owner', [item(1)], '/c/wp?illustration=todo');
+    await tick(1);
+    expect(router.url).toBe('/c/wp?illustration=todo');
+    expect(el.querySelector('app-card-selection')?.textContent).toContain('1 carte sélectionnée');
+    (el.querySelector('tbody tr') as HTMLElement).click();
+    await settle();
+    expect(router.url).toBe('/c/wp/cards/WP-001?illustration=todo');
+  });
+
+  it('selects the page, then every page; other filters drop the selection', async () => {
+    const { el, http, settle, tick, press, router } = await open();
+    await tick(0);
+    expect(el.querySelector('app-card-selection')?.textContent).toContain('2 cartes sélectionnées');
+    await tick(1);
+    await tick(0);
+    expect(el.querySelector('app-card-selection')?.textContent).toContain('2 cartes');
+    await router.navigateByUrl('/c/wp?status=draft');
+    await settle();
+    expect(el.querySelector('app-card-selection')).toBeNull();
+    http.expectOne(isList).flush({ count: 3, next: 'x', previous: null, results: [item(1), item(2)] });
+    await settle();
+    await tick(1);
+    await press('.select-all');
+    const first = http.expectOne(isList);
+    expect([first.request.params.get('page_size'), first.request.params.get('status')]).toEqual(['200', 'draft']);
+    first.flush({ count: 3, next: 'x', previous: null, results: [item(1), item(2)] });
+    http.expectOne((r) => isList(r) && r.params.get('page') === '2').flush({ count: 3, next: null, previous: null, results: [item(3)] });
+    await settle();
+    expect(el.querySelector('app-card-selection')?.textContent).toContain('3 cartes sélectionnées');
+    expect(el.querySelector('.select-all')).toBeNull();
+  });
+
+  it('moves only the cards that may go there, after a confirmation', async () => {
+    const { el, http, settle, tick, press, asked } = await open('moderator', [item(1), item(2, { status: { ...ITEM.status, key: 'to_validate' } })]);
+    await tick(0);
+    http.expectOne(at('transitions/')).flush(TRANSITIONS);
+    await settle();
+    // « validated » is the owner's.
+    const moves = [...el.querySelectorAll('.selection-move')].map((b) => b.textContent!.trim());
+    expect(moves).toEqual(['Passer à « À valider » (1)']);
+    expect(el.querySelector('.selection-draw')).toBeNull();
+    await press('.selection-move');
+    expect(asked).toEqual(['Passer 1 carte(s) au statut « À valider » ?']);
+    const req = http.expectOne(at('bulk/transition/'));
+    expect(req.request.body).toEqual({ codes: ['WP-001'], to: 'to_validate' });
+    req.flush({ moved: ['WP-001'], refused: [] });
+    await settle();
+    expect(el.querySelector('app-card-selection')).toBeNull();
+    http.expectOne(isList);
+  });
+
+  it('says the cost, starts the batch, follows it and shows what was not drawn', async () => {
+    const { el, http, settle, tick, press, asked } = await open('owner', [item(1), item(2, { illustration: 'done' })]);
+    await tick(0);
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      (el.querySelector('.selection-draw button') as HTMLButtonElement).click();
+      expect(asked[0]).toContain('0,40 à 0,60 $');
+      expect(asked[0]).toContain("1 d'entre elles ont déjà leur illustration.");
+      const req = http.expectOne(at('illustrations/'));
+      expect([req.request.method, req.request.body]).toEqual(['POST', { codes: ['WP-001', 'WP-002'] }]);
+      req.flush(overview({ batch: batch() }));
+      await settle();
+      expect(el.querySelector('app-card-selection')).toBeNull();
+      expect(el.querySelector('.batch-line')?.textContent).toContain('0 / 2');
+      vi.advanceTimersByTime(5000);
+      const problems = [{ code: 'WP-002', state: 'held', error: '', details: ['Le but est au centre.'] }];
+      http.expectOne(at('illustrations/')).flush(overview({ batch: batch({ state: 'done', finished: 2, drawn: 1, problems }) }));
+      await settle();
+      http.expectOne(isList); // the list is read again
+      expect(el.querySelector('.batch-line')?.textContent).toContain('1 image(s) sur 2 carte(s)');
+      expect(el.querySelector('.batch-problems li')?.textContent).toContain('Le but est au centre.');
+      vi.advanceTimersByTime(20000);
+      http.match(at('illustrations/')).forEach((r) => r.flush(overview({ batch: batch({ state: 'done', finished: 2, drawn: 1, problems }) })));
+      await settle();
+      vi.advanceTimersByTime(20000);
+      http.expectNone(at('illustrations/')); // nothing runs: no more polling
+    } finally {
+      vi.useRealTimers();
+    }
+    await press('.batch-hide');
+    expect(el.querySelector('.batch-line')).toBeNull();
+  });
+
+  it('a refused confirmation starts nothing', async () => {
+    const { el, http, tick } = await open();
+    vi.spyOn(TestBed.inject(ConfirmationService), 'confirm').mockReturnThis();
+    await tick(0);
+    (el.querySelector('.selection-draw button') as HTMLButtonElement).click();
+    http.expectNone((r) => r.method === 'POST');
+  });
+
+  it('« Arrêter » stops the batch', async () => {
+    const { el, http, settle } = await open();
+    const ctx = TestBed.inject(HttpTestingController);
+    expect(ctx).toBe(http);
+    (el.querySelectorAll('.card-pick input')[0] as HTMLInputElement).click();
+    await settle();
+    (el.querySelector('.selection-draw button') as HTMLButtonElement).click();
+    http.expectOne(at('illustrations/')).flush(overview({ batch: batch() }));
+    await settle();
+    (el.querySelector('.batch-stop button') as HTMLButtonElement).click();
+    http.expectOne(at('illustrations/stop/')).flush(overview({ batch: batch({ state: 'stopped' }) }));
+    await settle();
+    expect(el.querySelector('.batch-line')?.textContent).toContain('arrêtée');
   });
 });

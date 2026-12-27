@@ -40,6 +40,8 @@ const CARD = {
   created_by: 'm@x.be',
   updated_by: 'm@x.be',
 };
+/** The filters of the list stay in the URL. */
+const KEEP = { queryParamsHandling: 'preserve', replaceUrl: false };
 const CARD_URL = `${API}/api/v1/collections/wp/cards/WP-001/`;
 
 async function setup(url = '/c/wp/cards/WP-001', role: 'owner' | 'moderator' = 'moderator') {
@@ -394,7 +396,66 @@ describe('CardEditorComponent — pager', () => {
     expect(el(fixture).querySelector('.card-pager')?.textContent).toContain('2 / 3');
     const nav = vi.spyOn(router, 'navigate').mockResolvedValue(true);
     (el(fixture).querySelector('.card-pager .p-paginator-next') as HTMLButtonElement).click();
-    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-002']);
+    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-002'], KEEP);
+  });
+
+  const LIST = `${API}/api/v1/collections/wp/cards/`;
+  const codes = (...list: string[]) => ({ count: list.length, next: null, previous: null, results: list.map((code) => ({ code })) });
+
+  it('follows the filtered list it was opened from, and goes back to it', async () => {
+    const ctx = await loaded('/c/wp/cards/WP-001?illustration=todo&page=2');
+    const list = ctx.http.expectOne((r) => r.url === LIST);
+    expect(list.request.params.getAll('illustration')).toEqual(['todo']);
+    expect(list.request.params.get('page')).toBe('1');
+    list.flush(codes('WP-001', 'WP-040'));
+    await settle(ctx.fixture);
+    expect(el(ctx.fixture).querySelector('.card-pager')?.textContent).toContain('1 / 2');
+    expect(el(ctx.fixture).querySelector('.card-pager__hint')).not.toBeNull();
+    for (const link of ['.card-cancel', 'a[slot=left]']) {
+      expect(el(ctx.fixture).querySelector(link)?.getAttribute('href')).toBe('/c/wp?illustration=todo&page=2');
+    }
+    button(ctx.fixture, '.card-next').click();
+    await settle(ctx.fixture);
+    expect(ctx.router.url).toBe('/c/wp/cards/WP-040?illustration=todo&page=2');
+    ctx.http.expectNone((r) => r.url === LIST); // the list stays as it was
+  });
+
+  it('a card outside the filtered list is paged among all of them', async () => {
+    const ctx = await loaded('/c/wp/cards/WP-001?illustration=done');
+    ctx.http.expectOne((r) => r.url === LIST).flush(codes('WP-040'));
+    const all = ctx.http.expectOne((r) => r.url === LIST);
+    expect(all.request.params.has('illustration')).toBe(false);
+    all.flush(codes('WP-001', 'WP-002'));
+    await settle(ctx.fixture);
+    expect(el(ctx.fixture).querySelector('.card-pager')?.textContent).toContain('1 / 2');
+    expect(el(ctx.fixture).querySelector('.card-pager__hint')).toBeNull();
+  });
+
+  it('« Enregistrer et suivante » saves first; a refusal stays on the card', async () => {
+    const ctx = await loaded();
+    ctx.http.expectOne((r) => r.url === LIST).flush(codes('WP-001', 'WP-002'));
+    await settle(ctx.fixture);
+    expect(el(ctx.fixture).querySelector('.card-next')?.textContent).toContain('Suivante');
+    type(ctx.fixture, '#card-title-fr', 'Autre');
+    expect(el(ctx.fixture).querySelector('.card-next')?.textContent).toContain('Enregistrer et suivante');
+    const nav = vi.spyOn(ctx.router, 'navigate').mockResolvedValue(true);
+    const isPatch = (r: { method: string; url: string }) => r.method === 'PATCH' && r.url === CARD_URL;
+    button(ctx.fixture, '.card-next').click();
+    ctx.http.expectOne(isPatch).flush({ code: 'x' }, { status: 400, statusText: 'Bad Request' });
+    await settle(ctx.fixture);
+    expect(nav).not.toHaveBeenCalled();
+    button(ctx.fixture, '.card-next').click();
+    ctx.http.expectOne(isPatch).flush({ ...CARD, translations: { fr: { title: 'Autre', content: 'Texte', explanation: '' } } });
+    expect(nav).toHaveBeenCalledExactlyOnceWith(['/c', 'wp', 'cards', 'WP-002'], KEEP);
+    await settle(ctx.fixture);
+    expect(ctx.editor().hasUnsavedChanges()).toBe(false);
+  });
+
+  it('the last card has no « Suivante »', async () => {
+    const ctx = await loaded();
+    ctx.http.expectOne((r) => r.url === LIST).flush(codes('WP-000', 'WP-001'));
+    await settle(ctx.fixture);
+    expect(el(ctx.fixture).querySelector('.card-next')).toBeNull();
   });
 });
 
@@ -413,7 +474,7 @@ describe('CardEditorComponent — clone', () => {
     const req = http.expectOne(`${API}/api/v1/collections/wp/cards/WP-001/clone/`);
     expect(req.request.method).toBe('POST');
     req.flush({ ...CARD, id: 9, code: 'WP-009' });
-    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-009']);
+    expect(nav).toHaveBeenCalledWith(['/c', 'wp', 'cards', 'WP-009'], KEEP);
   });
 });
 

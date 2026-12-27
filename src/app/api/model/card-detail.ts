@@ -10,6 +10,7 @@
 import { AnswerOut } from './answer-out';
 import { StatusBrief } from './status-brief';
 import { Marker } from './marker';
+import { IllustrationEnum } from './illustration-enum';
 import { CardCheck } from './card-check';
 
 
@@ -27,9 +28,11 @@ export interface CardDetail {
     readonly languages_complete: { [key: string]: boolean; };
     readonly correct_answers: number;
     readonly check: string | null;
+    readonly illustration: IllustrationEnum;
+    decor: number | null;
+    readonly thumb_url: string | null;
     updated_at: string;
     image_prompt: string;
-    decor: number | null;
     markers: Array<Marker>;
     readonly last_check: CardCheck | null;
     readonly translations: { [key: string]: { [key: string]: string; }; };
@@ -40,4 +43,6 @@ export interface CardDetail {
     created_by?: string | null;
     updated_by?: string | null;
 }
+
+
 

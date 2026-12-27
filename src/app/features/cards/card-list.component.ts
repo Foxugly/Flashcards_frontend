@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal, viewChild } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -14,14 +14,16 @@ import { RatingModule } from '@openng/optimus-ui/rating';
 import { SelectModule } from '@openng/optimus-ui/select';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 import { TableModule } from '@openng/optimus-ui/table';
-import { Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, map, of, startWith, switchMap } from 'rxjs';
+import { EMPTY, Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, expand, map, of, reduce, skip, startWith, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { CardListItem, CheckRun, CollectionsService } from '../../api';
+import { CardListItem, CheckRun, CollectionsService, IllustrationEnum } from '../../api';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { CollectionContext } from '../../core/api/collection-context';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { LangBadgesComponent, StatusTagComponent } from '../../shared/cards/card-badges';
+import { CardBatchComponent } from './card-batch.component';
+import { CardSelectionComponent, SelectedCard } from './card-selection.component';
 import { CardFilters, filtersFromQuery, filtersToQuery, filtersToRequest } from './card-filters';
 
 type ListState =
@@ -30,6 +32,7 @@ type ListState =
   | { kind: 'ok'; count: number; items: CardListItem[] };
 
 const PAGE_SIZE = 50;
+const SELECT_PAGE = 200;
 const RUN_POLL_MS = 4000;
 const CHECK_VERDICTS = ['doubt', 'error', 'ok', 'none'] as const;
 
@@ -40,6 +43,7 @@ const CHECK_VERDICTS = ['doubt', 'error', 'ok', 'none'] as const;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     MultiSelectModule, PaginatorModule, RatingModule, SelectModule, SkeletonModule, TableModule, EmptyStateComponent, LangBadgesComponent, StatusTagComponent,
+    CardBatchComponent, CardSelectionComponent,
   ],
   templateUrl: './card-list.component.html',
   styleUrl: './card-list.component.scss',
@@ -99,6 +103,7 @@ export class CardListComponent {
     if (f.missing.length) out.push({ key: 'missing', label: 'cards.missing_translation', value: names(f.missing, this.languageOptions()), reset: { missing: [] } });
     if (f.image.length) out.push({ key: 'image', label: 'cards.image', value: names(f.image, this.imageOptions()), reset: { image: [] } });
     if (f.checks.length) out.push({ key: 'check', label: 'checks.filter', value: names(f.checks, this.checkOptions()), reset: { checks: [] } });
+    if (f.illustrations.length) out.push({ key: 'illustration', label: 'cards.illustration', value: f.illustrations.map((v) => this.i18n.translate('cards.illustration_' + v)).join(', '), reset: { illustrations: [] } });
     if (f.archived) out.push({ key: 'archived', label: 'cards.archived', value: this.i18n.translate('common.yes'), reset: { archived: false } });
     return out;
   });
@@ -146,6 +151,78 @@ export class CardListComponent {
     return CHECK_VERDICTS.map((v) => ({ value: v, label: this.i18n.translate('checks.verdict_' + v) }));
   });
 
+  // --- selection: kept from page to page, dropped when the filters change ------
+  protected readonly selected = signal<ReadonlyMap<string, SelectedCard>>(new Map());
+  protected readonly selection = computed(() => [...this.selected().values()]);
+  protected readonly selecting = signal(false);
+  protected readonly batch = viewChild(CardBatchComponent);
+  private readonly items = computed(() => {
+    const s = this.state();
+    return s.kind === 'ok' ? s.items : [];
+  });
+  protected readonly pageSelected = computed(() => this.items().length > 0 && this.items().every((c) => this.selected().has(c.code)));
+  private readonly criteria = computed(() => JSON.stringify({ ...this.filters(), page: 1 }));
+  private readonly decorNames = signal<ReadonlyMap<number, string>>(new Map());
+
+  protected decorName(id: number | null): string {
+    return id === null ? '' : (this.decorNames().get(id) ?? '');
+  }
+
+  protected pickCards(cards: CardListItem[], on: boolean): void {
+    const next = new Map(this.selected());
+    for (const c of cards) {
+      if (on) next.set(c.code, { code: c.code, status: c.status.key, illustration: c.illustration });
+      else next.delete(c.code);
+    }
+    this.selected.set(next);
+  }
+
+  protected pickPage(on: boolean): void {
+    this.pickCards(this.items(), on);
+  }
+
+  /** Every card of the filtered list, whatever its page. */
+  protected pickAll(): void {
+    const asked = this.criteria();
+    const fetch = (page: number) => this.api.cardsList({ ...filtersToRequest(this.ctx.slug(), this.filters()), page, pageSize: SELECT_PAGE });
+    this.selecting.set(true);
+    let page = 1;
+    fetch(page)
+      .pipe(
+        expand((res) => (res.next ? fetch(++page) : EMPTY)),
+        reduce((all, res) => [...all, ...res.results], [] as CardListItem[]),
+      )
+      .subscribe({
+        next: (cards) => {
+          this.selecting.set(false);
+          if (asked === this.criteria()) this.pickCards(cards, true);
+        },
+        error: (err: unknown) => {
+          this.selecting.set(false);
+          this.runErrorKey.set(apiErrorKey(err));
+        },
+      });
+  }
+
+  protected clearSelection(): void {
+    this.selected.set(new Map());
+  }
+
+  /** Statuses or illustrations changed: what is shown and counted is read again. */
+  protected refresh(): void {
+    this.reload$.next();
+    this.batch()?.load();
+  }
+
+  protected moved(): void {
+    this.clearSelection();
+    this.refresh();
+  }
+
+  protected showIllustrations(states: IllustrationEnum[]): void {
+    this.update({ illustrations: states });
+  }
+
   /** The latest check run of the collection (bulk progress), polled while it runs. */
   protected readonly run = signal<CheckRun | null>(null);
   protected readonly runBusy = signal(false);
@@ -158,6 +235,11 @@ export class CardListComponent {
 
   constructor() {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(() => (this.requested = null));
+    toObservable(this.criteria).pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.clearSelection());
+    this.api.decorsList({ slug: this.ctx.slug() }).pipe(takeUntilDestroyed()).subscribe({
+      next: (decors) => this.decorNames.set(new Map(decors.map((d) => [d.id, d.name]))),
+      error: () => undefined, // the list is readable without them
+    });
     this.search$
       .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed())
       .subscribe((q) => this.update({ q }));
@@ -247,6 +329,6 @@ export class CardListComponent {
   }
 
   protected open(item: CardListItem): void {
-    void this.router.navigate(['/c', this.ctx.slug(), 'cards', item.code]);
+    void this.router.navigate(['/c', this.ctx.slug(), 'cards', item.code], { queryParamsHandling: 'preserve' });
   }
 }

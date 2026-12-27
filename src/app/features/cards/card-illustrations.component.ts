@@ -70,7 +70,10 @@ export class CardIllustrationsComponent {
   });
   protected readonly selected = computed(() => {
     const images = this.images();
-    return images.find((r) => r.id === this.selectedId()) ?? images.find((r) => r.in_use) ?? images[0] ?? null;
+    const used = images.find((r) => r.in_use);
+    // The deck's own drawing gives way to an image that waits for a choice.
+    const waiting = !used || used.origin === 'deck' ? images.find((r) => r.origin === 'generated' || r.origin === 'retouched') : undefined;
+    return images.find((r) => r.id === this.selectedId()) ?? waiting ?? used ?? images[0] ?? null;
   });
   protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy() || this.checking());
   /** Read by the editor: no second image meanwhile. */

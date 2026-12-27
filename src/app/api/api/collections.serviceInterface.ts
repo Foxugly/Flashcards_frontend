@@ -12,6 +12,9 @@ import { HttpHeaders }                                       from '@angular/comm
 import { Observable }                                        from 'rxjs';
 
 import { AssistOut } from '../model/models';
+import { BatchRequest } from '../model/models';
+import { BulkTransitionRequest } from '../model/models';
+import { BulkTransitionResponse } from '../model/models';
 import { CardDetail } from '../model/models';
 import { CardImageOut } from '../model/models';
 import { CardIn } from '../model/models';
@@ -27,6 +30,7 @@ import { DecorView } from '../model/models';
 import { DocumentDetail } from '../model/models';
 import { DocumentOut } from '../model/models';
 import { EmailIn } from '../model/models';
+import { Illustrations } from '../model/models';
 import { Landmarks } from '../model/models';
 import { MemberOut } from '../model/models';
 import { PaginatedCardListItemList } from '../model/models';
@@ -132,6 +136,7 @@ export interface CardsListRequestParams {
     category?: Array<string>;
     check?: Array<string>;
     hasImage?: Array<boolean>;
+    illustration?: Array<'done' | 'review' | 'todo'>;
     level?: Array<number>;
     missingLanguage?: Array<string>;
     page?: number;
@@ -166,6 +171,11 @@ export interface CardsTransitionRequestParams {
     code: string;
     slug: string;
     transitionRequest: TransitionRequest;
+}
+
+export interface CardsTransitionManyRequestParams {
+    slug: string;
+    bulkTransitionRequest: BulkTransitionRequest;
 }
 
 export interface CardsTranslateRequestParams {
@@ -333,6 +343,19 @@ export interface DocumentsUpdateRequestParams {
     docId: number;
     slug: string;
     patchedDocumentPatch?: PatchedDocumentPatch;
+}
+
+export interface IllustrationsOverviewRequestParams {
+    slug: string;
+}
+
+export interface IllustrationsStartRequestParams {
+    slug: string;
+    batchRequest: BatchRequest;
+}
+
+export interface IllustrationsStopRequestParams {
+    slug: string;
 }
 
 export interface MembersCreateRequestParams {
@@ -563,6 +586,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsTransition(requestParameters: CardsTransitionRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
+
+    /**
+     * 
+     * Moves each card that may go to this status; says why for the others.
+     * @endpoint post /api/v1/collections/{slug}/bulk/transition/
+* @param requestParameters
+     */
+    cardsTransitionMany(requestParameters: CardsTransitionManyRequestParams, extraHttpRequestParams?: any): Observable<BulkTransitionResponse>;
 
     /**
      * 
@@ -826,6 +857,30 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     documentsUpdate(requestParameters: DocumentsUpdateRequestParams, extraHttpRequestParams?: any): Observable<DocumentDetail>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint get /api/v1/collections/{slug}/illustrations/
+* @param requestParameters
+     */
+    illustrationsOverview(requestParameters: IllustrationsOverviewRequestParams, extraHttpRequestParams?: any): Observable<Illustrations>;
+
+    /**
+     * 
+     * Owner: draws the saved scene of each card in the background. A scene that contradicts its context is held. No card changes its image.
+     * @endpoint post /api/v1/collections/{slug}/illustrations/
+* @param requestParameters
+     */
+    illustrationsStart(requestParameters: IllustrationsStartRequestParams, extraHttpRequestParams?: any): Observable<Illustrations>;
+
+    /**
+     * 
+     * Owner: the images being drawn are finished, no other is started.
+     * @endpoint post /api/v1/collections/{slug}/illustrations/stop/
+* @param requestParameters
+     */
+    illustrationsStop(requestParameters: IllustrationsStopRequestParams, extraHttpRequestParams?: any): Observable<Illustrations>;
 
     /**
      * 

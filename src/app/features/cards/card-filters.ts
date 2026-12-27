@@ -1,6 +1,6 @@
 import { ParamMap, Params } from '@angular/router';
 
-import { CardsListRequestParams } from '../../api';
+import { CardsListRequestParams, IllustrationEnum } from '../../api';
 
 /** A category id, or `'none'` for the cards without a category. */
 export type CategoryFilter = number | 'none';
@@ -19,10 +19,14 @@ export interface CardFilters {
   image: boolean[];
   /** Latest reference check: ok, doubt, error or none (never checked). */
   checks: string[];
+  /** Where the illustration stands: todo, review (an image to choose), done. */
+  illustrations: IllustrationEnum[];
   archived: boolean;
   q: string;
   page: number;
 }
+
+export const ILLUSTRATIONS: readonly IllustrationEnum[] = [IllustrationEnum.Todo, IllustrationEnum.Review, IllustrationEnum.Done];
 
 const INT = /^\d+$/;
 const int = (v: string | null): number | null => (v !== null && INT.test(v) ? Number(v) : null);
@@ -47,6 +51,7 @@ export function filtersFromQuery(q: ParamMap): CardFilters {
     missing: all(q, 'missing'),
     image: bools(all(q, 'image')),
     checks: all(q, 'check'),
+    illustrations: ILLUSTRATIONS.filter((v) => q.getAll('illustration').includes(v)),
     archived: q.get('archived') === 'true',
     q: q.get('q') ?? '',
     page: Math.max(1, int(q.get('page')) ?? 1),
@@ -65,6 +70,7 @@ export function filtersToQuery(f: CardFilters): Params {
   put('missing', f.missing);
   put('image', f.image);
   put('check', f.checks);
+  put('illustration', f.illustrations);
   if (f.archived) out['archived'] = 'true';
   if (f.q) out['q'] = f.q;
   if (f.page > 1) out['page'] = String(f.page);
@@ -80,6 +86,7 @@ export function filtersToRequest(slug: string, f: CardFilters): CardsListRequest
   if (f.missing.length) req.missingLanguage = f.missing;
   if (f.image.length) req.hasImage = f.image;
   if (f.checks.length) req.check = f.checks;
+  if (f.illustrations.length) req.illustration = f.illustrations;
   if (f.archived) req.archived = true;
   if (f.q) req.q = f.q;
   return req;
