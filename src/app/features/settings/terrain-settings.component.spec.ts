@@ -308,7 +308,9 @@ describe('TerrainSettingsComponent', () => {
     const { fixture, saved } = setup(FREE);
     click(fixture, '[data-item=objects0]');
     set(fixture, '#tr-x', '3');
+    expect(fixture.componentInstance.unsaved()).toBe(true);
     click(fixture, '.tr-cancel button');
+    expect(fixture.componentInstance.unsaved()).toBe(false);
     expect(disabled(fixture, '.tr-ok button')).toBe(true);
     click(fixture, '.tr-undo button');
     click(fixture, '.tr-ok button');

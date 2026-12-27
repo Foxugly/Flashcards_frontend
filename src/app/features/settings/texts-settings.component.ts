@@ -89,6 +89,10 @@ export class TextsSettingsComponent extends SettingsTab {
     return (this.drafts()[key] ?? saved) !== saved;
   }
 
+  override unsaved(): boolean {
+    return (this.ctx.collection()?.ai_texts ?? []).some((t) => this.isDirty(t.key, t.text));
+  }
+
   protected write(key: string, text: string): void {
     this.drafts.update((d) => ({ ...d, [key]: text }));
   }

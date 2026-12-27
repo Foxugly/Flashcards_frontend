@@ -98,6 +98,13 @@ export class ShapesSettingsComponent extends SettingsTab {
   /** The elements and the cards that keep a shape from being deleted. */
   protected readonly usedBy = computed(() => (this.errorKey() === 'errors.shape_in_use' ? this.errorDetail().replace(/^[^:]*: /, '') : ''));
 
+  override unsaved(): boolean {
+    const d = this.draft();
+    if (!d) return false;
+    const old = this.shapes().find((s) => s.key === d.key);
+    return old ? JSON.stringify([d.name, d.level, d.size, d.parts]) !== JSON.stringify([old.name, old.level, old.size, old.parts]) : !!d.name.trim() || d.parts.length > 0;
+  }
+
   protected level(shape: MarkerShape): MarkerLevel {
     return levelOf(this.levels(), shape);
   }

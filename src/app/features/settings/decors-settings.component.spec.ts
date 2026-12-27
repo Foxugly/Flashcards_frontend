@@ -63,7 +63,9 @@ describe('DecorsSettingsComponent', () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     press(fixture, '.decor-copy');
     expect(writeText).toHaveBeenCalledWith('Le banc.');
+    expect(fixture.componentInstance.unsaved()).toBe(false);
     press(fixture, '.decor-clean');
+    expect(fixture.componentInstance.unsaved()).toBe(true);
     await Promise.resolve();
     expect(prompt(fixture).value).toBe('');
     expect(btn(fixture, '.decor-save').disabled).toBe(false);

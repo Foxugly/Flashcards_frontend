@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Directive, inject, signal } from '@angular/core';
+import { DestroyRef, Directive, inject, signal } from '@angular/core';
 import { TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { Observable } from 'rxjs';
@@ -8,6 +8,7 @@ import { CollectionsService } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { AVAILABLE_LANGUAGES } from '../../core/i18n/available-languages';
 import { apiErrorKey } from '../../shared/cards/api-errors';
+import { UnsavedSettings } from './unsaved-settings';
 
 /** Shared plumbing of the settings tabs: one call at a time, errors as messages. */
 @Directive()
@@ -24,6 +25,15 @@ export abstract class SettingsTab {
 
   /** The server's own words: names and codes only, shown after the message. */
   protected readonly errorDetail = signal('');
+
+  constructor() {
+    inject(DestroyRef).onDestroy(inject(UnsavedSettings).add(() => this.unsaved()));
+  }
+
+  /** Something was typed or moved here, and leaving would lose it. */
+  unsaved(): boolean {
+    return false;
+  }
 
   protected run<T>(call: Observable<T>, done?: (value: T) => void, reload = true): void {
     this.busy.set(true);

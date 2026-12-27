@@ -97,6 +97,10 @@ export class DecorsSettingsComponent extends SettingsTab {
     });
   }
 
+  override unsaved(): boolean {
+    return this.dirty();
+  }
+
   protected open(d: DecorOut): void {
     if (d.id === this.openId()) return;
     if (this.dirty()) this.ask('decors.leave_confirm', () => this.show(d));

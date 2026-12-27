@@ -1,9 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { MessageModule } from '@openng/optimus-ui/message';
-import { TabsModule } from '@openng/optimus-ui/tabs';
+import { ConfirmationService } from '@openng/optimus-ui/api';
+import { Tabs, TabsModule } from '@openng/optimus-ui/tabs';
 import { map } from 'rxjs';
 
 import { CollectionContext } from '../../core/api/collection-context';
@@ -19,17 +20,29 @@ import { StatusesSettingsComponent } from './statuses-settings.component';
 import { TerrainSettingsComponent } from './terrain-settings.component';
 import { TextsSettingsComponent } from './texts-settings.component';
 import { TransitionsSettingsComponent } from './transitions-settings.component';
+import { UnsavedSettings } from './unsaved-settings';
 
-export const SETTINGS_TABS = ['options', 'categories', 'workflow', 'members', 'documents', 'decors', 'terrain', 'elements', 'texts'] as const;
+const PAGES = ['options', 'categories', 'workflow', 'members', 'documents'] as const;
+/** What the illustrations are made of, in the order it is used. */
+export const ILLUSTRATIONS = ['terrain', 'decors', 'elements', 'texts'] as const;
+const GROUP = 'illustrations';
+export const SETTINGS_TABS = [...PAGES, ...ILLUSTRATIONS] as const;
 export type SettingsTab = (typeof SETTINGS_TABS)[number];
+type Step = (typeof ILLUSTRATIONS)[number];
+const LAST_KEY = 'flashcards.settings.illustrations';
 
 function asTab(value: string | null): SettingsTab {
   return SETTINGS_TABS.includes(value as SettingsTab) ? (value as SettingsTab) : 'options';
 }
 
+function isStep(value: string | null): value is Step {
+  return ILLUSTRATIONS.includes(value as Step);
+}
+
 /**
- * `/c/:slug/settings`: the collection screen for its owner (spec §11), nine
- * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Décors, Terrain, Éléments, Consignes. The active tab lives in
+ * `/c/:slug/settings`: the collection screen for its owner (spec §11), six
+ * Optimus tabs — Options, Catégories, Statuts et workflow, Membres, Documents de référence, Illustrations — the
+ * last one with its own pages: Terrain, Décors, Éléments, Consignes. The page shown lives in
  * `?tab=` (PushIT model) so it can be linked to and survives a reload.
  */
 @Component({
@@ -44,7 +57,7 @@ function asTab(value: string | null): SettingsTab {
     @if (!ctx.isOwner()) {
       <p-message severity="warn" [text]="'errors.forbidden' | transloco" />
     } @else {
-      <p-tabs [value]="tab()" (valueChange)="select($event)">
+      <p-tabs #bar [value]="group()" (valueChange)="select($event, bar)">
         <p-tablist>
           @for (t of tabs; track t) {
             <p-tab [value]="t">{{ 'settings.tab_' + t | transloco }}</p-tab>
@@ -79,28 +92,26 @@ function asTab(value: string | null): SettingsTab {
               <app-documents-settings />
             }
           </p-tabpanel>
-          <p-tabpanel value="decors">
-            @if (tab() === 'decors') {
-              <app-decors-settings />
-            }
-          </p-tabpanel>
-          <p-tabpanel value="terrain">
-            @if (tab() === 'terrain') {
-              <app-terrain-settings />
-            }
-          </p-tabpanel>
-          <p-tabpanel value="elements">
-            @if (tab() === 'elements') {
-              <app-elements-settings />
-              <h2 class="settings-subtitle">{{ 'shapes.title' | transloco }}</h2>
-              <app-shapes-settings />
-              <h2 class="settings-subtitle">{{ 'levels.title' | transloco }}</h2>
-              <app-levels-settings />
-            }
-          </p-tabpanel>
-          <p-tabpanel value="texts">
-            @if (tab() === 'texts') {
-              <app-texts-settings />
+          <p-tabpanel value="illustrations">
+            @if (step(); as current) {
+              <nav class="settings-steps" [attr.aria-label]="'settings.tab_illustrations' | transloco">
+                @for (s of steps; track s; let last = $last) {
+                  <button type="button" [attr.data-step]="s" [attr.aria-current]="s === current ? 'page' : null" (click)="leaveFor(s)">{{ 'settings.tab_' + s | transloco }}</button>
+                  @if (!last) { <i class="pi pi-angle-right" aria-hidden="true"></i> }
+                }
+              </nav>
+              @switch (current) {
+                @case ('terrain') { <app-terrain-settings /> }
+                @case ('decors') { <app-decors-settings /> }
+                @case ('elements') {
+                  <app-elements-settings />
+                  <h2 class="settings-subtitle">{{ 'shapes.title' | transloco }}</h2>
+                  <app-shapes-settings />
+                  <h2 class="settings-subtitle">{{ 'levels.title' | transloco }}</h2>
+                  <app-levels-settings />
+                }
+                @case ('texts') { <app-texts-settings /> }
+              }
             }
           </p-tabpanel>
         </p-tabpanels>
@@ -108,25 +119,87 @@ function asTab(value: string | null): SettingsTab {
     }
   `,
   styleUrl: './settings.scss',
+  host: { '(window:beforeunload)': 'onBeforeUnload($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SettingsComponent {
   protected readonly ctx = inject(CollectionContext);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  protected readonly tabs = SETTINGS_TABS;
+  private readonly unsaved = inject(UnsavedSettings);
+  private readonly confirmService = inject(ConfirmationService);
+  private readonly i18n = inject(TranslocoService);
+  protected readonly tabs = [...PAGES, GROUP] as const;
+  protected readonly steps = ILLUSTRATIONS;
   private readonly query = toSignal(this.route.queryParamMap.pipe(map((q) => q.get('tab'))), {
     initialValue: this.route.snapshot.queryParamMap.get('tab'),
   });
   protected readonly tab = computed(() => asTab(this.query()));
 
-  protected select(value: string | number | undefined): void {
-    const tab = asTab(String(value ?? ''));
+  protected readonly step = computed(() => {
+    const tab = this.tab();
+    return isStep(tab) ? tab : null;
+  });
+  protected readonly group = computed(() => (this.step() ? GROUP : this.tab()));
+
+  constructor() {
+    effect(() => {
+      const step = this.step();
+      if (step) remember(step);
+    });
+  }
+
+  /** For the guard of the route. */
+  hasUnsavedChanges(): boolean {
+    return this.unsaved.any();
+  }
+
+  protected onBeforeUnload(event: BeforeUnloadEvent): void {
+    if (this.hasUnsavedChanges()) event.preventDefault();
+  }
+
+  /** The bar has already moved: it comes back, and follows the address once one has left. */
+  protected select(value: string | number | undefined, bar: Tabs): void {
+    if (value === this.group()) return;
+    bar.value.set(this.group());
+    this.leaveFor(value === GROUP ? lastStep() : asTab(String(value ?? '')));
+  }
+
+  protected leaveFor(tab: SettingsTab): void {
+    if (tab === this.tab()) return;
+    if (!this.hasUnsavedChanges()) return this.go(tab);
+    this.confirmService.confirm({
+      message: this.i18n.translate('decors.leave_confirm'),
+      acceptLabel: this.i18n.translate('common.confirm'),
+      rejectLabel: this.i18n.translate('common.cancel'),
+      accept: () => this.go(tab),
+    });
+  }
+
+  private go(tab: SettingsTab): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { tab: tab === 'options' ? null : tab },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+}
+
+/** The page of the illustrations that was open last, on this device. */
+function lastStep(): Step {
+  try {
+    const last = localStorage.getItem(LAST_KEY);
+    return isStep(last) ? last : ILLUSTRATIONS[0];
+  } catch {
+    return ILLUSTRATIONS[0];
+  }
+}
+
+function remember(step: Step): void {
+  try {
+    localStorage.setItem(LAST_KEY, step);
+  } catch {
+    // Private browsing: it starts with the first one.
   }
 }
