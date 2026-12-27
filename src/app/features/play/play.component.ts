@@ -7,20 +7,14 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 import { SkeletonModule } from '@openng/optimus-ui/skeleton';
 
-import { PlayCard, PlayOverview, PlayService, PlayStart, PlayVerdict } from '../../api';
+import { PlayOverview, PlayService, PlayStart } from '../../api';
 import { AuthService } from '../../core/auth/auth.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { pickLang } from '../../shared/i18n/pick-lang';
+import { PlayResultComponent, Turn, percent } from './play-result.component';
 import { LocalGame, localGames, localMarks, rememberGame, rememberMarks, rememberPlayed } from './play-memory';
-
-/** One card of the game and what was answered. */
-interface Turn {
-  card: PlayCard;
-  chosen: number | null;
-  verdict: PlayVerdict | null;
-}
 
 const SIZES = [10, 20, null] as const;
 
@@ -28,7 +22,7 @@ const SIZES = [10, 20, null] as const;
 @Component({
   selector: 'app-play',
   standalone: true,
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent, PlayResultComponent],
   templateUrl: './play.component.html',
   styleUrl: './play.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -91,6 +85,10 @@ export class PlayComponent {
   protected readonly answered = computed(() => this.turns().filter((t) => t.verdict));
   protected readonly right = computed(() => this.answered().filter((t) => t.verdict!.correct).length);
   protected readonly mistakes = computed(() => this.answered().filter((t) => !t.verdict!.correct));
+  /** The ticked answers, not validated yet. */
+  protected readonly picked = signal<ReadonlySet<number>>(new Set());
+  protected readonly percent = percent;
+  private readonly verdictBox = viewChild<ElementRef<HTMLElement>>('verdict');
   private readonly nextButton = viewChild('next', { read: ElementRef<HTMLElement> });
 
   constructor() {
@@ -105,7 +103,7 @@ export class PlayComponent {
     effect(() => {
       const button = this.nextButton()?.nativeElement.querySelector('button') as HTMLButtonElement | null | undefined;
       button?.focus({ preventScroll: true });
-      button?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+      this.verdictBox()?.nativeElement.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     });
   }
 
@@ -198,23 +196,34 @@ export class PlayComponent {
         this.gameId.set(deal.id);
         this.withDrafts.set(!!playStart.drafts);
         this.index.set(0);
-        this.turns.set(deal.cards.map((card) => ({ card, chosen: null, verdict: null })));
+        this.turns.set(deal.cards.map((card) => ({ card, chosen: [], verdict: null })));
+        this.picked.set(new Set());
         this.toTop();
       },
       error: (err: unknown) => this.fail(err),
     });
   }
 
-  protected choose(answer: number): void {
+  /** Step 1: tick one or several answers. */
+  protected pick(answer: number): void {
+    if (this.turn()?.verdict || this.busy()) return;
+    const next = new Set(this.picked());
+    if (!next.delete(answer)) next.add(answer);
+    this.picked.set(next);
+  }
+
+  /** Step 2: send them. */
+  protected validate(): void {
     const turn = this.turn();
-    if (!turn || turn.verdict || this.busy()) return;
+    const answers = [...this.picked()];
+    if (!turn || turn.verdict || this.busy() || !answers.length) return;
     const at = this.index();
     this.busy.set(true);
     this.errorKey.set(null);
-    this.api.playAnswer({ slug: this.slug(), playReply: { code: turn.card.code, answer, game: this.gameId() } }).subscribe({
+    this.api.playAnswer({ slug: this.slug(), playReply: { code: turn.card.code, answers, game: this.gameId() } }).subscribe({
       next: (verdict) => {
         this.busy.set(false);
-        this.turns.update((all) => all.map((t, i) => (i === at ? { ...t, chosen: answer, verdict } : t)));
+        this.turns.update((all) => all.map((t, i) => (i === at ? { ...t, chosen: answers, verdict } : t)));
       },
       error: (err: unknown) => this.fail(err),
     });
@@ -222,6 +231,7 @@ export class PlayComponent {
 
   /** The next card, also past one that could not be answered (withdrawn meanwhile). */
   protected goOn(): void {
+    this.picked.set(new Set());
     this.errorKey.set(null);
     this.markError.set(null);
     this.index.update((i) => i + 1);
@@ -245,12 +255,18 @@ export class PlayComponent {
     this.load();
   }
 
-  protected percent(right: number, total: number): number {
-    return total ? Math.round((right / total) * 100) : 0;
+  /** What an answer turned out to be, once validated. */
+  protected outcome(turn: Turn, id: number): 'yours_right' | 'missed' | 'yours' | null {
+    if (!turn.verdict) return null;
+    const mine = turn.chosen.includes(id);
+    if (turn.verdict.right.includes(id)) return mine ? 'yours_right' : 'missed';
+    return mine ? 'yours' : null;
   }
 
-  protected answerText(turn: Turn, id: number): string {
-    return this.text(turn.card.answers.find((a) => a.id === id)?.text);
+  /** Right, partly right (some of the right answers and nothing wrong), or wrong. */
+  protected verdictKey(turn: Turn): string {
+    if (turn.verdict!.correct) return 'cards.preview_right';
+    return turn.chosen.every((id) => turn.verdict!.right.includes(id)) ? 'play.partly' : 'cards.preview_wrong';
   }
 
   protected stars(level: number): number[] {

@@ -863,11 +863,22 @@
     "skip": "Deze kaart overslaan",
     "next": "Volgende",
     "result": "Mijn score bekijken",
-    "score": "Je score",
     "replay_mistakes": "Mijn fouten opnieuw spelen ({{n}})",
     "again": "Nieuw spel",
     "mistakes": "Je fouten",
     "mark": "Markeren",
-    "play_marked": "Mijn gemarkeerde vragen spelen ({{n}})"
+    "play_marked": "Mijn gemarkeerde vragen spelen ({{n}})",
+    "choose_hint": "Vink één of meer antwoorden aan en bevestig.",
+    "validate": "Bevestigen",
+    "yours_right": "Jouw antwoord, juist",
+    "missed": "Dit moest je aanvinken",
+    "yours": "Jouw antwoord, fout",
+    "partly": "Onvolledig: er ontbrak een juist antwoord",
+    "by_category": "Per categorie",
+    "good_ones": "Je juiste antwoorden ({{n}})",
+    "praise_perfect": "Foutloos!",
+    "praise_good": "Heel goed!",
+    "praise_fair": "Niet slecht, ga zo door!",
+    "praise_low": "Nog oefenen: bekijk je fouten."
   }
 }
