@@ -31,7 +31,7 @@ function render(data = DATA) {
 describe('previewOf', () => {
   it('takes the language texts, falling back to the reference language', () => {
     const model = {
-      code: 'WP-01', category: 1, level: 2, image_prompt: '',
+      code: 'WP-01', category: 1, level: 2, image_prompt: '', decor: null, markers: [],
       texts: { fr: { title: 'Q fr', content: '', explanation: 'E fr' }, nl: { title: 'Q nl', content: '', explanation: '' } },
       answers: [{ id: 1, is_correct: true, texts: { fr: { text: 'Oui' }, nl: { text: '' } } }],
     };

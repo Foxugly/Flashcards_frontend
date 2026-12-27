@@ -70,6 +70,18 @@ async function loaded(url?: string, role?: 'owner' | 'moderator') {
   return ctx;
 }
 
+async function settle(fixture: ComponentFixture<unknown>) {
+  fixture.detectChanges();
+  await fixture.whenStable();
+  fixture.detectChanges();
+}
+
+/** Types the scene to illustrate. */
+async function write(fixture: ComponentFixture<unknown>, scene: string) {
+  await settle(fixture);
+  type(fixture, '#card-scene', scene);
+}
+
 function el(fixture: ComponentFixture<unknown>): HTMLElement {
   return fixture.nativeElement as HTMLElement;
 }
@@ -325,45 +337,49 @@ describe('CardEditorComponent', () => {
   });
 });
 
-describe('CardEditorComponent — illustration prompt', () => {
-  it('opens the prompt from the AI button, copies it and saves only the scene', async () => {
+describe('CardEditorComponent — the drawing', () => {
+  it('« Générer » saves only the scene: an edit in progress stays', async () => {
     const { fixture, http } = await loaded();
-    expect(el(fixture).querySelector('#card-image-prompt')).toBeNull();
-    type(fixture, '#card-title-fr', 'Faute modifiée'); // an edit in progress must survive
-    button(fixture, '.open-image-prompt').click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
-    area.value = 'Un arbitre lève le bras.';
-    area.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    const write = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
-    (document.querySelector('.copy-image-prompt button') as HTMLButtonElement).click();
-    expect(write.mock.calls[0][0]).toContain('Un arbitre lève le bras.');
-    (document.querySelector('.save-image-prompt button') as HTMLButtonElement).click();
+    type(fixture, '#card-title-fr', 'Faute modifiée');
+    await write(fixture, 'Un arbitre lève le bras.');
+    const copied = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copied }, configurable: true });
+    button(fixture, '.copy-image-prompt').click();
+    expect(copied.mock.calls[0][0]).toContain('Un arbitre lève le bras.');
+    button(fixture, '.illus-generate').click();
     const req = http.expectOne(CARD_URL);
     expect(req.request.method).toBe('PATCH');
     expect(req.request.body).toEqual({ image_prompt: 'Un arbitre lève le bras.' });
     req.flush({ ...CARD, image_prompt: 'Un arbitre lève le bras.' });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    await settle(fixture);
     expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Faute modifiée');
+    expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('Un arbitre lève le bras.');
   });
 
-  it('cancel closes without saving', async () => {
-    const { fixture, http } = await loaded();
-    button(fixture, '.open-image-prompt').click();
+  it('the main « Enregistrer » saves the scene with the rest, and draws nothing', async () => {
+    const { fixture, editor, http } = await loaded();
+    type(fixture, '#card-title-fr', 'Faute modifiée');
+    await write(fixture, 'Une scène.');
+    expect(editor().hasUnsavedChanges()).toBe(true);
+    button(fixture, '.card-save').click();
+    const req = http.expectOne(CARD_URL);
+    expect(req.request.body).toEqual({ image_prompt: 'Une scène.', translations: { fr: { title: 'Faute modifiée' } } });
+    req.flush({ ...CARD, image_prompt: 'Une scène.' });
+    await settle(fixture);
+    expect(editor().hasUnsavedChanges()).toBe(false);
+    http.expectNone((r) => r.url.includes('/image-scene/') || r.url.endsWith('/generate/'));
+  });
+
+  it('folds the steps, and remembers it', async () => {
+    localStorage.removeItem('flashcards.editor.illustration.folded');
+    const { fixture } = await loaded();
+    const steps = () => el(fixture).querySelector('#card-illustration') as HTMLElement;
+    expect(steps().hidden).toBe(false);
+    (el(fixture).querySelector('.card-image__fold') as HTMLButtonElement).click();
     fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    (document.querySelector('.cancel-image-prompt button') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(document.querySelector('.image-prompt-draft')).toBeNull();
-    http.expectNone(CARD_URL);
+    expect(steps().hidden).toBe(true);
+    expect(localStorage.getItem('flashcards.editor.illustration.folded')).toBe('1');
+    localStorage.removeItem('flashcards.editor.illustration.folded');
   });
 });
 
@@ -416,163 +432,165 @@ describe('CardEditorComponent — illustrations', () => {
       fixture.detectChanges();
       type(fixture, '#card-title-fr', 'En cours de saisie');
       vi.advanceTimersByTime(3000);
-      http.expectOne(IMAGES).flush([image({})]);
+      http.expectOne(IMAGES).flush([image({}), image({ id: 2 })]);
       fixture.detectChanges();
       expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('En cours de saisie');
-      expect(el(fixture).querySelectorAll('button.illus-thumb').length).toBe(1);
-      expect(button(fixture, '.illus-use').disabled).toBe(true); // unsaved edits
+      expect(el(fixture).querySelectorAll('button.illus-thumb').length).toBe(2);
+      expect(button(fixture, '.illus-use').disabled).toBe(false); // it touches no text
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it('an adapted scene opens in the dialog; « save and generate » saves, then generates', async () => {
+  const DECORS = `${API}/api/v1/collections/wp/decors/`;
+  const VIEW = { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 };
+  const decor = (over: Record<string, unknown> = {}) => ({
+    id: 5, name: 'Banc', prompt: 'Le banc.', view: null, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [], ...over,
+  });
+
+  it('a scene rewritten by Claude lands in the draft; « Générer » saves it, checks it, draws it', async () => {
     const { fixture, http } = await loaded();
     http.expectOne(IMAGES).flush([]);
     fixture.detectChanges();
-    type(fixture, '.illus-instruction', 'Plus loin');
-    button(fixture, '.illus-adapt').click();
+    button(fixture, '.sc-ask-open').click();
+    await settle(fixture);
+    type(fixture, '.sc-instruction', 'Plus loin');
+    button(fixture, '.sc-adapt').click();
     http.expectOne(`${CARD_URL}image-scene/adapt/`).flush({ scene: 'Scène adaptée' });
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect((document.querySelector('.image-prompt-draft') as HTMLTextAreaElement).value).toBe('Scène adaptée');
-    (document.querySelector('.save-generate-image-prompt button') as HTMLButtonElement).click();
+    await settle(fixture);
+    expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('Scène adaptée');
+    http.expectNone(CARD_URL); // nothing saved yet
+    button(fixture, '.illus-generate').click();
     const req = http.expectOne(CARD_URL);
     expect(req.request.body).toEqual({ image_prompt: 'Scène adaptée' });
     http.expectNone(`${IMAGES}generate/`);
     req.flush({ ...CARD, image_prompt: 'Scène adaptée' });
-    fixture.detectChanges();
-    await fixture.whenStable();
+    await settle(fixture);
     const check = http.expectOne(`${CARD_URL}image-scene/check/`);
     expect(check.request.body).toEqual({ scene: 'Scène adaptée', decor: null }); // the scene just saved
     check.flush({ problems: [], scene: 'Scène adaptée' });
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    await settle(fixture);
     expect(el(fixture).querySelector('.illus-running')).not.toBeNull();
+    expect(button(fixture, '.illus-generate').disabled).toBe(true);
   });
 
-  it('a contradiction opens the dialog; the correction and a decor are saved, then drawn', async () => {
+  it('a contradiction is shown above the scene; its correction and a decor are saved, then drawn', async () => {
     const { fixture, http } = await loaded();
-    const refresh = async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-    };
-    const press = (cls: string) => (document.querySelector(`${cls} button`) as HTMLButtonElement).click();
     http.expectOne(IMAGES).flush([]);
-    button(fixture, '.open-image-prompt').click();
-    http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([
-      { id: 5, name: 'Banc', prompt: 'Le banc.', view: null, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [] },
-    ]);
-    await refresh();
-    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
-    area.value = 'Table au loin.';
-    area.dispatchEvent(new Event('input'));
-    const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
-    editor.decorDraft = 5;
-    await refresh();
-    press('.save-generate-image-prompt');
+    http.expectOne(DECORS).flush([decor()]);
+    await settle(fixture);
+    (el(fixture).querySelector('[data-decor="5"]') as HTMLButtonElement).click();
+    await write(fixture, 'Table au loin.');
+    button(fixture, '.illus-generate').click();
     const saved = http.expectOne(CARD_URL);
     expect(saved.request.body).toEqual({ image_prompt: 'Table au loin.', decor: 5 });
     saved.flush({ ...CARD, image_prompt: 'Table au loin.', decor: 5 });
-    await refresh();
+    await settle(fixture);
     const check = http.expectOne(`${CARD_URL}image-scene/check/`);
     expect(check.request.body).toEqual({ scene: 'Table au loin.', decor: 5 });
     check.flush({ problems: ['La table est au premier plan.'], scene: 'Table devant.' });
-    await refresh();
+    await settle(fixture);
     http.expectNone(`${IMAGES}generate/`);
-    expect(document.querySelector('.scene-conflict')!.textContent).toContain('La table est au premier plan.');
-    press('.take-correction');
-    await refresh();
-    press('.save-generate-image-prompt');
+    expect(el(fixture).querySelector('.scene-conflict')!.textContent).toContain('La table est au premier plan.');
+    button(fixture, '.take-correction').click();
+    await settle(fixture);
+    button(fixture, '.illus-generate').click();
     const again = http.expectOne(CARD_URL);
     expect(again.request.body).toEqual({ image_prompt: 'Table devant.' });
     again.flush({ ...CARD, image_prompt: 'Table devant.', decor: 5 });
-    await refresh();
+    await settle(fixture);
     http.expectNone(`${CARD_URL}image-scene/check/`); // its own correction is not judged again
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
+    await settle(fixture);
+    expect(el(fixture).querySelector('.scene-conflict')).toBeNull();
+  });
+
+  it('a scene written after a contradiction is judged again, even saved by the main button', async () => {
+    const { fixture, http } = await loaded();
+    http.expectOne(IMAGES).flush([]);
+    await write(fixture, 'Un.');
+    button(fixture, '.illus-generate').click();
+    http.expectOne(CARD_URL).flush({ ...CARD, image_prompt: 'Un.' });
+    await settle(fixture);
+    http.expectOne(`${CARD_URL}image-scene/check/`).flush({ problems: ['Non.'], scene: 'Deux.' });
+    await settle(fixture);
+    await write(fixture, 'Trois.');
+    button(fixture, '.card-save').click();
+    http.expectOne(CARD_URL).flush({ ...CARD, image_prompt: 'Trois.' });
+    await settle(fixture);
+    button(fixture, '.illus-generate').click();
+    http.expectOne(`${CARD_URL}image-scene/check/`);
   });
 
   it('markers placed on the decor are saved, then drawn without a scene', async () => {
     const { fixture, http } = await loaded();
-    const refresh = async () => {
-      fixture.detectChanges();
-      await fixture.whenStable();
-      fixture.detectChanges();
-    };
     http.expectOne(IMAGES).flush([]);
-    const editor = fixture.debugElement.query((d) => d.componentInstance instanceof CardEditorComponent).componentInstance as { decorDraft: number };
     TestBed.inject(CollectionContext).collection.update((c) => ({ ...c!, marker_elements: [{ name: 'Joueur', kind: 'water', size: 0.38, text: '' }], marker_shapes: SHAPES }));
-    button(fixture, '.open-image-prompt').click();
-    const view = { x: 9.5, y: 7.2, z: 3, target_x: 0, target_y: 12.6, target_z: -0.2, zoom: 0.65 };
-    http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([
-      { id: 5, name: 'But', prompt: '', view, image_view: view, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [] },
-    ]);
-    editor.decorDraft = 5;
-    await refresh();
-    const generate = () => document.querySelector('.save-generate-image-prompt button') as HTMLButtonElement;
-    expect(generate().disabled).toBe(true);
-    (document.querySelector('.mk-add[data-kind="water"]') as HTMLButtonElement).click();
-    await refresh();
-    generate().click();
+    http.expectOne(DECORS).flush([decor({ view: VIEW, image_view: VIEW })]);
+    await settle(fixture);
+    expect(el(fixture).querySelector('.mk-stage')).toBeNull();
+    (el(fixture).querySelector('[data-decor="5"]') as HTMLButtonElement).click();
+    await settle(fixture);
+    expect(button(fixture, '.illus-generate').disabled).toBe(true);
+    (el(fixture).querySelector('.mk-add[data-kind="water"]') as HTMLButtonElement).click();
+    await settle(fixture);
+    button(fixture, '.illus-generate').click();
     const saved = http.expectOne(CARD_URL);
     const { markers } = saved.request.body as { markers: unknown[] };
-    expect(saved.request.body).toEqual({ image_prompt: '', decor: 5, markers });
+    expect(saved.request.body).toEqual({ decor: 5, markers });
     expect(markers).toMatchObject([{ ref: 'A', kind: 'water', text: '' }]);
     saved.flush({ ...CARD, decor: 5, markers });
-    await refresh();
+    await settle(fixture);
     http.expectNone(`${CARD_URL}image-scene/check/`); // no scene to read
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
   });
 
-  it('a scene adapted for the previous card never opens on the next one', async () => {
+  it('a scene rewritten for the previous card never lands on the next one', async () => {
     const { fixture, harness, http } = await loaded();
     http.expectOne(IMAGES).flush([]);
     fixture.detectChanges();
-    type(fixture, '.illus-instruction', 'Plus loin');
-    button(fixture, '.illus-adapt').click();
+    button(fixture, '.sc-ask-open').click();
+    await settle(fixture);
+    type(fixture, '.sc-instruction', 'Plus loin');
+    button(fixture, '.sc-adapt').click();
     const late = http.expectOne(`${CARD_URL}image-scene/adapt/`);
-    fixture.detectChanges();
-    expect(button(fixture, '.open-image-prompt').disabled).toBe(true); // its draft would be replaced
     await harness.navigateByUrl('/c/wp/cards/WP-002');
     fixture.detectChanges();
-    if (!late.cancelled) late.flush({ scene: 'Scène de WP-001' }); // WP-002 is still loading
-    http.expectOne(CARD_URL.replace('WP-001', 'WP-002')).flush({ ...CARD, code: 'WP-002' });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    http.expectOne(CARD_URL.replace('WP-001', 'WP-002')).flush({ ...CARD, code: 'WP-002', image_prompt: 'La sienne' });
+    await settle(fixture);
+    if (!late.cancelled) late.flush({ scene: 'Scène de WP-001' });
+    await settle(fixture);
+    expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('La sienne');
   });
 
-  it('changing card closes the scene dialog, and a late save generates nothing', async () => {
+  it('a save that ends on another card generates nothing', async () => {
     const { fixture, harness, http } = await loaded();
     http.expectOne(IMAGES).flush([]);
-    button(fixture, '.open-image-prompt').click();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    const area = document.querySelector('.image-prompt-draft') as HTMLTextAreaElement;
-    area.value = 'Scène de WP-001';
-    area.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
-    (document.querySelector('.save-generate-image-prompt button') as HTMLButtonElement).click();
+    await write(fixture, 'Scène de WP-001');
+    button(fixture, '.illus-generate').click();
     const save = http.expectOne(CARD_URL);
     await harness.navigateByUrl('/c/wp/cards/WP-002');
     fixture.detectChanges();
     http.expectOne(CARD_URL.replace('WP-001', 'WP-002')).flush({ ...CARD, code: 'WP-002', image_prompt: 'La sienne' });
     save.flush({ ...CARD, image_prompt: 'Scène de WP-001' });
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(document.querySelector('.image-prompt-draft')).toBeNull();
+    await settle(fixture);
+    expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('La sienne');
     http.expectNone((r) => r.url.endsWith('/images/generate/'));
     http.expectOne(IMAGES.replace('WP-001', 'WP-002'));
   });
 
+  it('decors that cannot be loaded are said, and the saved one is kept', async () => {
+    const { fixture, editor, http } = await loaded();
+    http.expectOne(DECORS).flush({}, { status: 500, statusText: 'x' });
+    await settle(fixture);
+    expect(el(fixture).querySelector('.sc-failed')).not.toBeNull();
+    expect(editor().hasUnsavedChanges()).toBe(false);
+  });
+
   it('what is typed while « use » is in flight stays', async () => {
     const { fixture, http } = await loaded();
-    http.expectOne(IMAGES).flush([image({})]);
+    http.expectOne(IMAGES).flush([image({}), image({ id: 2 })]);
     fixture.detectChanges();
     (el(fixture).querySelector('button.illus-thumb') as HTMLButtonElement).click();
     fixture.detectChanges();

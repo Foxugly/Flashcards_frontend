@@ -99,8 +99,15 @@ a:hover {
 .card-image__row { display: flex; align-items: flex-start; gap: .5rem; }
 .card-image__row img { flex: 0 1 24rem; min-width: 0; }
 
-.image-prompt-dialog { display: grid; gap: .25rem; }
-.image-prompt-dialog textarea { width: 100%; }
-.image-prompt-dialog__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .75rem; }
-.image-prompt-dialog__spacer { flex: 1; }
+.card-image { border: 1px solid var(--p-content-border-color); border-radius: .5rem; min-width: 0; }
+.card-image__fold { display: flex; align-items: center; gap: .5rem; width: 100%; padding: .75rem; font: inherit; font-weight: 600; text-align: left; color: inherit; background: none; border: 0; cursor: pointer; img { height: 3rem; margin-left: auto; border-radius: .25rem; } }
+.card-image__fold:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.card-image__steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; padding: 0 .75rem 1rem; }
+.card-image__steps[hidden] { display: none; }
+.card-image__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
 .card-pager { margin-top: 1rem; }
+
+/* Numbered steps of an illustration (shared by the scene and the images). */
+.step { display: grid; grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+.step-title { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1rem; font-weight: 600; }
+.step-number { display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: .85rem; color: var(--p-primary-contrast-color); background: var(--p-primary-color); }

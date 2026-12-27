@@ -19,7 +19,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
 
-import { CardDetail, CollectionsService, DecorOut, Marker, SceneCheckResponse } from '../../api';
+import { CardDetail, CollectionsService, DecorOut, SceneCheckResponse } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
@@ -27,10 +27,11 @@ import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
 import { CardIllustrationsComponent } from './card-illustrations.component';
-import { DecorMarkersComponent } from './decor-markers.component';
-import { CardModel, cardPatch, cloneModel, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
+import { CardSceneComponent } from './card-scene.component';
+import { CardModel, Drawing, cardPatch, cloneModel, drawingOf, drawingPatch, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
+const FOLD_KEY = 'flashcards.editor.illustration.folded';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const CHECK_POLL_MS = 3000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
@@ -54,7 +55,7 @@ const SIBLINGS_PAGE = 200;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, DecorMarkersComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
+    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, CardSceneComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -84,13 +85,10 @@ export class CardEditorComponent {
   protected readonly statusMenuOpen = signal(false);
   /** A Claude translation is on its way (the form stays editable). */
   protected readonly translating = signal(false);
-  /** The illustration prompt dialog; its draft is saved on its own. */
-  protected readonly promptOpen = signal(false);
-  protected promptDraft = '';
-  protected decorDraft: number | null = null;
-  /** Who is where on the decor. */
-  protected readonly markersDraft = signal<Marker[]>([]);
   protected readonly decors = signal<DecorOut[]>([]);
+  protected readonly decorsFailed = signal(false);
+  /** The illustration's steps are folded; remembered per browser, from card to card. */
+  protected readonly folded = signal(readFlag(FOLD_KEY));
   /** Claude's objections to the scene, and its correction. */
   protected readonly conflict = signal<SceneCheckResponse | null>(null);
   protected readonly gallery = viewChild(CardIllustrationsComponent);
@@ -105,7 +103,7 @@ export class CardEditorComponent {
   /** Demo modal (eye button). */
   protected readonly previewOpen = signal(false);
   /** Live card on the right, re-rendered on every edit; remembered per browser. */
-  protected readonly live = signal(readLive());
+  protected readonly live = signal(readFlag(LIVE_KEY));
   /** Bumped on every edit so OnPush views and computeds re-read the model. */
   private readonly revision = signal(0);
 
@@ -143,7 +141,11 @@ export class CardEditorComponent {
     });
     effect(() => {
       const slug = this.ctx.slug();
-      if (slug) untracked(() => this.loadSiblings(slug));
+      if (!slug) return;
+      untracked(() => {
+        this.loadSiblings(slug);
+        this.loadDecors(slug);
+      });
     });
     effect(() => {
       const code = this.code();
@@ -152,7 +154,7 @@ export class CardEditorComponent {
       // Only the code and the languages drive a (re)load: the rest is untracked.
       untracked(() => {
         if (!this.lang()) this.lang.set(langs[0]);
-        this.promptOpen.set(false); // its draft belongs to the card we leave
+        this.conflict.set(null); // it was about the card we leave
         if (code) this.load(code);
         else this.reset(emptyModel(langs));
       });
@@ -172,11 +174,12 @@ export class CardEditorComponent {
   protected toggleLive(): void {
     const on = !this.live();
     this.live.set(on);
-    try {
-      localStorage.setItem(LIVE_KEY, on ? '1' : '0');
-    } catch {
-      /* storage unavailable: the choice lasts for this page only */
-    }
+    writeFlag(LIVE_KEY, on);
+  }
+
+  protected toggleFold(): void {
+    this.folded.update((folded) => !folded);
+    writeFlag(FOLD_KEY, this.folded());
   }
 
   /** Rating change; clicking the current star would clear it: the level stays (minimum 1). */
@@ -189,59 +192,30 @@ export class CardEditorComponent {
     this.touched();
   }
 
-  protected openImagePrompt(): void {
-    this.openPrompt(this.model.image_prompt);
-  }
-
-  private openPrompt(scene: string, conflict: SceneCheckResponse | null = null): void {
-    this.promptDraft = scene;
-    this.decorDraft = this.card()?.decor ?? null;
-    this.markersDraft.set(this.card()?.markers ?? []);
-    this.conflict.set(conflict);
-    this.promptOpen.set(true);
-    this.api.decorsList({ slug: this.ctx.slug() }).subscribe({
-      next: (decors) => this.decors.set(decors),
-      error: () => this.decors.set([]),
+  private loadDecors(slug: string): void {
+    this.api.decorsList({ slug }).subscribe({
+      next: (decors) => {
+        this.decors.set(decors);
+        this.decorsFailed.set(false);
+      },
+      error: () => this.decorsFailed.set(true),
     });
   }
 
-  /** The saved scene contradicts its context: shown in the dialog, with the correction. */
-  protected openConflict(conflict: SceneCheckResponse, code: string): void {
-    if (code === this.code()) this.openPrompt(this.card()?.image_prompt ?? '', conflict);
+  /** An edit of the decor, the markers or the scene. */
+  protected draw(change: Partial<Drawing>): void {
+    Object.assign(this.model, change);
+    this.touched();
   }
 
-  protected takeCorrection(): void {
-    this.promptDraft = this.conflict()!.scene;
+  /** The step of the markers is on screen. */
+  protected hasDecor(): boolean {
+    return this.decors().some((d) => d.id === this.model.decor);
   }
 
-  protected decorOptions(): { value: number; label: string }[] {
-    return this.decors().map((d) => ({
-      value: d.id,
-      label: d.image_url ? d.name : `${d.name} (${this.i18n.translate('decors.to_validate')})`,
-    }));
-  }
-
-  protected draftDecor(): DecorOut | null {
-    return this.decors().find((d) => d.id === this.decorDraft) ?? null;
-  }
-
-  protected promptChanged(): boolean {
-    return this.promptDraft !== this.model.image_prompt || this.decorDraft !== (this.card()?.decor ?? null) || this.markersChanged();
-  }
-
-  private markersChanged(): boolean {
-    return JSON.stringify(this.markersDraft()) !== JSON.stringify(this.card()?.markers ?? []);
-  }
-
-  /** A scene, or markers on the decor: enough to draw. */
-  protected canDraw(): boolean {
-    return !!this.promptDraft.trim() || (this.decorDraft !== null && this.markersDraft().length > 0);
-  }
-
-  /** The scene Claude rewrote: reviewed in the dialog, saved from there. */
-  protected openAdaptedScene(scene: string, code: string): void {
-    if (code !== this.code()) return; // already on another card
-    this.openPrompt(scene);
+  /** The saved scene contradicts its context: shown above it, with the correction. */
+  protected showConflict(conflict: SceneCheckResponse, code: string): void {
+    if (code === this.code()) this.conflict.set(conflict);
   }
 
   /** Only the image changed: what was typed meanwhile stays. */
@@ -249,48 +223,48 @@ export class CardEditorComponent {
     if (card.code === this.code()) this.card.set(card);
   }
 
-  protected closeImagePrompt(): void {
-    this.promptOpen.set(false);
-  }
-
-  /** Saves only the scene and its decor: the other edits in progress stay as they are. */
-  protected saveImagePrompt(generate = false): void {
-    const image_prompt = this.promptDraft;
-    const decor = this.decorDraft;
-    const saved = this.card()?.decor ?? null;
-    const markers = this.markersDraft();
-    const moved = this.markersChanged();
+  /** Saves the decor, the markers and the scene if needed (nothing else: the other edits stay as typed), then draws. */
+  protected generate(): void {
+    const code = this.code();
+    if (!code || this.busy()) return;
     const conflict = this.conflict();
+    const patch = drawingPatch(this.base, this.model);
     // The objections were read: as it was, or with Claude's own correction, it goes.
-    const force = !!conflict && decor === saved && !moved && (image_prompt === this.card()?.image_prompt || image_prompt === conflict.scene);
-    if (generate && image_prompt === this.card()?.image_prompt && decor === saved && !moved) {
-      this.promptOpen.set(false);
+    const same = !('decor' in patch) && !('markers' in patch);
+    const force = !!conflict && same && (!('image_prompt' in patch) || patch.image_prompt === conflict.scene);
+    if (!Object.keys(patch).length) {
+      this.conflict.set(null);
       this.gallery()?.generate(force);
       return;
     }
-    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code: this.code()!, patchedCardIn: { image_prompt, ...(decor === saved ? {} : { decor }), ...(moved ? { markers } : {}) } }), (card) => {
+    const sent = JSON.stringify(this.drawing());
+    this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code, patchedCardIn: patch }), (card) => {
       if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
-      this.base.image_prompt = card.image_prompt;
-      this.model.image_prompt = card.image_prompt;
+      this.conflict.set(null);
+      const saved = drawingOf(card);
+      Object.assign(this.base, structuredClone(saved));
+      // Changed while it was being saved: kept, to save later.
+      if (JSON.stringify(this.drawing()) === sent) Object.assign(this.model, structuredClone(saved));
       this.touched();
-      this.promptOpen.set(false);
-      this.notify('cards.saved');
       // The gallery reads the saved scene from its inputs: let them follow first.
-      if (generate) {
-        afterNextRender(() => { if (this.code() === card.code) this.gallery()?.generate(force); }, { injector: this.injector });
-      }
+      afterNextRender(() => { if (this.code() === card.code) this.gallery()?.generate(force); }, { injector: this.injector });
     });
+  }
+
+  private drawing(): Drawing {
+    const { image_prompt, decor, markers } = this.model;
+    return { image_prompt, decor, markers };
   }
 
   /** The collection's guidelines + this card's scene (as being edited) + what to avoid, ready for an image generator. */
   protected copyImagePrompt(): void {
     const c = this.ctx.collection();
-    const scene = this.promptOpen() ? this.promptDraft : this.model.image_prompt;
-    const text = fullImagePrompt(scene, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
+    const decor = this.decors().find((d) => d.id === this.model.decor);
+    const text = fullImagePrompt(this.model.image_prompt, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
       scene: this.i18n.translate('cards.image_prompt'),
       avoid: this.i18n.translate('settings.image_avoid'),
-    }, this.promptOpen() ? (this.draftDecor()?.prompt ?? '') : '');
+    }, decor?.prompt ?? '');
     navigator.clipboard?.writeText(text).then(
       () => this.notify('cards.image_prompt_copied'),
       () => this.errorKey.set('cards.image_prompt_copy_failed'),
@@ -408,6 +382,7 @@ export class CardEditorComponent {
     const patch = cardPatch(this.base, this.model);
     if (!Object.keys(patch).length) return;
     this.run(this.api.cardsUpdate({ slug, code: this.code()!, patchedCardIn: patch }), (card) => {
+      this.conflict.set(null); // it judged the previous scene
       this.show(card);
       this.notify('cards.saved');
       if (card.code !== this.code()) void this.router.navigate(['/c', slug, 'cards', card.code], { replaceUrl: true });
@@ -443,11 +418,11 @@ export class CardEditorComponent {
       this.errorKey.set('errors.image_too_large');
       return;
     }
-    this.run(this.api.cardsImageUpload({ slug: this.ctx.slug(), code: this.code()!, image: file }), (card) => this.show(card));
+    this.run(this.api.cardsImageUpload({ slug: this.ctx.slug(), code: this.code()!, image: file }), (card) => this.imageChosen(card));
   }
 
   protected removeImage(): void {
-    this.run(this.api.cardsImageDelete({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.show(card));
+    this.run(this.api.cardsImageDelete({ slug: this.ctx.slug(), code: this.code()! }), (card) => this.imageChosen(card));
   }
 
   protected archive(): void {
@@ -565,10 +540,18 @@ export class CardEditorComponent {
   }
 }
 
-function readLive(): boolean {
+function readFlag(key: string): boolean {
   try {
-    return localStorage.getItem(LIVE_KEY) === '1';
+    return localStorage.getItem(key) === '1';
   } catch {
     return false;
+  }
+}
+
+function writeFlag(key: string, on: boolean): void {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch {
+    /* storage unavailable: the choice lasts for this page only */
   }
 }
