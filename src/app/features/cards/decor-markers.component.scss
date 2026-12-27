@@ -5,7 +5,8 @@
 .mk-add:hover { background: var(--p-content-hover-background); }
 .mk-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.mk-stage { position: relative; border-radius: .5rem; overflow: hidden; }
+/* The whole picture on one screen, to drag from one side to the other. */
+.mk-stage { position: relative; width: 100%; max-width: calc(70vh * 1.79); border-radius: .5rem; overflow: hidden; }
 .mk-stage img { display: block; width: 100%; height: auto; user-select: none; }
 .mk-board { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
 /* Same colours as the picture sent to Gemini, in dark mode too. */

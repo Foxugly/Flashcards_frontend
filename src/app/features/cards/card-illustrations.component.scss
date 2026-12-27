@@ -1,14 +1,13 @@
 :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2, .5rem); min-width: 0; width: 100%; }
-.illus-head, .illus-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
-.illus-head { justify-content: space-between; }
-.illus-title { font-weight: 600; }
-.illus-current { margin: 0; display: grid; gap: .25rem; justify-items: center; }
-.illus-main { max-width: 32rem; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
-.illus-current figcaption { font-size: .85rem; color: var(--ink-muted, var(--p-text-muted-color)); text-align: center; overflow-wrap: anywhere; }
-.illus-actions { justify-content: center; }
-.illus-adjust { display: grid; gap: .25rem; }
+.illus-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, .5rem); }
+.illus-current { margin: 0; display: grid; gap: .25rem; justify-items: start; }
+.illus-zoom { position: relative; display: block; width: 100%; max-width: 40rem; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.illus-zoom:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.illus-zoom i { position: absolute; right: .5rem; bottom: .5rem; padding: .4rem; border-radius: 50%; color: #fff; background: #0009; }
+.illus-main { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
+.illus-current figcaption { font-size: .85rem; color: var(--ink-muted, var(--p-text-muted-color)); overflow-wrap: anywhere; }
+.illus-adjust { display: grid; gap: .35rem; padding: .75rem; border: 1px solid var(--p-content-border-color); border-radius: .5rem; }
 .illus-instruction { width: 100%; }
-.illus-adjust .illus-actions { justify-content: flex-start; }
 .illus-note { font-style: italic; }
 
 .illus-strip { list-style: none; margin: 0; padding: .25rem; display: flex; gap: var(--space-2, .5rem); overflow-x: auto; }
@@ -24,5 +23,4 @@
 .illus-running { align-content: center; min-height: 6rem; border-style: dashed; }
 .illus-badge { color: var(--accent); font-weight: 600; }
 .illus-zoomed { width: 100%; height: auto; max-height: 80vh; object-fit: contain; }
-.illus-ok, .illus-outdated { text-align: center; }
 .illus-review ul { margin: .25rem 0 0; padding-left: 1.2rem; }

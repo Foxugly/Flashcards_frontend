@@ -1,0 +1,89 @@
+@let c = collection();
+@if (!archived()) {
+  <section class="step">
+    <h3 class="step-title"><span class="step-number" aria-hidden="true">1</span> {{ 'cards.decor' | transloco }}</h3>
+    @if (decorsFailed()) {
+      <small class="meta-hint sc-failed" role="alert">{{ 'cards.decors_failed' | transloco }}</small>
+    }
+    <ul class="sc-decors" [attr.aria-label]="'cards.decor' | transloco">
+      <li>
+        <button type="button" class="sc-decor" data-decor="none" [attr.aria-pressed]="decor() === null" (click)="decorChange.emit(null)">
+          <span class="sc-empty"><i class="pi pi-ban" aria-hidden="true"></i></span>
+          <span>{{ 'cards.decor_none' | transloco }}</span>
+        </button>
+      </li>
+      @for (d of decors(); track d.id) {
+        <li>
+          <button type="button" class="sc-decor" [attr.data-decor]="d.id" [attr.aria-pressed]="decor() === d.id" (click)="decorChange.emit(d.id)">
+            @if (d.image_url) {
+              <img [src]="d.image_url" alt="" loading="lazy" />
+            } @else {
+              <span class="sc-empty"><i class="pi pi-image" aria-hidden="true"></i></span>
+            }
+            <span>{{ d.name }}</span>
+            @if (!d.image_url) { <small class="sc-todo">{{ 'decors.to_validate' | transloco }}</small> }
+          </button>
+        </li>
+      }
+    </ul>
+  </section>
+
+  @if (chosen(); as d) {
+    <section class="step">
+      <h3 class="step-title"><span class="step-number" aria-hidden="true">2</span> {{ 'cards.step_place' | transloco }}</h3>
+      @if (d.image_url && d.image_view) {
+        <app-decor-markers [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? c.terrain" [markers]="markers()" [elements]="c.marker_elements ?? []" [shapes]="c.marker_shapes ?? []" [levels]="c.marker_levels ?? []" (markersChange)="markersChange.emit($event)" />
+      } @else if (d.image_url) {
+        <img class="sc-plain" [src]="d.image_url" [alt]="d.name" />
+        <small class="meta-hint">{{ 'cards.place_no_view' | transloco }}</small>
+      } @else {
+        <small class="meta-hint">{{ 'cards.place_not_ready' | transloco }}</small>
+      }
+    </section>
+  }
+}
+
+<section class="step">
+  <h3 class="step-title">
+    @if (!archived()) { <span class="step-number" aria-hidden="true">{{ chosen() ? 3 : 2 }}</span> }
+    <label for="card-scene">{{ 'cards.image_prompt' | transloco }}</label>
+  </h3>
+  @if (conflict(); as k) {
+    <p-message class="scene-conflict" severity="warn">
+      <strong>{{ 'cards.conflict_title' | transloco }}</strong>
+      <ul>@for (p of k.problems; track $index) { <li>{{ p }}</li> }</ul>
+      <p class="scene-conflict__fix">{{ k.scene }}</p>
+      <p-button class="take-correction" icon="pi pi-pencil" size="small" [outlined]="true" [label]="'cards.conflict_take' | transloco" [disabled]="scene() === k.scene" (onClick)="replace(k.scene)" />
+    </p-message>
+  }
+  <textarea pTextarea id="card-scene" class="sc-scene" rows="6" maxlength="4000" [readonly]="archived() || adapting()" [ngModel]="scene()" [ngModelOptions]="{ standalone: true }" (ngModelChange)="typed($event)"></textarea>
+  @if (before() !== null) {
+    <small class="sc-replaced" role="status">{{ 'cards.scene_replaced' | transloco }}
+      <button type="button" class="sc-undo" (click)="undo()">{{ 'cards.scene_undo' | transloco }}</button></small>
+  }
+  @if (asking() && !archived()) {
+    <div class="sc-ask">
+      <label for="sc-instruction">{{ 'cards.adapt_instruction' | transloco }}</label>
+      <textarea pTextarea id="sc-instruction" class="sc-instruction" rows="2" maxlength="1000" [placeholder]="'cards.illus_instruction_hint' | transloco" [ngModel]="instruction()" [ngModelOptions]="{ standalone: true }" (ngModelChange)="instruction.set($event)"></textarea>
+      <div class="sc-actions">
+        <p-button class="sc-adapt" icon="pi pi-pencil" severity="help" [outlined]="true" size="small" [label]="'cards.illus_adapt' | transloco" [loading]="adapting()" [disabled]="adapting() || !instruction().trim()" (onClick)="adapt()" />
+        <p-button class="sc-ask-close" severity="secondary" [text]="true" size="small" [label]="'common.cancel' | transloco" [disabled]="adapting()" (onClick)="asking.set(false)" />
+      </div>
+    </div>
+  }
+  @if (errorKey(); as key) {
+    <p-message class="sc-error" severity="error" [text]="key | transloco" role="alert" />
+  }
+  <div class="sc-actions">
+    @if (code() && !archived()) {
+      <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" [label]="(conflict() ? 'cards.conflict_generate' : 'cards.illus_generate') | transloco" [loading]="working()" [disabled]="working() || adapting() || !canDraw()" (onClick)="generate.emit()" />
+      @if (!asking()) {
+        <p-button class="sc-ask-open" icon="pi pi-pencil" severity="help" [outlined]="true" size="small" [label]="'cards.adapt_open' | transloco" (onClick)="asking.set(true)" />
+      }
+    }
+    <p-button class="copy-image-prompt" icon="pi pi-copy" severity="secondary" [text]="true" size="small" [label]="'cards.copy_image_prompt' | transloco" (onClick)="copy.emit()" />
+  </div>
+  @if (!archived()) {
+    <small class="meta-hint">{{ (!code() ? 'cards.generate_after_create' : canDraw() ? 'cards.generate_saves' : 'cards.illus_needs_scene') | transloco }}</small>
+  }
+</section>

@@ -41,7 +41,10 @@ function checked(http: HttpTestingController) {
   http.expectOne(`${BASE}image-scene/check/`).flush({ problems: [], scene: 'Une scène' });
 }
 
-function instruct(f: ComponentFixture<unknown>, text: string) {
+async function instruct(f: ComponentFixture<unknown>, text: string) {
+  btn(f, '.illus-retouch-open')?.click();
+  f.detectChanges();
+  await Promise.resolve(); // ngModel's first (empty) write
   const area = root(f).querySelector('.illus-instruction') as HTMLTextAreaElement;
   area.value = text;
   area.dispatchEvent(new Event('input'));
@@ -75,14 +78,20 @@ describe('CardIllustrationsComponent', () => {
     http.expectOne(LIST).flush([row(2, { in_use: true }), row(1)]);
   });
 
+  it('a first image, not chosen yet, is shown and can be used', () => {
+    const { fixture } = setup([row(2)]);
+    expect(root(fixture).querySelector('.illus-main')).not.toBeNull();
+    expect(btn(fixture, '.illus-use').disabled).toBe(false);
+  });
+
   it('generates, polls every 3 s, then selects the new image without using it', () => {
     const { fixture, http } = setup([SVG]);
-    btn(fixture, '.illus-generate').click();
+    fixture.componentInstance.generate();
     checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING, { status: 202, statusText: 'Accepted' });
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-running')).not.toBeNull();
-    expect(btn(fixture, '.illus-generate').disabled).toBe(true);
+    expect(fixture.componentInstance.working()).toBe(true);
     vi.advanceTimersByTime(2999);
     http.expectNone(LIST);
     vi.advanceTimersByTime(1);
@@ -111,7 +120,7 @@ describe('CardIllustrationsComponent', () => {
     const failed = row(4, { state: 'failed', url: null, error: 'image_ai_refused' });
     const { fixture, http } = setup([failed, SVG]);
     expect(root(fixture).querySelector('.illus-error')!.textContent).toContain('Gemini');
-    expect(thumbs(fixture).length).toBe(1);
+    expect(thumbs(fixture).length).toBe(0); // one image: shown large, no strip
     fixture.componentRef.setInput('imageUrl', 'x');
     fixture.detectChanges();
     http.expectOne(LIST).flush([row(5), failed, SVG]);
@@ -123,9 +132,9 @@ describe('CardIllustrationsComponent', () => {
     const { fixture, http } = setup([SVG], { decor: 7 });
     const conflict = vi.fn();
     fixture.componentInstance.conflict.subscribe(conflict);
-    btn(fixture, '.illus-generate').click();
+    fixture.componentInstance.generate();
     fixture.detectChanges();
-    expect(btn(fixture, '.illus-generate').disabled).toBe(true);
+    expect(fixture.componentInstance.working()).toBe(true);
     const req = http.expectOne(`${BASE}image-scene/check/`);
     expect(req.request.body).toEqual({ scene: 'Une scène', decor: 7 });
     const answer = { problems: ['La table est loin.'], scene: 'Corrigée' };
@@ -138,14 +147,14 @@ describe('CardIllustrationsComponent', () => {
 
   it('a check that cannot run does not block the generation', () => {
     const { fixture, http } = setup([SVG]);
-    btn(fixture, '.illus-generate').click();
+    fixture.componentInstance.generate();
     http.expectOne(`${BASE}image-scene/check/`).flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
   });
 
   it('lists what the automatic check doubts, and an old decor', () => {
     const problems = [{ kind: 'caps', severity: 'error', detail: 'Un bonnet rouge de trop.' }];
-    const { fixture } = setup([row(2, { in_use: true, review: 'doubt', problems, decor_outdated: true })]);
+    const { fixture } = setup([row(2, { in_use: true, review: 'doubt', problems, decor_outdated: true }), row(1)]);
     expect(root(fixture).querySelector('.illus-review')!.textContent).toContain('Un bonnet rouge de trop.');
     expect(root(fixture).querySelector('.illus-doubt')).not.toBeNull();
     expect(root(fixture).querySelector('.illus-outdated')).not.toBeNull();
@@ -176,8 +185,7 @@ describe('CardIllustrationsComponent', () => {
     expect(used).toHaveBeenCalledWith({ code: 'WP-001' });
     http.expectOne(LIST).flush([SVG]);
     fixture.detectChanges();
-    expect(thumbs(fixture).length).toBe(1);
-    expect(pressed(fixture)).toEqual(['true']);
+    expect(root(fixture).querySelector('.illus-main')!.getAttribute('src')).toContain('/1.jpg');
   });
 
   it('warns that the card loses its image when the one in use is deleted', () => {
@@ -203,12 +211,12 @@ describe('CardIllustrationsComponent', () => {
     expect(btn(fixture, '.illus-delete').disabled).toBe(true);
     fixture.componentRef.setInput('archived', true);
     fixture.detectChanges();
-    expect(btn(fixture, '.illus-delete').disabled).toBe(true);
+    expect(btn(fixture, '.illus-delete')).toBeNull();
   });
 
   it('an API refusal is shown', () => {
     const { fixture, http } = setup([SVG]);
-    btn(fixture, '.illus-generate').click();
+    fixture.componentInstance.generate();
     checked(http);
     http.expectOne(`${BASE}images/generate/`).flush({ code: 'image_ai_not_configured' }, { status: 503, statusText: 'x' });
     fixture.detectChanges();
@@ -217,9 +225,8 @@ describe('CardIllustrationsComponent', () => {
 
   it('retouches the selected image with the instruction', async () => {
     const { fixture, http } = setup([row(2, { in_use: true })]);
-    expect(btn(fixture, '.illus-retouch').disabled).toBe(true); // no instruction yet
-    await Promise.resolve(); // ngModel's first (empty) write
-    instruct(fixture, ' Plus loin ');
+    expect(root(fixture).querySelector('.illus-instruction')).toBeNull(); // on request
+    await instruct(fixture, ' Plus loin ');
     btn(fixture, '.illus-retouch').click();
     const req = http.expectOne(`${BASE}images/2/retouch/`);
     expect(req.request.body).toEqual({ instruction: 'Plus loin' });
@@ -231,15 +238,13 @@ describe('CardIllustrationsComponent', () => {
     vi.advanceTimersByTime(3000);
     http.expectOne(LIST).flush([row(3, { origin: 'retouched', instruction: 'Plus loin' }), row(2, { in_use: true })]);
     fixture.detectChanges();
-    await Promise.resolve();
-    expect(text()).toBe('');
+    expect(root(fixture).querySelector('.illus-instruction')).toBeNull(); // done: the box closes
   });
 
   it('a failed retouch, or a generation, keeps the instruction', async () => {
     const { fixture, http } = setup([row(2, { in_use: true })]);
     const text = () => (root(fixture).querySelector('.illus-instruction') as HTMLTextAreaElement).value;
-    await Promise.resolve(); // ngModel's first (empty) write
-    instruct(fixture, 'Plus loin');
+    await instruct(fixture, 'Plus loin');
     btn(fixture, '.illus-retouch').click();
     http.expectOne(`${BASE}images/2/retouch/`).flush(RUNNING);
     vi.advanceTimersByTime(3000);
@@ -247,7 +252,7 @@ describe('CardIllustrationsComponent', () => {
     fixture.detectChanges();
     await Promise.resolve();
     expect(text()).toBe('Plus loin');
-    btn(fixture, '.illus-generate').click();
+    fixture.componentInstance.generate();
     checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
     vi.advanceTimersByTime(3000);
@@ -259,22 +264,8 @@ describe('CardIllustrationsComponent', () => {
 
   it('an SVG cannot be retouched: disabled, with the reason', () => {
     const { fixture } = setup([SVG]);
-    instruct(fixture, 'Plus loin');
-    expect(btn(fixture, '.illus-retouch').disabled).toBe(true);
+    expect(btn(fixture, '.illus-retouch-open').disabled).toBe(true);
     expect(root(fixture).querySelector('.illus-hint')!.textContent).toContain('SVG');
-    expect(btn(fixture, '.illus-adapt').disabled).toBe(false);
-  });
-
-  it('adapts the scene and hands the text over', () => {
-    const { fixture, http } = setup([SVG]);
-    const adapted = vi.fn();
-    fixture.componentInstance.adapted.subscribe(adapted);
-    instruct(fixture, 'Plus loin');
-    btn(fixture, '.illus-adapt').click();
-    const req = http.expectOne(`${BASE}image-scene/adapt/`);
-    expect(req.request.body).toEqual({ scene: 'Une scène', instruction: 'Plus loin' });
-    req.flush({ scene: 'Nouvelle scène' });
-    expect(adapted).toHaveBeenCalledWith('Nouvelle scène');
   });
 
   it('an archived card only shows its images', () => {
@@ -282,41 +273,27 @@ describe('CardIllustrationsComponent', () => {
     thumbs(fixture)[0].click();
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-adjust')).toBeNull();
-    for (const cls of ['.illus-generate', '.illus-use']) expect(btn(fixture, cls).disabled, cls).toBe(true);
+    for (const cls of ['.illus-delete', '.illus-use', '.illus-retouch-open']) expect(btn(fixture, cls), cls).toBeNull();
   });
 
-  it('unsaved edits lock the paid and saving actions', () => {
+  it('an action of the editor locks the paid and saving ones', async () => {
     const { fixture } = setup([row(2), SVG], { disabled: true });
-    instruct(fixture, 'x');
     thumbs(fixture)[0].click();
     fixture.detectChanges();
-    for (const cls of ['.illus-generate', '.illus-use', '.illus-retouch']) expect(btn(fixture, cls).disabled, cls).toBe(true);
-  });
-
-  it('no scene: cannot generate', () => {
-    const { fixture } = setup([SVG], { scene: ' ' });
-    expect(btn(fixture, '.illus-generate').disabled).toBe(true);
+    await instruct(fixture, 'x');
+    for (const cls of ['.illus-use', '.illus-retouch']) expect(btn(fixture, cls).disabled, cls).toBe(true);
   });
 
   it('drops the late answers of the previous card', () => {
     const { fixture, http } = setup([RUNNING]);
-    const adapted = vi.fn();
-    fixture.componentInstance.adapted.subscribe(adapted);
-    instruct(fixture, 'x');
-    btn(fixture, '.illus-adapt').click();
-    const lateScene = http.expectOne(`${BASE}image-scene/adapt/`);
     vi.advanceTimersByTime(3000);
     const late = http.expectOne(LIST);
     fixture.componentRef.setInput('code', 'WP-002');
     fixture.detectChanges();
     http.expectOne(LIST.replace('WP-001', 'WP-002')).flush([row(9, { in_use: true })]);
     if (!late.cancelled) late.flush([row(3), SVG]);
-    if (!lateScene.cancelled) lateScene.flush({ scene: 'Autre carte' });
     fixture.detectChanges();
-    expect(thumbs(fixture).length).toBe(1);
     expect(root(fixture).querySelector('.illus-main')!.getAttribute('src')).toContain('/9.jpg');
-    expect(adapted).not.toHaveBeenCalled();
-    expect(btn(fixture, '.illus-adapt').disabled).toBe(true); // the instruction was the other card's
     vi.advanceTimersByTime(60000);
     http.expectNone(LIST);
   });

@@ -9,7 +9,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 
-import { CardDetail, CardImageOut, CollectionsService, Marker, SceneCheckResponse } from '../../api';
+import { CardDetail, CardImageOut, CollectionsService, SceneCheckResponse } from '../../api';
 import { apiErrorKey, errorCodeKey } from '../../shared/cards/api-errors';
 
 const POLL_MS = 3000;
@@ -40,16 +40,14 @@ export class CardIllustrationsComponent {
   readonly scene = input('');
   /** The saved decor. */
   readonly decor = input<number | null>(null);
-  /** The saved markers: with a decor, enough to draw without a scene. */
-  readonly markers = input<Marker[] | undefined>([]);
   readonly archived = input(false);
-  /** The form has unsaved edits, or an action is in flight. */
+  /** Its number among the steps of the illustration (0: not shown). */
+  readonly step = input(0);
+  /** An action of the editor is in flight. */
   readonly disabled = input(false);
 
   /** The card after « Utiliser cette image » or a deletion. */
   readonly used = output<CardDetail>();
-  /** A scene rewritten by Claude, to review before saving. */
-  readonly adapted = output<string>();
   /** The scene contradicts its context: nothing was generated. */
   readonly conflict = output<SceneCheckResponse>();
 
@@ -57,14 +55,14 @@ export class CardIllustrationsComponent {
   protected readonly selectedId = signal<number | null>(null);
   protected readonly instruction = signal('');
   protected readonly busy = signal(false);
-  /** Read by the editor: its scene dialog waits for the answer. */
-  readonly adapting = signal(false);
+  /** The box of the retouch is open. */
+  protected readonly retouching = signal(false);
   /** Claude compares the scene with its context, before anything is drawn. */
   protected readonly checking = signal(false);
   protected readonly zoomed = signal(false);
   private readonly actionError = signal<string | null>(null);
 
-  protected readonly running = computed(() => this.rows().some((r) => r.state === 'running'));
+  protected readonly running = computed<boolean>(() => this.rows().some((r) => r.state === 'running'));
   /** Finished images, newest first, numbered from the oldest. */
   protected readonly images = computed(() => {
     const ready = this.rows().filter((r) => r.state === 'ready' && r.url);
@@ -72,11 +70,11 @@ export class CardIllustrationsComponent {
   });
   protected readonly selected = computed(() => {
     const images = this.images();
-    return images.find((r) => r.id === this.selectedId()) ?? images.find((r) => r.in_use) ?? null;
+    return images.find((r) => r.id === this.selectedId()) ?? images.find((r) => r.in_use) ?? images[0] ?? null;
   });
   protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy() || this.checking());
-  protected readonly drawable = computed(() => !!this.scene().trim() || (this.decor() !== null && !!this.markers()?.length));
-  protected readonly canGenerate = computed(() => !this.locked() && !this.running() && this.drawable());
+  /** Read by the editor: no second image meanwhile. */
+  readonly working = computed(() => this.busy() || this.checking() || this.running());
   protected readonly canRetouch = computed(
     () => !this.locked() && !this.running() && !!this.selected()?.can_retouch && !!this.instruction().trim(),
   );
@@ -106,7 +104,7 @@ export class CardIllustrationsComponent {
           this.rows.set([]);
           this.instruction.set('');
           this.busy.set(false);
-          this.adapting.set(false);
+          this.retouching.set(false);
           this.checking.set(false);
           this.zoomed.set(false);
           this.actionError.set(null);
@@ -122,7 +120,7 @@ export class CardIllustrationsComponent {
   }
 
   /**
-   * Also called by the editor, right after it saved a new scene. A contradiction stops
+   * Called by the editor, once the scene is saved. A contradiction stops
    * it; a check that could not run does not. `force`: the editor has seen the problems.
    */
   generate(force = false): void {
@@ -185,13 +183,6 @@ export class CardIllustrationsComponent {
     });
   }
 
-  protected adapt(): void {
-    const sceneAdaptRequest = { scene: this.scene(), instruction: this.instruction().trim() };
-    this.act(this.api.cardsSceneAdapt({ ...this.target(), sceneAdaptRequest }), this.adapting, (res) =>
-      this.adapted.emit(res.scene),
-    );
-  }
-
   private target(): { slug: string; code: string } {
     return { slug: this.slug(), code: this.code() };
   }
@@ -228,7 +219,10 @@ export class CardIllustrationsComponent {
         if (finished) {
           this.selectedId.set(finished.id);
           // Carried out: a failed retouch keeps its instruction, to try again.
-          if (finished.instruction && finished.instruction === this.instruction().trim()) this.instruction.set('');
+          if (finished.instruction && finished.instruction === this.instruction().trim()) {
+            this.instruction.set('');
+            this.retouching.set(false);
+          }
         }
         this.poll();
       },

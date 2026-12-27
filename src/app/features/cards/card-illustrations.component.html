@@ -1,23 +1,24 @@
-<div class="illus-head">
-  <span class="illus-title">{{ 'cards.illus_title' | transloco }}</span>
-  <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" size="small" [label]="'cards.illus_generate' | transloco" [loading]="busy() || checking()" [disabled]="!canGenerate()" (onClick)="generate()" />
-</div>
+<section class="step">
+<h3 class="step-title">
+  @if (step(); as n) { <span class="step-number" aria-hidden="true">{{ n }}</span> }
+  {{ 'cards.step_result' | transloco }}
+</h3>
 @if (checking()) {
   <small class="meta-hint" role="status">{{ 'cards.illus_checking' | transloco }}</small>
 }
-@if (!drawable()) {
-  <small class="meta-hint">{{ 'cards.illus_needs_scene' | transloco }}</small>
-}
-
 @if (errorKey(); as key) {
   <p-message class="illus-error" severity="error" [text]="key | transloco" role="alert" />
 }
 
 @if (selected(); as s) {
   <figure class="illus-current">
-    <img class="illus-main" [src]="s.url" [alt]="'cards.illus_image' | transloco: { n: s.number }" />
+    <button type="button" class="illus-zoom" [attr.aria-label]="'cards.illus_zoom' | transloco" (click)="zoomed.set(true)">
+      <img class="illus-main" [src]="s.url" [alt]="'cards.illus_image' | transloco: { n: s.number }" />
+      <i class="pi pi-search-plus" aria-hidden="true"></i>
+    </button>
     <figcaption>
       {{ 'cards.illus_image' | transloco: { n: s.number } }} · {{ 'cards.illus_origin_' + s.origin | transloco }} · {{ s.created_at | date: 'short' }}
+      @if (s.in_use) { · <strong class="illus-badge">{{ 'cards.illus_on_card' | transloco }}</strong> }
       @if (s.instruction) { <span class="illus-note">« {{ s.instruction }} »</span> }
     </figcaption>
   </figure>
@@ -32,16 +33,35 @@
   @if (s.decor_outdated) {
     <small class="illus-outdated">{{ 'cards.illus_decor_outdated' | transloco }}</small>
   }
-  <div class="illus-actions">
-    <p-button class="illus-zoom" icon="pi pi-search-plus" severity="secondary" [text]="true" size="small" [label]="'cards.illus_zoom' | transloco" (onClick)="zoomed.set(true)" />
-    @if (!s.in_use) {
-      <p-button class="illus-use" icon="pi pi-check" severity="success" size="small" [label]="'cards.illus_use' | transloco" [disabled]="locked()" (onClick)="use()" />
+  @if (!archived()) {
+    <div class="illus-actions">
+      @if (!s.in_use) {
+        <p-button class="illus-use" icon="pi pi-check" severity="success" size="small" [label]="'cards.illus_use' | transloco" [disabled]="locked()" (onClick)="use()" />
+      }
+      @if (!retouching()) {
+        <p-button class="illus-retouch-open" icon="pi pi-image" severity="help" [outlined]="true" size="small" [label]="'cards.retouch_open' | transloco" [disabled]="!s.can_retouch" (onClick)="retouching.set(true)" />
+      }
+      <p-button class="illus-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'common.delete' | transloco" [disabled]="locked() || running()" (onClick)="remove()" />
+    </div>
+    @if (!s.can_retouch) {
+      <small class="meta-hint illus-hint">{{ 'cards.illus_no_svg' | transloco }}</small>
     }
-    <p-button class="illus-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [label]="'common.delete' | transloco" [disabled]="locked() || running()" (onClick)="remove()" />
-  </div>
+    @if (retouching()) {
+      <div class="illus-adjust">
+        <label for="illus-instruction">{{ 'cards.retouch_label' | transloco: { n: s.number } }}</label>
+        <textarea pTextarea id="illus-instruction" class="illus-instruction" rows="2" maxlength="1000" [placeholder]="'cards.illus_instruction_hint' | transloco" [ngModelOptions]="{ standalone: true }" [ngModel]="instruction()" (ngModelChange)="instruction.set($event)"></textarea>
+        <div class="illus-actions">
+          <p-button class="illus-retouch" icon="pi pi-image" severity="help" size="small" [label]="'cards.illus_retouch_n' | transloco: { n: s.number }" [disabled]="!canRetouch()" (onClick)="retouch()" />
+          <p-button class="illus-retouch-close" severity="secondary" [text]="true" size="small" [label]="'common.cancel' | transloco" (onClick)="retouching.set(false)" />
+        </div>
+      </div>
+    }
+  }
+} @else if (!running()) {
+  <small class="meta-hint illus-none">{{ 'cards.illus_none' | transloco }}</small>
 }
 
-@if (images().length || running()) {
+@if (images().length > 1 || running()) {
   <ul class="illus-strip" [attr.aria-label]="'cards.illus_title' | transloco">
     @if (running()) {
       <li>
@@ -60,18 +80,7 @@
     }
   </ul>
 }
-
-@if (!archived()) {
-  <div class="form-field illus-adjust">
-    <label for="illus-instruction">{{ 'cards.illus_instruction' | transloco }}</label>
-    <textarea pTextarea id="illus-instruction" class="illus-instruction" rows="2" maxlength="1000" [placeholder]="'cards.illus_instruction_hint' | transloco" [ngModelOptions]="{ standalone: true }" [ngModel]="instruction()" (ngModelChange)="instruction.set($event)"></textarea>
-    <div class="illus-actions">
-      <p-button class="illus-adapt" icon="pi pi-pencil" severity="help" [outlined]="true" size="small" [label]="'cards.illus_adapt' | transloco" [loading]="adapting()" [disabled]="adapting() || busy() || !instruction().trim()" (onClick)="adapt()" />
-      <p-button class="illus-retouch" icon="pi pi-image" severity="help" [outlined]="true" size="small" [label]="selected() ? ('cards.illus_retouch_n' | transloco: { n: selected()!.number }) : ('cards.illus_retouch' | transloco)" [disabled]="!canRetouch()" (onClick)="retouch()" />
-    </div>
-    <small class="meta-hint illus-hint">{{ (selected() && !selected()!.can_retouch ? 'cards.illus_no_svg' : 'cards.illus_help') | transloco }}</small>
-  </div>
-}
+</section>
 
 <p-dialog [visible]="zoomed()" (visibleChange)="zoomed.set($event)" [modal]="true" [dismissableMask]="true" [draggable]="false" [header]="selected() ? ('cards.illus_image' | transloco: { n: selected()!.number }) : ''" [style]="{ width: 'min(90rem, 95vw)' }" appendTo="body">
   @if (zoomed() && selected(); as s) {
