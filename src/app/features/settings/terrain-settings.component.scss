@@ -1,6 +1,6 @@
 :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .tr-lock { font-weight: 600; }
-.tr-panes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: .75rem; align-items: start; }
+.tr-work, .tr-panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
 .tr-panes figure { margin: 0; display: grid; gap: .25rem; }
 .tr-panes figcaption { font-size: .85rem; color: var(--p-text-muted-color); }
 .tr-plan { width: 100%; height: auto; max-height: 34rem; border-radius: .5rem; background: #cfdbe0; user-select: none; }
@@ -16,11 +16,13 @@
 .tr-screen img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .tr-stale { opacity: .55; }
 .tr-wait { position: absolute; top: .5rem; right: .5rem; }
-.tr-save { display: flex; justify-content: flex-end; gap: .5rem; padding: .4rem 0; }
-.tr-save--on { position: sticky; bottom: 0; z-index: 2; order: 9; background: var(--p-content-background); border-top: 1px solid var(--p-content-border-color); }
-.tr-edit { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.tr-save { position: sticky; bottom: 0; z-index: 2; order: 9; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .4rem 0; background: var(--p-content-background); }
+.tr-error { flex-basis: 100%; }
+.tr-space { flex: 1; }
+.tr-edit { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; align-content: start; }
 .tr-edit h3 { margin: .8rem 0 .3rem; font-size: .95rem; }
-.tr-list { display: grid; gap: .15rem; max-height: 32rem; overflow-y: auto; }
+.tr-list { position: relative; padding: .5rem; border: 1px solid var(--p-content-border-color); border-radius: .5rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr)); gap: .15rem; max-height: 14rem; overflow-y: auto; }
+.tr-list h3, .tr-list > :first-child { grid-column: 1 / -1; }
 .tr-list button { padding: .35rem .6rem; font: inherit; font-size: .9rem; text-align: left; color: inherit; background: transparent; border: 1px solid transparent; border-radius: .4rem; cursor: pointer; overflow-wrap: anywhere; }
 .tr-list button:hover { background: var(--p-content-hover-background); }
 .tr-list button[aria-pressed='true'] { border-color: var(--p-primary-color); color: var(--p-primary-color); }
@@ -43,7 +45,14 @@
 .tr-corners td:last-child { white-space: nowrap; width: 1%; }
 .tr-parts input + input { margin-left: .3rem; }
 .tr-actions { display: flex; justify-content: flex-end; gap: .4rem; width: 100%; }
-@media (max-width: 700px) {
-  .tr-edit { grid-template-columns: minmax(0, 1fr); }
-  .tr-list { max-height: 14rem; }
+.tr-fine { width: 100%; }
+.tr-fine summary { font-weight: 600; cursor: pointer; }
+.tr-fine-body { display: grid; gap: .75rem; justify-items: start; padding-top: .75rem; }
+/* The plan and the drawing stay in sight, below the top bar, while the settings scroll. */
+@media (min-width: 1000px) {
+  .tr-work--open { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .tr-work--open .tr-panes { position: sticky; top: 4.25rem; }
+  .tr-work--open .tr-plan { max-height: calc(54vh - 3rem); }
+  .tr-work--open .tr-screen { width: 100%; max-width: calc((46vh - 7rem) * 1.79); min-width: 16rem; }
+  .tr-save { top: 60px; bottom: auto; order: 0; }
 }

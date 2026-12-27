@@ -262,4 +262,125 @@ describe('TerrainSettingsComponent', () => {
     expect(saved()).toBeNull();
     expect(all(fixture, '.tr-edit').length).toBe(0);
   });
+
+  const value = (f: ComponentFixture<unknown>, css: string) => (all(f, css)[0] as HTMLInputElement).value;
+  const disabled = (f: ComponentFixture<unknown>, css: string) => (all(f, css)[0] as HTMLButtonElement).disabled;
+  function press(f: ComponentFixture<unknown>, key: string, over: KeyboardEventInit = {}, on: EventTarget = document.body) {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...over });
+    on.dispatchEvent(event);
+    f.detectChanges();
+    return event.defaultPrevented;
+  }
+
+  it('undoes and redoes, with the buttons or the keyboard; an added object is one step', () => {
+    const { fixture } = setup(FREE);
+    const count = () => all(fixture, '[data-item^=objects]').length;
+    const before = count();
+    expect([disabled(fixture, '.tr-undo button'), disabled(fixture, '.tr-redo button')]).toEqual([true, true]);
+    click(fixture, '[data-add=objects]');
+    set(fixture, '#tr-x', '3');
+    set(fixture, '#tr-name', 'P', 'input');
+    set(fixture, '#tr-name', 'Pa', 'input');
+    click(fixture, '.tr-undo button');
+    expect([value(fixture, '#tr-name'), value(fixture, '#tr-x')]).not.toContain('Pa');
+    expect(value(fixture, '#tr-x')).toBe('3');
+    expect(press(fixture, 'z', { ctrlKey: true })).toBe(true);
+    expect(value(fixture, '#tr-x')).toBe('12.5');
+    press(fixture, 'z', { ctrlKey: true });
+    expect([count(), disabled(fixture, '.tr-ok button'), all(fixture, '#tr-name').length]).toEqual([before, true, 0]);
+    press(fixture, 'y', { ctrlKey: true });
+    press(fixture, 'Z', { ctrlKey: true, shiftKey: true });
+    click(fixture, `[data-item=objects${before}]`);
+    expect([count(), value(fixture, '#tr-x')]).toEqual([before + 1, '3']);
+  });
+
+  it('leaves the keyboard to a field that is written in', () => {
+    const { fixture } = setup(FREE);
+    click(fixture, '[data-item=objects0]');
+    set(fixture, '#tr-x', '3');
+    document.body.appendChild(fixture.nativeElement);
+    const field = all(fixture, '#tr-name')[0];
+    expect([press(fixture, 'z', { ctrlKey: true }, field), press(fixture, 'ArrowLeft', {}, field)]).toEqual([false, false]);
+    expect(value(fixture, '#tr-x')).toBe('3');
+  });
+
+  it('what was abandoned comes back; a save starts the history again', () => {
+    const { fixture, saved } = setup(FREE);
+    click(fixture, '[data-item=objects0]');
+    set(fixture, '#tr-x', '3');
+    click(fixture, '.tr-cancel button');
+    expect(disabled(fixture, '.tr-ok button')).toBe(true);
+    click(fixture, '.tr-undo button');
+    click(fixture, '.tr-ok button');
+    expect(saved()!.objects[0].x).toBe(3);
+    expect(disabled(fixture, '.tr-undo button')).toBe(true);
+  });
+
+  it('the arrows move what is picked: 10 cm, one metre with shift, one step to undo', () => {
+    const { fixture, saved } = setup(FREE);
+    expect(press(fixture, 'ArrowRight')).toBe(false);
+    click(fixture, '[data-item=objects0]');
+    const { x, y } = FREE.objects[0];
+    press(fixture, 'ArrowRight');
+    press(fixture, 'ArrowRight');
+    expect(press(fixture, 'ArrowUp', { shiftKey: true })).toBe(true);
+    expect([value(fixture, '#tr-x'), value(fixture, '#tr-y')]).toEqual([String(x + 0.2), String(y - 1)]);
+    press(fixture, 'z', { ctrlKey: true });
+    expect([value(fixture, '#tr-x'), value(fixture, '#tr-y')]).toEqual([String(x), String(y)]);
+    click(fixture, '[data-item=lines0]');
+    press(fixture, 'ArrowDown');
+    click(fixture, '.tr-ok button');
+    expect(saved()!.lines[0].segments[0].start[1]).toBeCloseTo(FREE.lines[0].segments[0].start[1] + 0.1, 5);
+  });
+
+  it('a drag on the plan is one step', () => {
+    const { fixture } = setup(FREE);
+    const plan = all(fixture, '.tr-plan')[0] as unknown as SVGSVGElement;
+    vi.stubGlobal('DOMPoint', class { constructor(readonly x: number, readonly y: number) {} matrixTransform() { return this; } });
+    plan.setPointerCapture = () => {};
+    plan.getScreenCTM = () => ({ inverse: () => ({}) }) as DOMMatrix;
+    const send = (on: Element, type: string, clientX: number, clientY: number) => {
+      on.dispatchEvent(new MouseEvent(type, { bubbles: true, button: 0, clientX, clientY }));
+      fixture.detectChanges();
+    };
+    send(all(fixture, 'polygon.tr-hit')[0], 'pointerdown', 0, 10);
+    send(plan, 'pointermove', 1, 10);
+    send(plan, 'pointermove', 2, 10);
+    press(fixture, 'z', { ctrlKey: true });
+    expect(value(fixture, '#tr-x')).toBe(String(FREE.objects[0].x + 2));
+    send(plan, 'pointerup', 2, 10);
+    press(fixture, 'z', { ctrlKey: true });
+    expect(value(fixture, '#tr-x')).toBe(String(FREE.objects[0].x));
+    expect(disabled(fixture, '.tr-undo button')).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the essentials; the precise settings are folded and stay as they were left', () => {
+    const { fixture } = setup(FREE);
+    const inFold = (css: string) => !!all(fixture, css)[0].closest('details');
+    const fold = () => all(fixture, 'details.tr-fine')[0] as HTMLDetailsElement;
+    expect([inFold('#tr-long'), inFold('#tr-pool'), inFold('#tr-walls')]).toEqual([false, false, true]);
+    click(fixture, '[data-item=objects0]');
+    expect(fold().open).toBe(false);
+    expect(['#tr-name', '#tr-color', '#tr-scale', '#tr-angle', 'app-assist'].map(inFold)).toEqual(Array(5).fill(false));
+    expect(['#tr-x', '#tr-model', 'app-model-editor'].map(inFold)).toEqual(Array(3).fill(true));
+    fold().open = true;
+    fold().dispatchEvent(new Event('toggle'));
+    fixture.detectChanges();
+    click(fixture, '[data-item=lines0]');
+    expect(fold().open).toBe(true);
+    expect(['#tr-thick', '#tr-style', '#tr-dash', '.tr-parts', '#tr-checked'].map(inFold)).toEqual([false, false, true, true, true]);
+  });
+
+  it('one colour changes the whole line; a line of several colours keeps them', () => {
+    const { fixture, saved } = setup(FREE);
+    click(fixture, '[data-add=lines]');
+    click(fixture, '.tr-part-add button');
+    set(fixture, '#tr-line-color', '#ff0000');
+    click(fixture, '.tr-ok button');
+    expect(saved()!.lines.at(-1)!.segments.map((s) => s.color)).toEqual(['#ff0000', '#ff0000']);
+    const mixed = FREE.lines.findIndex((l) => new Set(l.segments.map((s) => s.color)).size > 1);
+    click(fixture, `[data-item=lines${mixed}]`);
+    expect([all(fixture, '#tr-line-color').length, all(fixture, '.tr-colors').length]).toEqual([0, 1]);
+  });
 });

@@ -670,7 +670,7 @@
     "unlock_confirm": "Unlock this field? If it changes, the decors must be made and validated again. The cards' images stay.",
     "template": "Back to the template",
     "template_confirm": "Replace your field with the template's? Your changes will be lost.",
-    "plan_hint": "Drag a line, an object or a zone; the white dots move corners, the pink dots bend the sides.",
+    "plan_hint": "Drag a line, an object or a zone; the white dots move corners, the pink dots bend the sides. The arrow keys move what is picked (Shift: 1 m).",
     "plan_locked": "Unlock the field to change it.",
     "parts": "Parts of the field",
     "general": "Size and pool",
@@ -756,7 +756,13 @@
     "corners_hint": "A rectangle stays a rectangle when you drag a corner. For another shape, add a corner or type its measures.",
     "see_all": "See the whole field",
     "see_near": "See the object up close",
-    "together": "These {{count}} lines come together: your next request to Claude changes them all."
+    "together": "These {{count}} lines come together: your next request to Claude changes them all.",
+    "undo": "Undo the last change",
+    "redo": "Redo",
+    "discard": "Discard all",
+    "fine": "Precise settings",
+    "colors": "This line has several colours: change them in the precise settings.",
+    "pool_shape": "Shape of the pool"
   },
   "assist": {
     "create": "Describe it, Claude builds it",

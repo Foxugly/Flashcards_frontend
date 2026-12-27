@@ -670,7 +670,7 @@
     "unlock_confirm": "Déverrouiller ce terrain ? S'il change, les décors devront être refaits et validés à nouveau. Les images des cartes restent.",
     "template": "Revenir au modèle",
     "template_confirm": "Remplacer ton terrain par celui du modèle ? Tes changements seront perdus.",
-    "plan_hint": "Fais glisser une ligne, un objet ou une zone ; les ronds blancs déplacent les coins, les ronds roses courbent les côtés.",
+    "plan_hint": "Fais glisser une ligne, un objet ou une zone ; les ronds blancs déplacent les coins, les ronds roses courbent les côtés. Les flèches du clavier déplacent ce qui est choisi (Maj : 1 m).",
     "plan_locked": "Déverrouille le terrain pour le changer.",
     "parts": "Parties du terrain",
     "general": "Dimensions et bassin",
@@ -756,7 +756,13 @@
     "corners_hint": "Un rectangle reste un rectangle quand tu tires un coin. Pour une autre forme, ajoute un coin ou tape ses mesures.",
     "see_all": "Voir tout le terrain",
     "see_near": "Voir l'objet de près",
-    "together": "Ces {{count}} lignes viennent ensemble : ta prochaine demande à Claude les change toutes."
+    "together": "Ces {{count}} lignes viennent ensemble : ta prochaine demande à Claude les change toutes.",
+    "undo": "Annuler le dernier changement",
+    "redo": "Rétablir",
+    "discard": "Tout abandonner",
+    "fine": "Réglages précis",
+    "colors": "Cette ligne a plusieurs couleurs : elles se changent dans les réglages précis.",
+    "pool_shape": "Forme du bassin"
   },
   "assist": {
     "create": "Décris-le, Claude le construit",
