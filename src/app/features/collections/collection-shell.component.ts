@@ -29,7 +29,7 @@ import { EmptyStateComponent } from '../../shared/components/empty-state/empty-s
           <a class="collection-head__name" [routerLink]="['/c', ctx.slug()]">{{ ctx.name() }}</a>
         </div>
         <div class="collection-actions">
-          <a pButton [outlined]="true" class="collection-play" [routerLink]="['/play', ctx.slug()]">
+          <a pButton [outlined]="true" class="collection-play" [routerLink]="['/', ctx.slug(), 'play']">
             <i class="pi pi-play" pButtonIcon></i><span pButtonLabel>{{ 'play.title' | transloco }}</span>
           </a>
           @if (ctx.isOwner()) {

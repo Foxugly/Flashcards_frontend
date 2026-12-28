@@ -188,7 +188,7 @@ describe('PlayComponent', () => {
   it('asks to sign in, with the way back, when the owner wants accounts', () => {
     setup(null);
     flush(BASE, { code: 'play_account_required' }, 403);
-    expect(el.querySelector('.play-account a')!.getAttribute('href')).toBe('/login?returnUrl=%2Fplay%2Fwp');
+    expect(el.querySelector('.play-account a')!.getAttribute('href')).toBe('/login?returnUrl=%2Fwp%2Fplay');
   });
 
   it('says that the game is closed', () => {

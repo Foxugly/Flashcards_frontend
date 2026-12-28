@@ -9,20 +9,12 @@ import { PublicLayoutComponent } from './core/layout/public-layout/public-layout
 
 /** Open to guests; the shell is the one of the visitor. */
 const play: Route = {
-  path: 'play/:slug',
+  path: ':slug/play',
   loadComponent: () => import('./features/play/play.component').then((m) => m.PlayComponent),
   data: { titleKey: 'play.title' },
 };
 
 export const routes: Routes = [
-  {
-    path: '',
-    canMatch: [() => inject(AuthService).isAuthenticated()],
-    component: MainLayoutComponent,
-    children: [play],
-  },
-  { path: '', component: PublicLayoutComponent, children: [play] },
-
   // Authenticated area (main-layout, topmenu mode="authenticated")
   {
     path: '',
@@ -147,6 +139,17 @@ export const routes: Routes = [
       },
     ],
   },
+
+  // After the others: `/c/play` is the collection called « play ».
+  {
+    path: '',
+    canMatch: [() => inject(AuthService).isAuthenticated()],
+    component: MainLayoutComponent,
+    children: [play],
+  },
+  { path: '', component: PublicLayoutComponent, children: [play] },
+  // The first address of the games: links were given with it.
+  { path: 'play/:slug', redirectTo: ':slug/play' },
 
   { path: '**', redirectTo: '' },
 ];

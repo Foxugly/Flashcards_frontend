@@ -16,6 +16,7 @@ import { PresetEnum } from './preset-enum';
 
 
 export interface PatchedCollectionPatch { 
+    slug?: string;
     languages?: Array<string>;
     max_level?: number;
     code_digits?: number;

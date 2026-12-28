@@ -219,7 +219,8 @@
     "not_found": "Not found.",
     "play_account_required": "Sign in to play.",
     "play_empty": "No card matches this choice.",
-    "invalid_play_access": "Unknown player access."
+    "invalid_play_access": "Unknown player access.",
+    "invalid_slug": "An identifier has 2 to 80 lowercase letters, digits or dashes."
   },
   "account": {
     "register_title": "Create an account",
@@ -488,7 +489,8 @@
     "play_closed": "Closed",
     "play_hint": "Players only see the active cards. Anyone with the link can open it.",
     "copy": "Copy the link",
-    "copied": "Copied"
+    "copied": "Copied",
+    "slug_warning": "New address: {{link}}. Links already given with the old one will stop working."
   },
   "profile": {
     "change_password": "Change password",

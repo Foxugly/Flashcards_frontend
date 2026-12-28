@@ -2,6 +2,7 @@ import { HttpTestingController } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfirmationService } from '@openng/optimus-ui/api';
+import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { CollectionContext } from '../../core/api/collection-context';
@@ -169,12 +170,32 @@ describe('unsaved settings', () => {
 
   it('options: who may play is sent, with the link to give', async () => {
     const { fixture, http } = await setup(GeneralSettingsComponent);
-    expect(el(fixture).querySelector('.play-settings a')?.getAttribute('href')).toMatch(/\/play\/wp$/);
+    expect(el(fixture).querySelector('.play-settings a')?.getAttribute('href')).toMatch(/\/wp\/play\/$/);
     (fixture.componentInstance as unknown as { playAccess: string }).playAccess = 'closed';
     expect(unsaved(fixture)).toBe(true);
     el(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
     const req = http.expectOne((r) => r.method === 'PATCH');
     expect(req.request.body.play_access).toBe('closed');
+  });
+
+  it('options: the address changes, and the page follows', async () => {
+    const { fixture, http } = await setup(GeneralSettingsComponent);
+    const go = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const ctx = TestBed.inject(CollectionContext);
+    expect(el(fixture).querySelector('.slug-warning')).toBeNull();
+    type(fixture, '#gen-slug', 'Arbitres 2027');
+    await settle(fixture);
+    expect(el(fixture).querySelector('.slug-warning')).not.toBeNull();
+    // Only a saved address can be given.
+    expect(el(fixture).querySelector('.play-settings a')?.getAttribute('href')).toMatch(/\/wp\/play\/$/);
+    el(fixture).querySelector('form')!.dispatchEvent(new Event('submit'));
+    const req = http.expectOne((r) => r.method === 'PATCH');
+    expect(req.request.url).toBe(`${BASE}/`);
+    expect(req.request.body.slug).toBe('arbitres-2027');
+    req.flush({ ...ctx.collection()!, slug: 'arbitres-2027' });
+    expect(unsaved(fixture)).toBe(false);
+    expect(go).toHaveBeenCalledWith(['/c', 'arbitres-2027', 'settings'], { replaceUrl: true });
+    http.expectNone((r) => r.url.startsWith(`${BASE}/`));
   });
 
   it('options: nothing more to lose once saved', async () => {

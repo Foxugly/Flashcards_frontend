@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CheckboxModule } from '@openng/optimus-ui/checkbox';
@@ -69,6 +70,13 @@ import { SettingsTab } from './settings-base';
       <p class="meta-hint next-code">{{ 'settings.next_code' | transloco: { code: nextCode() } }}</p>
       <fieldset class="form-field play-settings">
         <legend>{{ 'settings.play' | transloco }}</legend>
+        <label for="gen-slug">{{ 'collections.slug' | transloco }}</label>
+        <input pInputText id="gen-slug" name="slug" [(ngModel)]="slug" (change)="slug = cleanSlug()" maxlength="80" autocapitalize="off" spellcheck="false" />
+        @if (cleanSlug() !== ctx.slug()) {
+          <small class="slug-warning" role="status">{{ 'settings.slug_warning' | transloco: { link: linkOf(cleanSlug()) } }}</small>
+        } @else {
+          <small class="meta-hint">{{ 'collections.slug_hint' | transloco }}</small>
+        }
         <label for="gen-play-access">{{ 'settings.play_access' | transloco }}</label>
         <p-select inputId="gen-play-access" name="play_access" [options]="playOptions()" optionLabel="label" optionValue="value" [(ngModel)]="playAccess" />
         <small class="meta-hint">{{ 'settings.play_hint' | transloco }}</small>
@@ -105,6 +113,8 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected imageGuidelines = '';
   protected imageAvoid = '';
   protected playAccess = 'public';
+  protected slug = '';
+  private readonly router = inject(Router);
   protected readonly copied = signal(false);
   private lastNumber = 0;
   /** What is saved, as `now` writes it. */
@@ -125,11 +135,12 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
     this.imageGuidelines = c.image_guidelines;
     this.imageAvoid = c.image_avoid;
     this.playAccess = c.play_access;
+    this.slug = c.slug;
     this.base = this.now();
   }
 
   private now(): string {
-    return JSON.stringify([this.names, this.used, this.reference, this.maxLevel, this.codeDigits, this.codePrefix, this.imageGuidelines, this.imageAvoid, this.playAccess]);
+    return JSON.stringify([this.names, this.used, this.reference, this.maxLevel, this.codeDigits, this.codePrefix, this.imageGuidelines, this.imageAvoid, this.playAccess, this.cleanSlug()]);
   }
 
   protected playOptions() {
@@ -138,7 +149,17 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
 
   /** What to send to the players. */
   protected playLink(): string {
-    return `${location.origin}/play/${this.ctx.slug()}`;
+    return this.linkOf(this.ctx.slug());
+  }
+
+  protected linkOf(slug: string): string {
+    return `${location.origin}/${slug}/play/`;
+  }
+
+  /** « Règles 2027 » → `regles-2027`; the saved one stays as it is. */
+  protected cleanSlug(): string {
+    if (this.slug === this.ctx.slug()) return this.slug;
+    return this.slug.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   }
 
   protected async copyLink(): Promise<void> {
@@ -181,11 +202,14 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
   protected save(): void {
     const others = this.uiLanguages.map((l) => l.code).filter((c) => this.used[c] && c !== this.reference);
     const sent = this.now();
+    const slug = this.cleanSlug();
+    const moved = slug !== this.ctx.slug();
     const languages = this.used[this.reference] ? [this.reference, ...others] : others;
     this.run(
       this.api.collectionsUpdate({
         slug: this.ctx.slug(),
         patchedCollectionPatch: {
+          ...(moved ? { slug } : {}),
           languages,
           max_level: this.maxLevel,
           code_digits: this.codeDigits,
@@ -196,7 +220,13 @@ export class GeneralSettingsComponent extends SettingsTab implements OnInit {
           translations: this.names,
         },
       }),
-      () => (this.base = sent),
+      () => {
+        this.base = sent;
+        this.copied.set(false);
+        // The page is under the former address: the new one loads the collection again.
+        if (moved) void this.router.navigate(['/c', slug, 'settings'], { replaceUrl: true });
+      },
+      !moved,
     );
   }
 }
