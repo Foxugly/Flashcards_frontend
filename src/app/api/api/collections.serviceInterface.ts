@@ -13,6 +13,7 @@ import { Observable }                                        from 'rxjs';
 
 import { AssistOut } from '../model/models';
 import { BatchRequest } from '../model/models';
+import { BulkActiveRequest } from '../model/models';
 import { BulkTransitionRequest } from '../model/models';
 import { BulkTransitionResponse } from '../model/models';
 import { CardDetail } from '../model/models';
@@ -72,6 +73,11 @@ export interface CardChangelogListRequestParams {
     pageSize?: number;
     since?: string;
     until?: string;
+}
+
+export interface CardsActiveManyRequestParams {
+    slug: string;
+    bulkActiveRequest: BulkActiveRequest;
 }
 
 export interface CardsArchiveRequestParams {
@@ -458,6 +464,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardChangelogList(requestParameters: CardChangelogListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedChangeLogOutList>;
+
+    /**
+     * 
+     * Shows each card to the players, or hides it; says why for those that cannot be.
+     * @endpoint post /api/v1/collections/{slug}/bulk/active/
+* @param requestParameters
+     */
+    cardsActiveMany(requestParameters: CardsActiveManyRequestParams, extraHttpRequestParams?: any): Observable<BulkTransitionResponse>;
 
     /**
      * 
