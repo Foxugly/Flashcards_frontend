@@ -309,6 +309,26 @@ describe('CardListComponent — cards in series', () => {
     http.expectOne(isList);
   });
 
+  it('activates the ticked cards whose status allows it, and hides the others again', async () => {
+    const ready = (n: number, active: boolean) => item(n, { active, status: { ...ITEM.status, allows_active: true } });
+    const draft = item(3, { active: false, status: { ...ITEM.status, key: 'draft', allows_active: false } });
+    const { el, http, settle, tick, press, asked } = await open('moderator', [ready(1, false), ready(2, true), draft]);
+    await tick(0);
+    http.expectOne(at('transitions/')).flush([]);
+    await settle();
+    expect(el.querySelector('.selection-activate')?.textContent?.trim()).toBe('Activer (1)');
+    expect(el.querySelector('.selection-deactivate')?.textContent?.trim()).toBe('Désactiver (1)');
+    expect(el.querySelector('.selection-inactive')?.textContent).toContain('1 carte(s)');
+    await press('.selection-activate');
+    expect(asked).toEqual(['Montrer 1 carte(s) aux joueurs ?']);
+    const req = http.expectOne(at('bulk/active/'));
+    expect(req.request.body).toEqual({ codes: ['WP-001'], active: true });
+    req.flush({ moved: ['WP-001'], refused: [] });
+    await settle();
+    expect(el.querySelector('app-card-selection')).toBeNull();
+    http.expectOne(isList);
+  });
+
   it('says the cost, starts the batch, follows it and shows what was not drawn', async () => {
     const { el, http, settle, tick, press, asked } = await open('owner', [item(1), item(2, { illustration: 'done' })]);
     await tick(0);

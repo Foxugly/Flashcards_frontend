@@ -401,7 +401,17 @@
     "batch_choose": "Choisir les images",
     "batch_problems": "Cartes sans image ({{n}})",
     "batch_held": "scène à corriger",
-    "batch_progress": "Avancement des illustrations"
+    "batch_progress": "Avancement des illustrations",
+    "activate": "Activer ({{n}})",
+    "deactivate": "Désactiver ({{n}})",
+    "activate_blocked": "{{n}} carte(s) dans un statut qui ne permet pas encore l'activation.",
+    "activate_title": "Activer les cartes",
+    "activate_confirm": "Montrer {{n}} carte(s) aux joueurs ?",
+    "activate_done": "{{n}} carte(s) visible(s) par les joueurs",
+    "deactivate_title": "Désactiver les cartes",
+    "deactivate_confirm": "Cacher {{n}} carte(s) aux joueurs ?",
+    "deactivate_done": "{{n}} carte(s) cachée(s) aux joueurs",
+    "activate_refused": "Cartes inchangées :"
   },
   "log": {
     "at": "Date",

@@ -171,7 +171,7 @@ export class CardListComponent {
   protected pickCards(cards: CardListItem[], on: boolean): void {
     const next = new Map(this.selected());
     for (const c of cards) {
-      if (on) next.set(c.code, { code: c.code, status: c.status.key, illustration: c.illustration });
+      if (on) next.set(c.code, { code: c.code, status: c.status.key, illustration: c.illustration, active: c.active, activable: c.status.allows_active });
       else next.delete(c.code);
     }
     this.selected.set(next);

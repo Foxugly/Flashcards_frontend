@@ -28,6 +28,7 @@ model/assist-out.ts
 model/batch-problem-state-enum.ts
 model/batch-problem.ts
 model/batch-request.ts
+model/bulk-active-request.ts
 model/bulk-refused.ts
 model/bulk-transition-request.ts
 model/bulk-transition-response.ts

@@ -1,10 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
+import { Observable } from 'rxjs';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { MessageModule } from '@openng/optimus-ui/message';
 
-import { CollectionsService, IllustrationEnum, TransitionOut } from '../../api';
+import { BulkTransitionResponse, CollectionsService, IllustrationEnum, TransitionOut } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { apiErrorKey, errorCodeKey } from '../../shared/cards/api-errors';
 
@@ -13,6 +14,10 @@ export interface SelectedCard {
   /** Key of its status. */
   status: string;
   illustration: IllustrationEnum;
+  /** Shown to the players. */
+  active: boolean;
+  /** Its status lets it be shown. */
+  activable: boolean;
 }
 
 /** The server's limit for one batch. */
@@ -36,11 +41,18 @@ const BATCH_MAX = 100;
         } @empty {
           @if (transitions()) { <small>{{ 'cards.move_none' | transloco }}</small> }
         }
+        @if (hidden().length) {
+          <p-button class="selection-activate" severity="success" size="small" icon="pi pi-eye" [label]="'cards.activate' | transloco: { n: hidden().length }" [disabled]="busy()" (onClick)="show(true, hidden())" />
+        }
+        @if (shown().length) {
+          <p-button class="selection-deactivate" severity="secondary" [outlined]="true" size="small" icon="pi pi-eye-slash" [label]="'cards.deactivate' | transloco: { n: shown().length }" [disabled]="busy()" (onClick)="show(false, shown())" />
+        }
         @if (owner()) {
           <p-button class="selection-draw" severity="help" size="small" icon="pi pi-sparkles" [label]="'cards.batch_draw' | transloco: { n: cards().length }" [disabled]="busy() || drawing() || cards().length > max" (onClick)="draw.emit(cards())" />
           @if (cards().length > max) { <small>{{ 'cards.batch_too_many' | transloco }}</small> }
         }
       </span>
+      @if (blocked(); as n) { <small class="selection-inactive">{{ 'cards.activate_blocked' | transloco: { n } }}</small> }
       @if (errorKey(); as key) { <p-message severity="error" size="small" [text]="key | transloco" role="alert" /> }
     </section>
   `,
@@ -92,6 +104,10 @@ export class CardSelectionComponent {
       .filter((m) => m.codes.length);
   });
 
+  protected readonly hidden = computed(() => this.cards().filter((c) => c.activable && !c.active).map((c) => c.code));
+  protected readonly shown = computed(() => this.cards().filter((c) => c.active).map((c) => c.code));
+  protected readonly blocked = computed(() => this.cards().filter((c) => !c.activable && !c.active).length);
+
   constructor() {
     effect(() => {
       const slug = this.slug();
@@ -105,23 +121,43 @@ export class CardSelectionComponent {
   }
 
   protected move(m: { to: string; name: string; codes: string[] }): void {
+    this.ask(
+      'cards.change_status',
+      this.i18n.translate('cards.move_confirm', { n: m.codes.length, status: m.name }),
+      () => this.api.cardsTransitionMany({ slug: this.slug(), bulkTransitionRequest: { codes: m.codes, to: m.to } }),
+      (n) => this.i18n.translate('cards.moved', { n, status: m.name }),
+      'cards.move_refused',
+    );
+  }
+
+  /** To the players, or away from them. */
+  protected show(active: boolean, codes: string[]): void {
+    const key = active ? 'cards.activate' : 'cards.deactivate';
+    this.ask(
+      key + '_title',
+      this.i18n.translate(key + '_confirm', { n: codes.length }),
+      () => this.api.cardsActiveMany({ slug: this.slug(), bulkActiveRequest: { codes, active } }),
+      (n) => this.i18n.translate(key + '_done', { n }),
+      'cards.activate_refused',
+    );
+  }
+
+  private ask(header: string, message: string, call: () => Observable<BulkTransitionResponse>, done: (n: number) => string, refused: string): void {
     this.confirm.confirm({
-      header: this.i18n.translate('cards.change_status'),
-      message: this.i18n.translate('cards.move_confirm', { n: m.codes.length, status: m.name }),
+      header: this.i18n.translate(header),
+      message,
       acceptLabel: this.i18n.translate('common.confirm'),
       rejectLabel: this.i18n.translate('common.cancel'),
       accept: () => {
         this.busy.set(true);
         this.errorKey.set(null);
-        this.api.cardsTransitionMany({ slug: this.slug(), bulkTransitionRequest: { codes: m.codes, to: m.to } }).subscribe({
+        call().subscribe({
           next: (res) => {
             this.busy.set(false);
-            if (res.moved.length) {
-              this.toast.add({ severity: 'success', summary: this.i18n.translate('cards.moved', { n: res.moved.length, status: m.name }), life: 4000 });
-            }
+            if (res.moved.length) this.toast.add({ severity: 'success', summary: done(res.moved.length), life: 4000 });
             if (res.refused.length) {
               const why = res.refused.map((r) => `${r.code} (${this.i18n.translate(errorCodeKey(r.error))})`).join(', ');
-              this.toast.add({ severity: 'warn', summary: this.i18n.translate('cards.move_refused'), detail: why, sticky: true });
+              this.toast.add({ severity: 'warn', summary: this.i18n.translate(refused), detail: why, sticky: true });
             }
             this.moved.emit();
           },
