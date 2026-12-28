@@ -401,7 +401,17 @@
     "batch_choose": "Choose the images",
     "batch_problems": "Cards without an image ({{n}})",
     "batch_held": "scene to correct",
-    "batch_progress": "Progress of the illustrations"
+    "batch_progress": "Progress of the illustrations",
+    "activate": "Activate ({{n}})",
+    "deactivate": "Deactivate ({{n}})",
+    "activate_blocked": "{{n}} card(s) in a status that does not allow activation yet.",
+    "activate_title": "Activate the cards",
+    "activate_confirm": "Show {{n}} card(s) to the players?",
+    "activate_done": "{{n}} card(s) visible to the players",
+    "deactivate_title": "Deactivate the cards",
+    "deactivate_confirm": "Hide {{n}} card(s) from the players?",
+    "deactivate_done": "{{n}} card(s) hidden from the players",
+    "activate_refused": "Unchanged cards:"
   },
   "log": {
     "at": "Date",

@@ -401,7 +401,17 @@
     "batch_choose": "Afbeeldingen kiezen",
     "batch_problems": "Kaarten zonder afbeelding ({{n}})",
     "batch_held": "scène te verbeteren",
-    "batch_progress": "Voortgang van de illustraties"
+    "batch_progress": "Voortgang van de illustraties",
+    "activate": "Activeren ({{n}})",
+    "deactivate": "Deactiveren ({{n}})",
+    "activate_blocked": "{{n}} kaart(en) in een status die activeren nog niet toelaat.",
+    "activate_title": "Kaarten activeren",
+    "activate_confirm": "{{n}} kaart(en) aan de spelers tonen?",
+    "activate_done": "{{n}} kaart(en) zichtbaar voor de spelers",
+    "deactivate_title": "Kaarten deactiveren",
+    "deactivate_confirm": "{{n}} kaart(en) voor de spelers verbergen?",
+    "deactivate_done": "{{n}} kaart(en) verborgen voor de spelers",
+    "activate_refused": "Ongewijzigde kaarten:"
   },
   "log": {
     "at": "Datum",

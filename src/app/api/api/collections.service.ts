@@ -21,6 +21,8 @@ import { AssistOut } from '../model/assist-out';
 // @ts-ignore
 import { BatchRequest } from '../model/batch-request';
 // @ts-ignore
+import { BulkActiveRequest } from '../model/bulk-active-request';
+// @ts-ignore
 import { BulkTransitionRequest } from '../model/bulk-transition-request';
 // @ts-ignore
 import { BulkTransitionResponse } from '../model/bulk-transition-response';
@@ -118,6 +120,7 @@ import { BaseService } from '../api.base.service';
 import {
     CollectionsServiceInterface,
     CardChangelogListRequestParams,
+    CardsActiveManyRequestParams,
     CardsArchiveRequestParams,
     CardsCloneRequestParams,
     CardsCreateRequestParams,
@@ -318,6 +321,82 @@ export class CollectionsService extends BaseService implements CollectionsServic
             {
                 context: localVarHttpContext,
                 params: localVarQueryParameters.toHttpParams(),
+                responseType: <any>responseType_,
+                ...(withCredentials ? { withCredentials } : {}),
+                headers: localVarHeaders,
+                observe: observe,
+                ...(localVarTransferCache !== undefined ? { transferCache: localVarTransferCache } : {}),
+                reportProgress: reportProgress
+            }
+        );
+    }
+
+    /**
+     * Shows each card to the players, or hides it; says why for those that cannot be.
+     * @endpoint post /api/v1/collections/{slug}/bulk/active/
+     * @param requestParameters
+     * @param observe set whether or not to return the data Observable as the body, response or events. defaults to returning the body.
+     * @param reportProgress flag to report request and response progress.
+     * @param options additional options
+     */
+    public cardsActiveMany(requestParameters: CardsActiveManyRequestParams, observe?: 'body', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<BulkTransitionResponse>;
+    public cardsActiveMany(requestParameters: CardsActiveManyRequestParams, observe?: 'response', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpResponse<BulkTransitionResponse>>;
+    public cardsActiveMany(requestParameters: CardsActiveManyRequestParams, observe?: 'events', reportProgress?: boolean, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<HttpEvent<BulkTransitionResponse>>;
+    public cardsActiveMany(requestParameters: CardsActiveManyRequestParams, observe: any = 'body', reportProgress: boolean = false, options?: {httpHeaderAccept?: 'application/json', context?: HttpContext, transferCache?: boolean}): Observable<any> {
+        const slug = requestParameters?.slug;
+        if (slug === null || slug === undefined) {
+            throw new Error('Required parameter slug was null or undefined when calling cardsActiveMany.');
+        }
+        const bulkActiveRequest = requestParameters?.bulkActiveRequest;
+        if (bulkActiveRequest === null || bulkActiveRequest === undefined) {
+            throw new Error('Required parameter bulkActiveRequest was null or undefined when calling cardsActiveMany.');
+        }
+
+        let localVarHeaders = this.defaultHeaders;
+
+        // authentication (jwtAuth) required
+        localVarHeaders = this.configuration.addCredentialToHeaders('jwtAuth', 'Authorization', localVarHeaders, 'Bearer ');
+
+        const localVarHttpHeaderAcceptSelected: string | undefined = options?.httpHeaderAccept ?? this.configuration.selectHeaderAccept([
+            'application/json'
+        ]);
+        if (localVarHttpHeaderAcceptSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Accept', localVarHttpHeaderAcceptSelected);
+        }
+
+        const localVarHttpContext: HttpContext = options?.context ?? new HttpContext();
+
+        const localVarTransferCache: boolean = options?.transferCache ?? true;
+
+
+        // to determine the Content-Type header
+        const consumes: string[] = [
+            'application/json',
+            'application/x-www-form-urlencoded',
+            'multipart/form-data'
+        ];
+        const httpContentTypeSelected: string | undefined = this.configuration.selectHeaderContentType(consumes);
+        if (httpContentTypeSelected !== undefined) {
+            localVarHeaders = localVarHeaders.set('Content-Type', httpContentTypeSelected);
+        }
+
+        let responseType_: 'text' | 'json' | 'blob' = 'json';
+        if (localVarHttpHeaderAcceptSelected) {
+            if (localVarHttpHeaderAcceptSelected.startsWith('text')) {
+                responseType_ = 'text';
+            } else if (this.configuration.isJsonMime(localVarHttpHeaderAcceptSelected)) {
+                responseType_ = 'json';
+            } else {
+                responseType_ = 'blob';
+            }
+        }
+
+        let localVarPath = `/api/v1/collections/${this.configuration.encodeParam({name: "slug", value: slug, in: "path", style: "simple", explode: false, dataType: "string", dataFormat: undefined})}/bulk/active/`;
+        const { basePath, withCredentials } = this.configuration;
+        return this.httpClient.request<BulkTransitionResponse>('post', `${basePath}${localVarPath}`,
+            {
+                context: localVarHttpContext,
+                body: bulkActiveRequest,
                 responseType: <any>responseType_,
                 ...(withCredentials ? { withCredentials } : {}),
                 headers: localVarHeaders,

@@ -9,6 +9,7 @@ export * from './assist-out';
 export * from './batch-problem';
 export * from './batch-problem-state-enum';
 export * from './batch-request';
+export * from './bulk-active-request';
 export * from './bulk-refused';
 export * from './bulk-transition-request';
 export * from './bulk-transition-response';
