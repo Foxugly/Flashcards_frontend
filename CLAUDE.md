@@ -17,7 +17,7 @@ Transloco fr/nl/en) over `Foxugly/Flashcards_server`. Fleet-wide rules: `~/.clau
   forgot / reset), `collections` (list, superadmin create, `/c/:slug` shell + tabs), `cards` (list
   with URL filters, editor + model + history, unsaved-changes guard), `log`, `settings` (owner),
   `profile`.
-- `src/app/features/play/`: the player screen `/play/:slug`, open to guests (`canMatch` picks the shell);
+- `src/app/features/play/`: the player screen `/:slug/play`, open to guests (`canMatch` picks the shell);
   a guest's scores stay in `localStorage` (`play-memory.ts`), an account's on the server.
 - `src/app/shared/`: `cards/` (`apiErrorKey`, status tag, language badges), `i18n/pickLang`,
   `turnstile/`, `components/` (auth-card, page-header, empty-state).

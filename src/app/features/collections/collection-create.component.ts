@@ -36,7 +36,7 @@ export class CollectionCreateComponent {
   protected readonly languages = AVAILABLE_LANGUAGES;
 
   protected readonly form = inject(FormBuilder).nonNullable.group({
-    slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]+$/)]],
+    slug: ['', [Validators.required, Validators.pattern(/^[a-z0-9-]{2,80}$/)]],
     code_prefix: ['', [Validators.required, Validators.pattern(/^[A-Z0-9]{1,10}$/)]],
     owner_email: ['', [Validators.email]],
     /** A preset, or `/` and the slug of an own collection. */

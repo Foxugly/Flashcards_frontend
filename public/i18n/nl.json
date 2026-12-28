@@ -219,7 +219,8 @@
     "not_found": "Niet gevonden.",
     "play_account_required": "Meld je aan om te spelen.",
     "play_empty": "Geen enkele kaart past bij deze keuze.",
-    "invalid_play_access": "Onbekende toegang voor spelers."
+    "invalid_play_access": "Onbekende toegang voor spelers.",
+    "invalid_slug": "Een identificatie heeft 2 tot 80 kleine letters, cijfers of streepjes."
   },
   "account": {
     "register_title": "Account aanmaken",
@@ -488,7 +489,8 @@
     "play_closed": "Gesloten",
     "play_hint": "Spelers zien alleen de actieve kaarten. Iedereen met de link kan hem openen.",
     "copy": "Link kopiëren",
-    "copied": "Gekopieerd"
+    "copied": "Gekopieerd",
+    "slug_warning": "Nieuw adres: {{link}}. Links die al met het oude adres gedeeld zijn, werken dan niet meer."
   },
   "profile": {
     "change_password": "Wachtwoord wijzigen",

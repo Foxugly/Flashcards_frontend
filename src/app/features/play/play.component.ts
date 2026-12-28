@@ -18,7 +18,7 @@ import { LocalGame, localGames, localMarks, rememberGame, rememberMarks, remembe
 
 const SIZES = [10, 20, null] as const;
 
-/** `/play/:slug`: choose a game, play it, see the score. Open to guests. */
+/** `/:slug/play`: choose a game, play it, see the score. Open to guests. */
 @Component({
   selector: 'app-play',
   standalone: true,
@@ -278,7 +278,7 @@ export class PlayComponent {
   }
 
   protected here(): string {
-    return `/play/${this.slug()}`;
+    return `/${this.slug()}/play`;
   }
 
   private finish(): void {

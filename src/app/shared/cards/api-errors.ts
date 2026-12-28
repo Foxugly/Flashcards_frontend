@@ -52,6 +52,7 @@ export const API_ERROR_CODES = [
   'already_member',
   'cannot_remove_owner',
   'slug_taken',
+  'invalid_slug',
   'name_required',
   'invalid_collection',
   'forbidden',

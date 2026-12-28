@@ -61,7 +61,7 @@ describe('CollectionsListComponent — to play', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('.to-play a')].map((a) => a.getAttribute('href'));
-    expect(links).toEqual(['/play/autre', '/play/avant']);
+    expect(links).toEqual(['/autre/play', '/avant/play']);
   });
 });
 

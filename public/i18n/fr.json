@@ -219,7 +219,8 @@
     "not_found": "Introuvable.",
     "play_account_required": "Connecte-toi pour jouer.",
     "play_empty": "Aucune carte ne correspond à ce choix.",
-    "invalid_play_access": "Accès des joueurs inconnu."
+    "invalid_play_access": "Accès des joueurs inconnu.",
+    "invalid_slug": "Un identifiant a de 2 à 80 lettres minuscules, chiffres ou tirets."
   },
   "account": {
     "register_title": "Créer un compte",
@@ -488,7 +489,8 @@
     "play_closed": "Fermé",
     "play_hint": "Les joueurs ne voient que les cartes actives. Toute personne qui a le lien peut l'ouvrir.",
     "copy": "Copier le lien",
-    "copied": "Copié"
+    "copied": "Copié",
+    "slug_warning": "Nouvelle adresse : {{link}}. Les liens déjà donnés avec l'ancienne ne marcheront plus."
   },
   "profile": {
     "change_password": "Changer de mot de passe",

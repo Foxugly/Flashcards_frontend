@@ -2,6 +2,7 @@
 .settings-tabs button { background: none; border: 1px solid transparent; border-radius: .375rem; padding: .3rem .7rem; color: inherit; cursor: pointer; }
 .settings-tabs button.is-active { border-color: var(--p-primary-color); color: var(--p-primary-color); }
 :host ::ng-deep {
+  .slug-warning { color: var(--warn); overflow-wrap: anywhere; }
   /* One width for the whole tab: forms, fieldsets, language tabs and tables. */
   .settings-form { display: grid; gap: var(--space-3, .75rem); width: 100%; }
   .settings-form fieldset { margin: 0; min-width: 0; display: grid; gap: var(--space-1, .25rem); padding: var(--space-3, .75rem); border: 1px solid var(--p-content-border-color); border-radius: .5rem; }
