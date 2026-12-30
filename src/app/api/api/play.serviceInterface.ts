@@ -14,6 +14,7 @@ import { Observable }                                        from 'rxjs';
 import { PlayDeal } from '../model/models';
 import { PlayOverview } from '../model/models';
 import { PlayReply } from '../model/models';
+import { PlayReport } from '../model/models';
 import { PlayStart } from '../model/models';
 import { PlayVerdict } from '../model/models';
 import { Played } from '../model/models';
@@ -34,6 +35,11 @@ export interface PlayMarkRequestParams {
 
 export interface PlayOverviewRequestParams {
     slug: string;
+}
+
+export interface PlayReportRequestParams {
+    slug: string;
+    playReport: PlayReport;
 }
 
 export interface PlayStartRequestParams {
@@ -81,6 +87,14 @@ export interface PlayServiceInterface {
      * @endpoint get /api/v1/play/
 */
     playPlayed(extraHttpRequestParams?: any): Observable<Array<Played>>;
+
+    /**
+     * 
+     * A mistake on a card, from any player.
+     * @endpoint post /api/v1/play/{slug}/reports/
+* @param requestParameters
+     */
+    playReport(requestParameters: PlayReportRequestParams, extraHttpRequestParams?: any): Observable<{}>;
 
     /**
      * 

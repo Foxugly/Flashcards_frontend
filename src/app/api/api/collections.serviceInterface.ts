@@ -44,6 +44,7 @@ import { PatchedDocumentPatch } from '../model/models';
 import { PatchedStatusIn } from '../model/models';
 import { PatchedTransitionIn } from '../model/models';
 import { Place } from '../model/models';
+import { ReportsHandledRequest } from '../model/models';
 import { RetouchRequest } from '../model/models';
 import { SceneAdaptRequest } from '../model/models';
 import { SceneAdaptResponse } from '../model/models';
@@ -148,7 +149,14 @@ export interface CardsListRequestParams {
     page?: number;
     pageSize?: number;
     q?: string;
+    reported?: boolean;
     status?: Array<string>;
+}
+
+export interface CardsReportsHandledRequestParams {
+    code: string;
+    slug: string;
+    reportsHandledRequest: ReportsHandledRequest;
 }
 
 export interface CardsRestoreRequestParams {
@@ -560,6 +568,14 @@ export interface CollectionsServiceInterface {
 * @param requestParameters
      */
     cardsList(requestParameters: CardsListRequestParams, extraHttpRequestParams?: any): Observable<PaginatedCardListItemList>;
+
+    /**
+     * 
+     * Base view: &#x60;self.collection&#x60; is resolved (and access checked) first.
+     * @endpoint post /api/v1/collections/{slug}/cards/{code}/reports/handled/
+* @param requestParameters
+     */
+    cardsReportsHandled(requestParameters: CardsReportsHandledRequestParams, extraHttpRequestParams?: any): Observable<CardDetail>;
 
     /**
      * 

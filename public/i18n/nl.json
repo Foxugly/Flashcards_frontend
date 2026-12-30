@@ -411,7 +411,13 @@
     "deactivate_title": "Kaarten deactiveren",
     "deactivate_confirm": "{{n}} kaart(en) voor de spelers verbergen?",
     "deactivate_done": "{{n}} kaart(en) verborgen voor de spelers",
-    "activate_refused": "Ongewijzigde kaarten:"
+    "activate_refused": "Ongewijzigde kaarten:",
+    "reported": "Gemeld door een speler",
+    "reported_one": "1 kaart gemeld door spelers",
+    "reported_other": "{{n}} kaarten gemeld door spelers",
+    "reports_title": "Gemeld door spelers",
+    "report_no_comment": "(zonder commentaar)",
+    "reports_handled": "Als afgehandeld markeren"
   },
   "log": {
     "at": "Datum",
@@ -891,6 +897,15 @@
     "praise_perfect": "Foutloos!",
     "praise_good": "Heel goed!",
     "praise_fair": "Niet slecht, ga zo door!",
-    "praise_low": "Nog oefenen: bekijk je fouten."
+    "praise_low": "Nog oefenen: bekijk je fouten.",
+    "edit_card": "Deze kaart bewerken",
+    "report": "Fout melden",
+    "report_what": "Wat klopt er niet? (optioneel)",
+    "report_send": "Versturen",
+    "report_sent": "Bedankt, het team kijkt ernaar.",
+    "zoom": "Illustratie vergroten",
+    "unfinished": "Je hebt een spel lopen.",
+    "resume": "Hervatten (kaart {{n}} van {{total}})",
+    "resume_drop": "Opgeven"
   }
 }

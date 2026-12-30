@@ -140,6 +140,10 @@
         appendTo="body"
       />
     </div>
+    <span class="form-check filter-reported">
+      <p-checkbox inputId="f-reported" [binary]="true" [ngModel]="filters().reported" (onChange)="update({ reported: $event.checked })" />
+      <label for="f-reported">{{ 'cards.reported' | transloco }}</label>
+    </span>
     <span class="form-check filter-archived">
       <p-checkbox inputId="f-archived" [binary]="true" [ngModel]="filters().archived" (onChange)="update({ archived: $event.checked })" />
       <label for="f-archived">{{ 'cards.archived' | transloco }}</label>
@@ -158,6 +162,10 @@
     }
     <p-button class="clear-filters" [text]="true" size="small" icon="pi pi-filter-slash" [label]="'cards.clear_filters' | transloco" (onClick)="clear()" />
   </div>
+}
+
+@if (reportedCount() && !filters().reported) {
+  <p-button class="show-reported" severity="warn" [outlined]="true" size="small" icon="pi pi-flag" [label]="(reportedCount() === 1 ? 'cards.reported_one' : 'cards.reported_other') | transloco: { n: reportedCount() }" (onClick)="update({ reported: true })" />
 }
 
 <app-card-batch [slug]="ctx.slug()" [owner]="ctx.isOwner()" [shown]="filters().illustrations" (show)="showIllustrations($event)" (progressed)="refresh()" (started)="clearSelection()" />
@@ -245,6 +253,9 @@
                   <app-status-tag [label]="ctx.statusName(item.status)" [color]="item.status.color" />
                   @if (item.check; as v) {
                     <i class="pi card-check" [class]="'card-check card-check--' + v + ' pi ' + checkIcon(v)" [attr.title]="'checks.verdict_' + v | transloco" [attr.aria-label]="'checks.verdict_' + v | transloco"></i>
+                  }
+                  @if (item.open_reports) {
+                    <i class="pi pi-flag card-reported" [attr.title]="'cards.reported' | transloco" [attr.aria-label]="'cards.reported' | transloco"></i>
                   }
                   @if (item.active) {
                     <span class="card-active-mark"><i class="pi pi-check-circle"></i> {{ 'cards.active' | transloco }}</span>

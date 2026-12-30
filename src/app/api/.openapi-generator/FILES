@@ -38,6 +38,7 @@ model/card-image-out.ts
 model/card-image-state-enum.ts
 model/card-in.ts
 model/card-list-item.ts
+model/card-report.ts
 model/card-text.ts
 model/category-in.ts
 model/category-out.ts
@@ -108,12 +109,14 @@ model/play-game.ts
 model/play-group.ts
 model/play-overview.ts
 model/play-reply.ts
+model/play-report.ts
 model/play-start.ts
 model/play-verdict.ts
 model/played.ts
 model/preset-enum.ts
 model/refresh-request.ts
 model/register.ts
+model/reports-handled-request.ts
 model/reset-confirm.ts
 model/retouch-request.ts
 model/scene-adapt-request.ts

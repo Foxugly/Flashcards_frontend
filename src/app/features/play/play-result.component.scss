@@ -31,7 +31,7 @@ ul { display: grid; gap: .75rem; margin: 0; padding: 0; list-style: none; }
 summary { cursor: pointer; min-height: 2.5rem; }
 .review-head { display: flex; gap: .75rem; }
 .review-head > div { display: grid; align-content: start; gap: .15rem; }
-.review-head img { flex: none; width: 6rem; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .35rem; }
+.review-head app-play-image { flex: none; width: 6rem; }
 small, em { color: var(--p-text-muted-color); }
 em { margin-left: auto; font-size: .8rem; font-style: normal; text-align: right; }
 .review-answers { gap: .35rem; }

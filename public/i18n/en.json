@@ -411,7 +411,13 @@
     "deactivate_title": "Deactivate the cards",
     "deactivate_confirm": "Hide {{n}} card(s) from the players?",
     "deactivate_done": "{{n}} card(s) hidden from the players",
-    "activate_refused": "Unchanged cards:"
+    "activate_refused": "Unchanged cards:",
+    "reported": "Reported by a player",
+    "reported_one": "1 card reported by players",
+    "reported_other": "{{n}} cards reported by players",
+    "reports_title": "Reported by players",
+    "report_no_comment": "(no comment)",
+    "reports_handled": "Mark as handled"
   },
   "log": {
     "at": "Date",
@@ -891,6 +897,15 @@
     "praise_perfect": "No mistakes!",
     "praise_good": "Very good!",
     "praise_fair": "Not bad, keep going!",
-    "praise_low": "Needs work: look at your mistakes."
+    "praise_low": "Needs work: look at your mistakes.",
+    "edit_card": "Edit this card",
+    "report": "Report a mistake",
+    "report_what": "What is wrong? (optional)",
+    "report_send": "Send",
+    "report_sent": "Thank you, the team will have a look.",
+    "zoom": "Enlarge the illustration",
+    "unfinished": "You have a game in progress.",
+    "resume": "Resume (card {{n}} of {{total}})",
+    "resume_drop": "Give up"
   }
 }

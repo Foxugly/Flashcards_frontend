@@ -6,6 +6,8 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { PlayCard, PlayCategory, PlayVerdict } from '../../api';
 import { LanguageService } from '../../core/i18n/language.service';
 import { pickLang } from '../../shared/i18n/pick-lang';
+import { PlayCardToolsComponent, PlayEditComponent } from './play-card-tools.component';
+import { PlayImageComponent } from './play-image.component';
 
 /** One card of the game and what was answered. */
 export interface Turn {
@@ -22,14 +24,14 @@ export function percent(right: number, total: number): number {
 @Component({
   selector: 'app-play-result',
   standalone: true,
-  imports: [NgTemplateOutlet, TranslocoPipe, ButtonModule],
+  imports: [NgTemplateOutlet, TranslocoPipe, ButtonModule, PlayCardToolsComponent, PlayEditComponent, PlayImageComponent],
   template: `
     <ng-template #review let-t>
       <li [class.is-right]="t.verdict.correct">
         <div class="review-head">
-          @if (t.card.image_url) { <img [src]="t.card.image_url" alt="" loading="lazy" /> }
+          @if (t.card.image_url) { <app-play-image class="small" [src]="t.card.image_url" [code]="t.card.code" /> }
           <div>
-            <small>{{ t.card.code }}</small>
+            <small>{{ t.card.code }} @if (canEdit()) { <app-play-edit [slug]="slug()" [code]="t.card.code" /> }</small>
             <strong>{{ text(t.card.title) }}</strong>
           </div>
         </div>
@@ -50,6 +52,7 @@ export function percent(right: number, total: number): number {
         <button type="button" class="play-mark" [attr.aria-pressed]="marks().has(t.card.code)" (click)="mark.emit(t.card.code)">
           <i class="pi" [class.pi-bookmark]="!marks().has(t.card.code)" [class.pi-bookmark-fill]="marks().has(t.card.code)" aria-hidden="true"></i> {{ 'play.mark' | transloco }}
         </button>
+        <app-play-card-tools [slug]="slug()" [code]="t.card.code" />
       </li>
     </ng-template>
 
@@ -112,6 +115,8 @@ export class PlayResultComponent {
   readonly reference = input('fr');
   readonly marks = input<ReadonlySet<string>>(new Set());
   readonly busy = input(false);
+  readonly slug = input.required<string>();
+  readonly canEdit = input(false);
   readonly mark = output<string>();
   readonly replay = output<void>();
   readonly again = output<void>();

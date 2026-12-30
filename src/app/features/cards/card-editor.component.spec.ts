@@ -665,3 +665,21 @@ describe('CardEditorComponent — illustrations', () => {
     http.expectOne(IMAGES);
   });
 });
+
+describe('CardEditorComponent — reports of the players', () => {
+  it('shows them, and closes only those shown', async () => {
+    const { fixture, http } = await setup();
+    const reports = [{ id: 4, comment: 'La réponse est fausse', created_at: '2026-12-30T10:00:00Z' }, { id: 5, comment: '', created_at: '2026-12-30T09:00:00Z' }];
+    http.expectOne(CARD_URL).flush({ ...CARD, open_reports: 2, reports });
+    await settle(fixture);
+    const box = () => el(fixture).querySelector('.reports');
+    expect(box()!.textContent).toContain('La réponse est fausse');
+    expect(box()!.textContent).toContain('(sans commentaire)');
+    el(fixture).querySelector<HTMLButtonElement>('.reports-handled button')!.click();
+    const req = http.expectOne(`${CARD_URL}reports/handled/`);
+    expect(req.request.body).toEqual({ ids: [4, 5] });
+    req.flush({ ...CARD, open_reports: 0, reports: [] });
+    await settle(fixture);
+    expect(box()).toBeNull();
+  });
+});

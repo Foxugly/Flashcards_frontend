@@ -15,7 +15,6 @@ p { margin: 0; }
 .play-drafts { justify-self: start; }
 .play-progress { display: flex; align-items: center; gap: .75rem; }
 .play-progress progress { flex: 1; min-width: 0; accent-color: var(--p-primary-color); }
-.play-image { width: 100%; max-height: 45vh; object-fit: contain; border-radius: .5rem; background: var(--p-content-hover-background); }
 .play-meta { display: flex; gap: .75rem; font-size: .85rem; }
 .play-meta { align-items: center; }
 .play-mark {
@@ -52,3 +51,5 @@ p { margin: 0; }
 .play-verdict p { white-space: pre-wrap; }
 .play-history ul { display: grid; gap: .5rem; margin: .5rem 0 0; padding: 0; list-style: none; }
 .play-history li { display: flex; gap: 1rem; }
+.play-resume { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: .75rem 1rem; border: 1px solid var(--p-primary-color); border-radius: .5rem; background: var(--p-content-background); }
+.play-resume strong { width: 100%; }

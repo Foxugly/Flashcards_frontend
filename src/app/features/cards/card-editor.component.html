@@ -29,6 +29,9 @@
   @if (errorKey(); as key) {
     <p-message severity="error" [text]="key | transloco" role="alert" class="card-error" />
   }
+  @if (card(); as c) {
+    @if (c.reports?.length) { <app-card-reports [slug]="ctx.slug()" [card]="c" (handled)="reportsHandled($event)" /> }
+  }
   @if (card()?.last_check; as lc) {
     <section class="card-check-result" [class]="'card-check-result card-check-result--' + lc.verdict" [attr.aria-label]="'checks.title' | transloco">
       <p class="card-check-result__head">

@@ -30,7 +30,10 @@ const ITEM = {
   updated_at: '2026-12-06T10:00:00Z',
 };
 
-const isList = (r: { url: string }) => r.url === `${API}/api/v1/collections/wp/cards/`;
+const isCards = (r: { url: string }) => r.url === `${API}/api/v1/collections/wp/cards/`;
+/** How many cards players reported: asked beside the list. */
+const isReported = (r: { url: string; params: { get(name: string): string | null } }) => isCards(r) && r.params.get('page_size') === '1';
+const isList = (r: { url: string; params: { get(name: string): string | null } }) => isCards(r) && !isReported(r);
 
 async function setup(url = '/c/wp', role?: 'owner' | 'moderator') {
   localStorage.setItem('lang', 'fr');
@@ -72,6 +75,23 @@ async function openStatuses(fixture: ComponentFixture<unknown>, selector = 'p-mu
 }
 
 describe('CardListComponent', () => {
+  it('says how many cards players reported, and shows them', async () => {
+    const { fixture, http, router } = await setup();
+    const count = http.expectOne(isReported);
+    expect(count.request.params.get('reported')).toBe('true');
+    count.flush({ count: 2, next: null, previous: null, results: [] });
+    await flush(fixture, http.expectOne(isList), [{ ...ITEM, open_reports: 1 } as never]);
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('.card-reported')).not.toBeNull();
+    expect(el.querySelector('.show-reported')!.textContent).toContain('2 cartes signalées');
+    el.querySelector<HTMLButtonElement>('.show-reported button')!.click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/c/wp?reported=true');
+    expect(http.match(isList).at(-1)!.request.params.get('reported')).toBe('true');
+    fixture.detectChanges();
+    expect(el.querySelector('.show-reported')).toBeNull();
+  });
+
   it('lists cards with the title fallback, status, level and language badges', async () => {
     const { fixture, http } = await setup();
     await flush(fixture, http.expectOne(isList));

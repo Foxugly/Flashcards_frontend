@@ -27,6 +27,7 @@ export interface CardListItem {
     readonly check: string | null;
     readonly illustration: IllustrationEnum;
     decor: number | null;
+    readonly open_reports: number;
     readonly thumb_url: string | null;
     updated_at: string;
 }
