@@ -16,6 +16,7 @@ import {
 } from 'rxjs';
 
 import type { LoginResponse, MeResponse, MfaSetupResponse, TokenRefreshResponse, TokenResponse } from '../../api';
+import { forgetEveryCurrent } from '../../features/play/play-memory';
 import { NO_AUTH_RETRY, authApiBase, cookieAuthOptions } from './auth-http';
 import { LoginStep, MfaSetup, MfaStep, User } from './auth.models';
 
@@ -218,6 +219,7 @@ export class AuthService {
     );
     done$.subscribe();
     this.clearSession();
+    forgetEveryCurrent();
     const signedOut = this.generation;
     // shareReplay(refCount: false): this second subscription sends no new refresh/.
     inFlight?.subscribe({

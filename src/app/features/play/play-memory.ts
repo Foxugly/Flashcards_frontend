@@ -40,7 +40,6 @@ export interface CurrentGame {
   /** The account that plays, null for a guest. */
   user: number | null;
   game: number | null;
-  drafts: boolean;
   turns: Turn[];
   index: number;
   at: number;
@@ -48,8 +47,13 @@ export interface CurrentGame {
 
 export function currentGame(slug: string, user: number | null): CurrentGame | null {
   const g = read<CurrentGame>(CURRENT + slug);
-  if (!g || !Array.isArray(g.turns) || !g.turns[g.index] || g.user !== user) return null;
-  return Date.now() - g.at < RESUMABLE_MS ? g : null;
+  if (!g) return null;
+  // `drafts`: the first release also kept games with unpublished cards.
+  if (!Array.isArray(g.turns) || !g.turns[g.index] || !(Date.now() - g.at < RESUMABLE_MS) || (g as { drafts?: boolean }).drafts) {
+    forgetCurrent(slug);
+    return null;
+  }
+  return g.user === user ? g : null;
 }
 
 export function rememberCurrent(slug: string, game: Omit<CurrentGame, 'at'>): void {
@@ -59,6 +63,17 @@ export function rememberCurrent(slug: string, game: Omit<CurrentGame, 'at'>): vo
 export function forgetCurrent(slug: string): void {
   try {
     localStorage.removeItem(CURRENT + slug);
+  } catch {
+    /* storage unavailable: nothing was remembered */
+  }
+}
+
+/** Signing out leaves no card on the device. */
+export function forgetEveryCurrent(): void {
+  try {
+    Object.keys(localStorage)
+      .filter((key) => key.startsWith(CURRENT))
+      .forEach((key) => localStorage.removeItem(key));
   } catch {
     /* storage unavailable: nothing was remembered */
   }

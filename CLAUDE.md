@@ -19,7 +19,8 @@ Transloco fr/nl/en) over `Foxugly/Flashcards_server`. Fleet-wide rules: `~/.clau
   `profile`.
 - `src/app/features/play/`: the player screen `/:slug/play`, open to guests (`canMatch` picks the shell);
   a guest's scores stay in `localStorage` (`play-memory.ts`), an account's on the server.
-  A game in progress is kept in `localStorage` (7 days, same account) to go on after a reload.
+  A game in progress is kept in `localStorage` (7 days, same account) to go on after a reload;
+  never with unpublished cards, and signing out deletes it.
 - `src/app/shared/`: `cards/` (`apiErrorKey`, status tag, language badges), `i18n/pickLang`,
   `turnstile/`, `components/` (auth-card, page-header, empty-state).
 - `src/app/api/`: generated client — never edit; `npm run api:gen` from `openapi/flashcards-api.yaml`

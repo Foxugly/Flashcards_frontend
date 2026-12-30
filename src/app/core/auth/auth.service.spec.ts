@@ -239,7 +239,9 @@ describe('AuthService', () => {
     it('posts logout/ in cookie mode without a Bearer, clears state and goes to /login', async () => {
       const { service, ctrl, navigate } = setup();
       service['startSession']({ access: 'A', user });
+      localStorage.setItem('flashcards.play.current.wp', '{}');
       const done = firstValueFrom(service.logout(), { defaultValue: undefined });
+      expect(localStorage.getItem('flashcards.play.current.wp')).toBeNull();
       const req = ctrl.expectOne(`${auth}/logout/`);
       expectCookieMode(req);
       expect(req.request.headers.has('Authorization')).toBe(false);
