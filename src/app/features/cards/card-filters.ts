@@ -21,6 +21,8 @@ export interface CardFilters {
   checks: string[];
   /** Where the illustration stands: todo, review (an image to choose), done. */
   illustrations: IllustrationEnum[];
+  /** A player's report is waiting. */
+  reported: boolean;
   archived: boolean;
   q: string;
   page: number;
@@ -52,6 +54,7 @@ export function filtersFromQuery(q: ParamMap): CardFilters {
     image: bools(all(q, 'image')),
     checks: all(q, 'check'),
     illustrations: ILLUSTRATIONS.filter((v) => q.getAll('illustration').includes(v)),
+    reported: q.get('reported') === 'true',
     archived: q.get('archived') === 'true',
     q: q.get('q') ?? '',
     page: Math.max(1, int(q.get('page')) ?? 1),
@@ -71,6 +74,7 @@ export function filtersToQuery(f: CardFilters): Params {
   put('image', f.image);
   put('check', f.checks);
   put('illustration', f.illustrations);
+  if (f.reported) out['reported'] = 'true';
   if (f.archived) out['archived'] = 'true';
   if (f.q) out['q'] = f.q;
   if (f.page > 1) out['page'] = String(f.page);
@@ -87,6 +91,7 @@ export function filtersToRequest(slug: string, f: CardFilters): CardsListRequest
   if (f.image.length) req.hasImage = f.image;
   if (f.checks.length) req.check = f.checks;
   if (f.illustrations.length) req.illustration = f.illustrations;
+  if (f.reported) req.reported = true;
   if (f.archived) req.archived = true;
   if (f.q) req.q = f.q;
   return req;

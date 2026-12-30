@@ -14,7 +14,9 @@ import { apiErrorKey } from '../../shared/cards/api-errors';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
 import { pickLang } from '../../shared/i18n/pick-lang';
 import { PlayResultComponent, Turn, percent } from './play-result.component';
-import { LocalGame, localGames, localMarks, rememberGame, rememberMarks, rememberPlayed } from './play-memory';
+import { PlayCardToolsComponent, PlayEditComponent } from './play-card-tools.component';
+import { PlayImageComponent } from './play-image.component';
+import { CurrentGame, LocalGame, currentGame, forgetCurrent, localGames, localMarks, rememberCurrent, rememberGame, rememberMarks, rememberPlayed } from './play-memory';
 
 const SIZES = [10, 20, null] as const;
 
@@ -22,7 +24,7 @@ const SIZES = [10, 20, null] as const;
 @Component({
   selector: 'app-play',
   standalone: true,
-  imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent, PlayResultComponent],
+  imports: [DatePipe, NgTemplateOutlet, RouterLink, TranslocoPipe, ButtonModule, MessageModule, SkeletonModule, EmptyStateComponent, PlayResultComponent, PlayCardToolsComponent, PlayEditComponent, PlayImageComponent],
   templateUrl: './play.component.html',
   styleUrl: './play.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -30,7 +32,8 @@ const SIZES = [10, 20, null] as const;
 export class PlayComponent {
   private readonly api = inject(PlayService);
   private readonly lang = inject(LanguageService);
-  protected readonly signedIn = inject(AuthService).isAuthenticated;
+  private readonly auth = inject(AuthService);
+  protected readonly signedIn = this.auth.isAuthenticated;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   readonly slug = input.required<string>();
@@ -69,6 +72,9 @@ export class PlayComponent {
   protected readonly history = computed<LocalGame[]>(() =>
     this.signedIn() ? (this.info()?.games ?? []).map((g) => ({ total: g.answered, right: g.right, created_at: g.created_at })) : this.local(),
   );
+
+  /** A game left before its end, to go on with. */
+  protected readonly saved = signal<CurrentGame | null>(null);
 
   /** Codes of the questions to see again. */
   protected readonly marks = signal<ReadonlySet<string>>(new Set());
@@ -116,6 +122,8 @@ export class PlayComponent {
         this.info.set(info);
         // The team tries a deck that is not published yet.
         if (info.can_preview && !info.groups.some((g) => g.count)) this.drafts.set(true);
+        const saved = currentGame(slug, this.player());
+        this.saved.set(saved && (!saved.drafts || info.can_preview) ? saved : null);
         this.local.set(localGames(slug));
         this.marks.set(new Set(this.signedIn() ? info.marked : localMarks(slug)));
         this.state.set('ready');
@@ -198,6 +206,7 @@ export class PlayComponent {
         this.index.set(0);
         this.turns.set(deal.cards.map((card) => ({ card, chosen: [], verdict: null })));
         this.picked.set(new Set());
+        this.keep();
         this.toTop();
       },
       error: (err: unknown) => this.fail(err),
@@ -224,6 +233,7 @@ export class PlayComponent {
       next: (verdict) => {
         this.busy.set(false);
         this.turns.update((all) => all.map((t, i) => (i === at ? { ...t, chosen: answers, verdict } : t)));
+        this.keep();
       },
       error: (err: unknown) => this.fail(err),
     });
@@ -237,6 +247,7 @@ export class PlayComponent {
     this.index.update((i) => i + 1);
     this.toTop();
     if (this.over()) this.finish();
+    else this.keep();
   }
 
   /** Ends now; what was answered counts. */
@@ -250,6 +261,7 @@ export class PlayComponent {
 
   /** Back to the choice, with the last scores. */
   protected back(): void {
+    forgetCurrent(this.slug());
     this.turns.set([]);
     this.errorKey.set(null);
     this.load();
@@ -281,7 +293,33 @@ export class PlayComponent {
     return `/${this.slug()}/play`;
   }
 
+  protected resume(): void {
+    const saved = this.saved();
+    if (!saved) return;
+    this.gameId.set(saved.game);
+    this.withDrafts.set(saved.drafts);
+    this.index.set(saved.index);
+    this.picked.set(new Set());
+    this.errorKey.set(null);
+    this.turns.set(saved.turns);
+    this.toTop();
+  }
+
+  protected dropSaved(): void {
+    forgetCurrent(this.slug());
+    this.saved.set(null);
+  }
+
+  private player(): number | null {
+    return this.auth.user()?.id ?? null;
+  }
+
+  private keep(): void {
+    rememberCurrent(this.slug(), { user: this.player(), game: this.gameId(), drafts: this.withDrafts(), turns: this.turns(), index: this.index() });
+  }
+
   private finish(): void {
+    forgetCurrent(this.slug());
     const total = this.answered().length;
     if (total && !this.signedIn() && !this.withDrafts()) {
       rememberGame(this.slug(), { total, right: this.right(), created_at: new Date().toISOString() });

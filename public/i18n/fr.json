@@ -411,7 +411,13 @@
     "deactivate_title": "Désactiver les cartes",
     "deactivate_confirm": "Cacher {{n}} carte(s) aux joueurs ?",
     "deactivate_done": "{{n}} carte(s) cachée(s) aux joueurs",
-    "activate_refused": "Cartes inchangées :"
+    "activate_refused": "Cartes inchangées :",
+    "reported": "Signalée par un joueur",
+    "reported_one": "1 carte signalée par des joueurs",
+    "reported_other": "{{n}} cartes signalées par des joueurs",
+    "reports_title": "Signalé par des joueurs",
+    "report_no_comment": "(sans commentaire)",
+    "reports_handled": "Marquer comme traité"
   },
   "log": {
     "at": "Date",
@@ -891,6 +897,15 @@
     "praise_perfect": "Sans faute !",
     "praise_good": "Très bien !",
     "praise_fair": "Pas mal, continue !",
-    "praise_low": "À retravailler : revois tes erreurs."
+    "praise_low": "À retravailler : revois tes erreurs.",
+    "edit_card": "Modifier cette carte",
+    "report": "Signaler une erreur",
+    "report_what": "Qu'est-ce qui ne va pas ? (facultatif)",
+    "report_send": "Envoyer",
+    "report_sent": "Merci, l'équipe va regarder.",
+    "zoom": "Agrandir l'illustration",
+    "unfinished": "Tu as une partie en cours.",
+    "resume": "Reprendre (carte {{n}} sur {{total}})",
+    "resume_drop": "Abandonner"
   }
 }

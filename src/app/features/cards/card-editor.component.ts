@@ -27,6 +27,7 @@ import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
 import { CardHistoryComponent } from './card-history.component';
 import { CardIllustrationsComponent } from './card-illustrations.component';
+import { CardReportsComponent } from './card-reports.component';
 import { CardSceneComponent } from './card-scene.component';
 import { filtersFromQuery, filtersToQuery, filtersToRequest } from './card-filters';
 import { CardModel, Drawing, cardPatch, cloneModel, drawingOf, drawingPatch, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
@@ -56,7 +57,7 @@ const SIBLINGS_PAGE = 200;
   imports: [
     FormsModule, RouterLink, TranslocoPipe, ButtonModule, CheckboxModule, InputTextModule, MessageModule,
     RatingModule, SelectModule, SkeletonModule, TextareaModule, ToggleSwitchModule, PageHeaderComponent, StatusTagComponent,
-    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, CardSceneComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
+    CardHistoryComponent, CardIllustrationsComponent, CardPreviewComponent, CardReportsComponent, CardSceneComponent, DialogModule, DatePipe, TooltipModule, PaginatorModule, TabsModule,
   ],
   templateUrl: './card-editor.component.html',
   styleUrl: './card-editor.component.scss',
@@ -226,6 +227,11 @@ export class CardEditorComponent {
 
   /** Only the image changed: what was typed meanwhile stays. */
   protected imageChosen(card: CardDetail): void {
+    if (card.code === this.code()) this.card.set(card);
+  }
+
+  /** What was typed meanwhile stays. */
+  protected reportsHandled(card: CardDetail): void {
     if (card.code === this.code()) this.card.set(card);
   }
 

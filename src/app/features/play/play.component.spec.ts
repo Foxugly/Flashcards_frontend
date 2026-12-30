@@ -5,7 +5,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
 import { AuthService } from '../../core/auth/auth.service';
 import { PlayComponent } from './play.component';
-import { localGames, localMarks } from './play-memory';
+import { currentGame, localGames, localMarks, rememberCurrent } from './play-memory';
 
 const BASE = `${API}/api/v1/play/wp/`;
 const INFO = {
@@ -257,5 +257,82 @@ describe('PlayComponent', () => {
     setup({ groups: [] });
     expect(el.textContent).toContain('Pas encore de carte');
     expect(el.querySelector('.play-start')).toBeNull();
+  });
+
+  it('a reloaded page goes on with the game', () => {
+    setup();
+    play(1, 2, 3);
+    answer(0);
+    flush(`${BASE}answers/`, verdict(1, true));
+    click('.play-next button');
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    setup();
+    expect(el.querySelector('.play-resume')!.textContent).toContain('carte 2 sur 3');
+    click('.play-resume-go button');
+    expect(el.textContent).toContain('Question 2');
+    answer(0);
+    flush(`${BASE}answers/`, verdict(2, true));
+    click('.play-stop button');
+    expect(el.querySelector('.play-score')!.textContent).toContain('2 / 2');
+    click('.play-again button');
+    flush(BASE, INFO);
+    expect(el.querySelector('.play-resume')).toBeNull();
+  });
+
+  it('a game to resume can be given up, and is not offered to another account', () => {
+    setup();
+    play(1, 2);
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    setup();
+    click('.play-resume-drop button');
+    expect(el.querySelector('.play-resume')).toBeNull();
+    expect(currentGame('wp', null)).toBeNull();
+    rememberCurrent('wp', { user: 7, game: 3, drafts: false, turns: [{ card: card(1) as never, chosen: [], verdict: null }], index: 0 });
+    expect(currentGame('wp', null)).toBeNull();
+    expect(currentGame('wp', 7)?.game).toBe(3);
+  });
+
+  it('the team opens the card in the editor, in a new tab; a player cannot', () => {
+    setup({ can_preview: true });
+    play(1);
+    const link = el.querySelector<HTMLAnchorElement>('.play-edit')!;
+    expect([link.getAttribute('href'), link.target]).toEqual(['/c/wp/cards/WP-001', '_blank']);
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    localStorage.clear();
+    setup();
+    play(1);
+    expect(el.querySelector('.play-edit')).toBeNull();
+  });
+
+  it('reports a mistake; the next card starts afresh', async () => {
+    setup();
+    play(1, 2);
+    click('.play-report');
+    await fixture.whenStable();
+    const box = el.querySelector<HTMLTextAreaElement>('.report-form textarea')!;
+    box.value = ' La réponse est fausse ';
+    box.dispatchEvent(new Event('input'));
+    click('.report-send button');
+    expect(flush(`${BASE}reports/`, {}, 429)).toEqual({ code: 'WP-001', comment: 'La réponse est fausse' });
+    expect(el.querySelector('.report-form [role=alert]')).not.toBeNull();
+    click('.report-send button');
+    flush(`${BASE}reports/`, {});
+    expect(el.querySelector('.play-reported')).not.toBeNull();
+    answer(0);
+    flush(`${BASE}answers/`, verdict(1, true));
+    click('.play-next button');
+    expect(el.querySelector('.play-report')).not.toBeNull();
+    expect(el.querySelector('.play-reported')).toBeNull();
+  });
+
+  it('a tap enlarges the illustration', () => {
+    setup();
+    click('.play-start button');
+    flush(`${BASE}games/`, { id: null, cards: [{ ...card(1), image_url: 'http://api.test/i.png' }] });
+    click('.play-image button');
+    expect(document.querySelector<HTMLImageElement>('.play-zoomed')!.src).toBe('http://api.test/i.png');
   });
 });

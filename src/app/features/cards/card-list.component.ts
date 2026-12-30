@@ -85,7 +85,7 @@ export class CardListComponent {
   protected readonly moreOpen = signal(false);
   protected readonly hiddenCount = computed(() => {
     const f = this.filters();
-    return [f.active.length, f.missing.length, f.image.length, f.checks.length, f.archived ? 1 : 0].filter((n) => n > 0).length;
+    return [f.active.length, f.missing.length, f.image.length, f.checks.length, f.reported ? 1 : 0, f.archived ? 1 : 0].filter((n) => n > 0).length;
   });
 
   /** One chip per criterion in use, with what removing it changes. */
@@ -104,6 +104,7 @@ export class CardListComponent {
     if (f.image.length) out.push({ key: 'image', label: 'cards.image', value: names(f.image, this.imageOptions()), reset: { image: [] } });
     if (f.checks.length) out.push({ key: 'check', label: 'checks.filter', value: names(f.checks, this.checkOptions()), reset: { checks: [] } });
     if (f.illustrations.length) out.push({ key: 'illustration', label: 'cards.illustration', value: f.illustrations.map((v) => this.i18n.translate('cards.illustration_' + v)).join(', '), reset: { illustrations: [] } });
+    if (f.reported) out.push({ key: 'reported', label: 'cards.reported', value: this.i18n.translate('common.yes'), reset: { reported: false } });
     if (f.archived) out.push({ key: 'archived', label: 'cards.archived', value: this.i18n.translate('common.yes'), reset: { archived: false } });
     return out;
   });
@@ -223,6 +224,16 @@ export class CardListComponent {
     this.update({ illustrations: states });
   }
 
+  /** Cards with a player's report to read. */
+  protected readonly reportedCount = signal(0);
+
+  private loadReported(): void {
+    this.api.cardsList({ slug: this.ctx.slug(), reported: true, pageSize: 1 }).subscribe({
+      next: (page) => this.reportedCount.set(page.count),
+      error: () => undefined, // the list says what is wrong
+    });
+  }
+
   /** The latest check run of the collection (bulk progress), polled while it runs. */
   protected readonly run = signal<CheckRun | null>(null);
   protected readonly runBusy = signal(false);
@@ -245,6 +256,7 @@ export class CardListComponent {
       .subscribe((q) => this.update({ q }));
     inject(DestroyRef).onDestroy(() => this.stopRunPolling());
     this.loadRun();
+    this.loadReported();
   }
 
   private loadRun(): void {

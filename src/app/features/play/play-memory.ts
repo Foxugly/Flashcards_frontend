@@ -1,3 +1,5 @@
+import type { Turn } from './play-result.component';
+
 /** What this device remembers for a player without account. */
 export interface LocalGame {
   total: number;
@@ -13,7 +15,9 @@ export interface LastPlayed {
 const GAMES = 'flashcards.play.games.';
 const MARKS = 'flashcards.play.marks.';
 const LAST = 'flashcards.play.last';
+const CURRENT = 'flashcards.play.current.';
 const KEPT = 10;
+const RESUMABLE_MS = 7 * 24 * 3600 * 1000;
 
 function read<T>(key: string): T | null {
   try {
@@ -28,6 +32,35 @@ function write(key: string, value: unknown): void {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
     /* storage unavailable: nothing is remembered */
+  }
+}
+
+/** A game not finished yet: closing or reloading the page does not lose it. */
+export interface CurrentGame {
+  /** The account that plays, null for a guest. */
+  user: number | null;
+  game: number | null;
+  drafts: boolean;
+  turns: Turn[];
+  index: number;
+  at: number;
+}
+
+export function currentGame(slug: string, user: number | null): CurrentGame | null {
+  const g = read<CurrentGame>(CURRENT + slug);
+  if (!g || !Array.isArray(g.turns) || !g.turns[g.index] || g.user !== user) return null;
+  return Date.now() - g.at < RESUMABLE_MS ? g : null;
+}
+
+export function rememberCurrent(slug: string, game: Omit<CurrentGame, 'at'>): void {
+  write(CURRENT + slug, { ...game, at: Date.now() });
+}
+
+export function forgetCurrent(slug: string): void {
+  try {
+    localStorage.removeItem(CURRENT + slug);
+  } catch {
+    /* storage unavailable: nothing was remembered */
   }
 }
 

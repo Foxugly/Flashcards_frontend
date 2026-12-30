@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { AnswerOut } from './answer-out';
+import { CardReport } from './card-report';
 import { StatusBrief } from './status-brief';
 import { Marker } from './marker';
 import { IllustrationEnum } from './illustration-enum';
@@ -30,8 +31,10 @@ export interface CardDetail {
     readonly check: string | null;
     readonly illustration: IllustrationEnum;
     decor: number | null;
+    readonly open_reports: number;
     readonly thumb_url: string | null;
     updated_at: string;
+    readonly reports: Array<CardReport>;
     image_prompt: string;
     markers: Array<Marker>;
     readonly last_check: CardCheck | null;
