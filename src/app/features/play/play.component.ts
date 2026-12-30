@@ -122,8 +122,7 @@ export class PlayComponent {
         this.info.set(info);
         // The team tries a deck that is not published yet.
         if (info.can_preview && !info.groups.some((g) => g.count)) this.drafts.set(true);
-        const saved = currentGame(slug, this.player());
-        this.saved.set(saved && (!saved.drafts || info.can_preview) ? saved : null);
+        this.saved.set(currentGame(slug, this.player()));
         this.local.set(localGames(slug));
         this.marks.set(new Set(this.signedIn() ? info.marked : localMarks(slug)));
         this.state.set('ready');
@@ -297,7 +296,7 @@ export class PlayComponent {
     const saved = this.saved();
     if (!saved) return;
     this.gameId.set(saved.game);
-    this.withDrafts.set(saved.drafts);
+    this.withDrafts.set(false);
     this.index.set(saved.index);
     this.picked.set(new Set());
     this.errorKey.set(null);
@@ -314,8 +313,10 @@ export class PlayComponent {
     return this.auth.user()?.id ?? null;
   }
 
+  /** Unpublished cards never stay on the device. */
   private keep(): void {
-    rememberCurrent(this.slug(), { user: this.player(), game: this.gameId(), drafts: this.withDrafts(), turns: this.turns(), index: this.index() });
+    if (this.withDrafts()) return forgetCurrent(this.slug());
+    rememberCurrent(this.slug(), { user: this.player(), game: this.gameId(), turns: this.turns(), index: this.index() });
   }
 
   private finish(): void {

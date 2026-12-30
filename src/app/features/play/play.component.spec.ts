@@ -289,9 +289,20 @@ describe('PlayComponent', () => {
     click('.play-resume-drop button');
     expect(el.querySelector('.play-resume')).toBeNull();
     expect(currentGame('wp', null)).toBeNull();
-    rememberCurrent('wp', { user: 7, game: 3, drafts: false, turns: [{ card: card(1) as never, chosen: [], verdict: null }], index: 0 });
+    rememberCurrent('wp', { user: 7, game: 3, turns: [{ card: card(1) as never, chosen: [], verdict: null }], index: 0 });
     expect(currentGame('wp', null)).toBeNull();
     expect(currentGame('wp', 7)?.game).toBe(3);
+  });
+
+  it('a game with unpublished cards is never kept on the device', () => {
+    setup({ can_preview: true, groups: [{ category: 1, level: 1, count: 2, drafts: 3 }] });
+    click('.play-drafts');
+    play(1, 2);
+    expect(JSON.stringify({ ...localStorage })).not.toContain('Question 1');
+    // Left by the first release.
+    localStorage.setItem('flashcards.play.current.wp', JSON.stringify({ user: null, game: null, drafts: true, turns: [{ card: card(1) }], index: 0, at: Date.now() }));
+    expect(currentGame('wp', null)).toBeNull();
+    expect(localStorage.getItem('flashcards.play.current.wp')).toBeNull();
   });
 
   it('the team opens the card in the editor, in a new tab; a player cannot', () => {
