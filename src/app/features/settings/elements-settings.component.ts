@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { ColorPickerModule } from '@openng/optimus-ui/colorpicker';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
@@ -14,7 +15,7 @@ import { SettingsTab } from './settings-base';
 @Component({
   selector: 'app-elements-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MessageModule],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <p>{{ 'elements.hint' | transloco }}</p>
@@ -34,7 +35,7 @@ import { SettingsTab } from './settings-base';
               </select>
             </td>
             <td><input pInputText class="element-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [ngModel]="e.size" (change)="resize(i, $any($event.target))" /></td>
-            <td><input type="color" class="element-color" [attr.aria-label]="('settings.color' | transloco) + ' ' + e.name" [value]="e.color ?? pink" (change)="update(i, { color: $any($event.target).value })" /></td>
+            <td><p-colorpicker class="element-color" appendTo="body" [pt]="{ preview: { 'aria-label': ('settings.color' | transloco) + ' ' + e.name } }" [ngModel]="e.color ?? pink" (onChange)="picked = { index: i, color: $any($event.value) }" (onHide)="recolor(i)" /></td>
             <td><input pInputText class="element-text" [attr.maxlength]="textMax" [attr.aria-label]="'elements.text' | transloco" [ngModel]="e.text" (change)="update(i, { text: $any($event.target).value })" /></td>
             <td class="settings-row-actions">
               <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first || busy()" (onClick)="move(i, -1)" />
@@ -54,7 +55,7 @@ import { SettingsTab } from './settings-base';
               </select>
             </td>
             <td><input pInputText id="element-new-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [(ngModel)]="draft.size" /></td>
-            <td><input type="color" id="element-new-color" [attr.aria-label]="'settings.color' | transloco" [value]="draft.color" (change)="draft.color = $any($event.target).value" /></td>
+            <td><p-colorpicker inputId="element-new-color" appendTo="body" [pt]="{ preview: { 'aria-label': 'settings.color' | transloco } }" [(ngModel)]="draft.color" /></td>
             <td><input pInputText id="element-new-text" [attr.maxlength]="textMax" [attr.aria-label]="'elements.text' | transloco" [placeholder]="'elements.text_hint' | transloco" [(ngModel)]="draft.text" (keydown.enter)="add()" /></td>
             <td class="settings-row-actions">
               <p-button class="element-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" (onClick)="add()" />
@@ -80,6 +81,8 @@ export class ElementsSettingsComponent extends SettingsTab {
   protected readonly elements = computed(() => this.ctx.collection()?.marker_elements ?? []);
   protected readonly shapes = computed(() => this.ctx.collection()?.marker_shapes ?? []);
   protected draft = this.blank();
+  /** The picker speaks at every move of the mouse: saved once, when it closes. */
+  protected picked: { index: number; color: string } | null = null;
 
   override unsaved(): boolean {
     return !!(this.draft.name.trim() || this.draft.text.trim());
@@ -111,6 +114,12 @@ export class ElementsSettingsComponent extends SettingsTab {
     const size = inRange(input.valueAsNumber);
     if (size !== null) this.update(index, { size });
     else input.value = String(this.elements()[index].size);
+  }
+
+  protected recolor(index: number): void {
+    const picked = this.picked;
+    this.picked = null;
+    if (picked?.index === index && picked.color !== this.elements()[index]?.color) this.update(index, { color: picked.color });
   }
 
   protected setKind(index: number, kind: string): void {

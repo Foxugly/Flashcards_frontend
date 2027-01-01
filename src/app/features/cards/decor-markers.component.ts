@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
+import { ColorPickerModule } from '@openng/optimus-ui/colorpicker';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
@@ -40,7 +41,7 @@ interface Figure {
 @Component({
   selector: 'app-decor-markers',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, InputTextModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule],
   templateUrl: './decor-markers.component.html',
   styleUrl: './decor-markers.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
