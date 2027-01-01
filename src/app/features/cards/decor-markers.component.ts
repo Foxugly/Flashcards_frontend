@@ -10,6 +10,7 @@ import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit,
 import { levelOf, paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
+const LIST_HIDDEN = 'flashcards.markers.list-hidden';
 /** Units of the drawing over the picture. */
 const WIDTH = 1600;
 const DISC = 20;
@@ -69,6 +70,11 @@ export class DecorMarkersComponent {
   private readonly land = computed<Land>(() => ({ terrain: this.terrain(), shapes: this.shapes(), levels: this.levels() }));
   protected readonly split = computed(() => isSplit(this.view(), this.terrain()));
   protected readonly flat = computed(() => isFlat(this.view()));
+  protected readonly listOpen = signal(!readHidden());
+  /** Hidden: only the marker in hand, and those that would stop the image. */
+  protected readonly listed = computed(() =>
+    this.markers().filter((m) => this.listOpen() || m.ref === this.selected() || !m.text.trim() || this.isOutside(m)),
+  );
   protected readonly canPaste = signal(readClipboard() !== null);
   /** Far to near, the letters never on top of each other (like the server's picture). */
   protected readonly figures = computed<Figure[]>(() => {
@@ -150,6 +156,17 @@ export class DecorMarkersComponent {
     if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0 });
   }
 
+  protected toggleList(): void {
+    const open = !this.listOpen();
+    this.listOpen.set(open);
+    if (!open) this.selected.set(null);
+    try {
+      localStorage.setItem(LIST_HIDDEN, open ? '0' : '1');
+    } catch {
+      /* storage unavailable: remembered until the page is left */
+    }
+  }
+
   protected copy(): void {
     try {
       localStorage.setItem(CLIPBOARD, JSON.stringify(this.markers()));
@@ -200,6 +217,14 @@ export class DecorMarkersComponent {
   private move(marker: Marker, dx: number, dy: number): void {
     const next = dragged(this.view(), this.aspect(), marker, dx, dy, this.land());
     if (!this.isOutside(next)) this.change(marker.ref, { x: next.x, y: next.y });
+  }
+}
+
+function readHidden(): boolean {
+  try {
+    return localStorage.getItem(LIST_HIDDEN) === '1';
+  } catch {
+    return false;
   }
 }
 

@@ -39,8 +39,12 @@
 <small class="meta-hint">{{ 'markers.hint' | transloco }}</small>
 
 @if (markers().length) {
+  <div class="mk-list-head">
+    <p-button class="mk-list-toggle" [icon]="listOpen() ? 'pi pi-eye-slash' : 'pi pi-eye'" severity="secondary" [outlined]="true" size="small" [label]="(listOpen() ? 'markers.list_hide' : 'markers.list_show') | transloco: { n: markers().length }" (onClick)="toggleList()" />
+    @if (!listOpen()) { <small class="meta-hint">{{ 'markers.list_hidden' | transloco }}</small> }
+  </div>
   <ul class="mk-list">
-    @for (m of markers(); track m.ref) {
+    @for (m of listed(); track m.ref) {
       <li [class.is-selected]="selected() === m.ref" [attr.data-ref]="m.ref">
         <span class="mk-ref" aria-hidden="true">{{ m.ref }}</span>
         <select class="mk-kind" [attr.aria-label]="('markers.kind' | transloco) + ' ' + m.ref" (change)="setKind(m.ref, $any($event.target).value)">
