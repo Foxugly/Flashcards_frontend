@@ -8,7 +8,7 @@ import { TabsModule } from '@openng/optimus-ui/tabs';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
 import { History } from '../settings/history';
-import { HEIGHT, Land, SIZE, TEXT_MAX, added, bounceArc, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf } from './decor-markers';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf, trail } from './decor-markers';
 import { MarkersPlanComponent } from './markers-plan.component';
 import { levelOf, paths, shapeOf } from './shapes';
 
@@ -117,11 +117,16 @@ export class DecorMarkersComponent {
     }
     return figures.sort((a, b) => b.depth - a.depth);
   });
-  /** From where each thing bounced to where it is now. */
-  protected readonly arcs = computed(() =>
+  /** The way of what was sent or bounced; its figure too where it hit. */
+  protected readonly trails = computed(() =>
     this.markers().flatMap((m) => {
-      const arc = this.canBounce(m) && !this.isOutside(m) ? bounceArc(this.view(), this.aspect(), m, this.sizeOf(m), this.land(), WIDTH) : null;
-      return arc ? [{ ref: m.ref, ...arc }] : [];
+      if (!this.canBounce(m) || this.isOutside(m)) return [];
+      const sender = this.markers().find((o) => o.ref === m.comes_from && o.ref !== m.ref) ?? null;
+      const way = trail(this.view(), this.aspect(), m, sender, (o) => this.sizeOf(o), this.land(), WIDTH);
+      if (!way) return [];
+      const size = this.sizeOf(m);
+      const shown = way.burst ? paths(shapeOf(this.shapes(), m.kind).parts) : [];
+      return [{ ref: m.ref, ...way, shown, color: this.colorOf(m), stroke: 0.03 / size, place: `translate(${way.at.x} ${way.at.y}) scale(${way.at.metre * size})` }];
     }),
   );
   private readonly board = viewChild.required<ElementRef<SVGSVGElement>>('board');
@@ -211,7 +216,7 @@ export class DecorMarkersComponent {
     return !this.flat() && !this.split() && this.sizeOf(m) < 1 && levelOf(this.levels(), shapeOf(this.shapes(), m.kind)).hides;
   }
 
-  /** It hit something where it is now: dragged away, an arc shows the way. */
+  /** It hit something where it is now: dragged away, an arrow shows where it goes. */
   protected toggleBounce(m: Marker): void {
     this.history.seal();
     this.change(m.ref, { bounce: m.bounce ? undefined : [m.x, m.y, m.z] });
@@ -219,7 +224,8 @@ export class DecorMarkersComponent {
   }
 
   protected remove(ref: string): void {
-    this.emit(this.markers().filter((m) => m.ref !== ref));
+    const others = this.markers().filter((m) => m.ref !== ref);
+    this.emit(others.map((m) => (m.comes_from === ref ? { ...m, comes_from: undefined } : m)));
   }
 
   /** Back into the picture (another decor, another viewpoint). */

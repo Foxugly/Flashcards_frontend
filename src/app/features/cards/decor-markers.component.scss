@@ -15,9 +15,9 @@
 .mk-figure:active, .mk-label:active { cursor: grabbing; }
 .mk-figure line { stroke: #400030; stroke-width: 2; }
 .mk-body { stroke: #400030; }
-.mk-arc { pointer-events: none; }
-.mk-arc path { fill: none; stroke: #ff7a00; stroke-width: 3.2; stroke-linecap: round; }
-.mk-arc .mk-arc-edge { stroke: #1e1e1e; stroke-width: 6.4; }
+.mk-trail { pointer-events: none; }
+.mk-arrow { fill: #ff8a1e; stroke: #1e1e1e; stroke-width: 1.5; stroke-linejoin: round; }
+.mk-burst { fill: #fffbe6; stroke: #1e1e1e; stroke-width: 1.2; }
 .mk-touch { fill: transparent; }
 .mk-disc { fill: #fff; stroke: #400030; stroke-width: 2.5; }
 .mk-label text { font: 700 26px sans-serif; text-anchor: middle; fill: #400030; }
@@ -34,6 +34,7 @@
 .mk-sliders label { flex: 1 1 14rem; display: flex; gap: .5rem; align-items: center; }
 .mk-sliders input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .mk-color { display: flex; gap: .5rem; align-items: center; }
+.mk-sender select { min-width: 0; max-width: 16rem; }
 .mk-bounce { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .mk-sliders output { min-width: 3.5rem; }
 .mk-warn { color: var(--p-orange-600, #c2570c); }

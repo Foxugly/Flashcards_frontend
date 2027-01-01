@@ -689,8 +689,10 @@
     "size": "Taille",
     "bounce": "Rebond ici",
     "bounce_remove": "Retirer le rebond",
-    "bounce_hint": "Place-le d'abord là où il touche (un poteau, par exemple), puis clique.",
-    "bounce_set": "Glisse-le maintenant là où il repart : un arc montre le rebond dans l'image.",
+    "bounce_hint": "Le ballon ou l'objet touche quelque chose (un poteau, par exemple) ? Place-le à cet endroit, puis clique.",
+    "bounce_set": "Il sera dessiné à l'impact. Glisse maintenant sa lettre là où il repart : une flèche le montre.",
+    "sender": "Envoyé par",
+    "sender_none": "Personne",
     "no_element": "Aucun élément à placer : crée-les dans Configuration → Éléments."
   },
   "elements": {

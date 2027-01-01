@@ -22,5 +22,6 @@ export interface Marker {
     text: string;
     color?: string;
     bounce?: Array<number>;
+    comes_from?: string;
 }
 

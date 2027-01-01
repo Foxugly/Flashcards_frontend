@@ -689,8 +689,10 @@
     "size": "Grootte",
     "bounce": "Stuitert hier",
     "bounce_remove": "Stuit verwijderen",
-    "bounce_hint": "Zet het eerst waar het iets raakt (een paal bijvoorbeeld) en klik dan.",
-    "bounce_set": "Sleep het nu naar waar het heen gaat: een boog toont de stuit in de afbeelding.",
+    "bounce_hint": "Raakt de bal of het voorwerp iets (een paal bijvoorbeeld)? Zet het daar en klik dan.",
+    "bounce_set": "Het wordt op de plaats van de botsing getekend. Sleep nu de letter naar waar het heen gaat: een pijl toont dat.",
+    "sender": "Gestuurd door",
+    "sender_none": "Niemand",
     "no_element": "Geen elementen om te plaatsen: maak ze in Configuratie → Elementen."
   },
   "elements": {

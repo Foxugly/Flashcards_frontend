@@ -45,9 +45,13 @@
         </g>
       </g>
     }
-    @for (a of arcs(); track a.ref) {
-      <g class="mk-arc" [attr.data-ref]="a.ref" aria-hidden="true">
-        <path class="mk-arc-edge" [attr.d]="a.curve + a.strokes" /><path [attr.d]="a.curve + a.strokes" />
+    @for (t of trails(); track t.ref) {
+      <g class="mk-trail" [attr.data-ref]="t.ref" aria-hidden="true">
+        @for (d of t.arrows; track $index) { <path class="mk-arrow" [attr.d]="d" /> }
+        @if (t.burst) {
+          <path class="mk-burst" [attr.d]="t.burst" />
+          <g class="mk-body" [style.fill]="t.color" [attr.transform]="t.place" [attr.stroke-width]="t.stroke">@for (d of t.shown; track $index) { <path [attr.d]="d" /> }</g>
+        }
       </g>
     }
     <!-- The letters last: no figure may hide one. -->
@@ -92,6 +96,12 @@
               <output>{{ sizeOf(m) }} m</output>
             </label>
             @if (canBounce(m)) {
+              <label class="mk-sender">{{ 'markers.sender' | transloco }}
+                <select class="mk-kind" (change)="change(m.ref, { comes_from: $any($event.target).value || undefined })">
+                  <option value="" [selected]="!m.comes_from">{{ 'markers.sender_none' | transloco }}</option>
+                  @for (o of markers(); track o.ref) { @if (o.ref !== m.ref) { <option [value]="o.ref" [selected]="o.ref === m.comes_from">{{ o.ref }} · {{ o.text.slice(0, 40) }}</option> } }
+                </select>
+              </label>
               <span class="mk-bounce">
                 <p-button [icon]="m.bounce ? 'pi pi-times' : 'pi pi-directions-alt'" severity="secondary" [outlined]="true" size="small" [label]="(m.bounce ? 'markers.bounce_remove' : 'markers.bounce') | transloco" (onClick)="toggleBounce(m)" />
                 <small class="meta-hint">{{ (m.bounce ? 'markers.bounce_set' : 'markers.bounce_hint') | transloco }}</small>

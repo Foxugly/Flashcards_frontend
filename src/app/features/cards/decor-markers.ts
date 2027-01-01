@@ -111,32 +111,77 @@ export function colorOf(m: Marker, elements: readonly MarkerElement[]): string {
 
 /** The same once saved: the server writes the keys in its own order. */
 export function sameMarkers(a: readonly Marker[], b: readonly Marker[]): boolean {
-  const written = (all: readonly Marker[]): string => JSON.stringify(all.map((m) => [m.ref, m.kind, m.x, m.y, m.z, m.size ?? null, m.text, m.color?.toLowerCase() ?? null, m.bounce ?? null]));
+  const written = (all: readonly Marker[]): string => JSON.stringify(all.map((m) => [m.ref, m.kind, m.x, m.y, m.z, m.size ?? null, m.text, m.color?.toLowerCase() ?? null, m.bounce ?? null, m.comes_from ?? null]));
   return a === b || written(a) === written(b);
 }
 
-/** Where something bounced and where it is now: the curve between the two, and the
- * strokes of the impact (same drawing as the server's `resize.py`), or null when too near. */
-export function bounceArc(view: DecorView, aspect: number, m: Marker, size: number, land: Land, width: number): { curve: string; strokes: string } | null {
-  if (!m.bounce) return null;
-  const [x, y, z] = m.bounce;
-  const middle = (at: Marker) => {
+export interface Trail {
+  /** An arrow from whoever sent it, one to where it goes. */
+  arrows: string[];
+  /** Where it hit something: the burst, and where its foot is. */
+  burst: string | null;
+  at: { x: number; y: number; metre: number };
+}
+
+/** The way of something sent or that bounced, as the server draws it in the finished
+ * image (`resize.py`); null when it has none. */
+export function trail(view: DecorView, aspect: number, m: Marker, sender: Marker | null, sizes: (m: Marker) => number, land: Land, width: number): Trail | null {
+  if (!m.bounce && !sender) return null;
+  const foot = (at: Marker) => {
     const s = project(view, aspect, at, land);
-    const radius = (s.metre * width * size) / 2;
-    return { x: s.x * width, y: (s.y * width) / aspect - radius, radius };
+    return { x: s.x * width, y: (s.y * width) / aspect, metre: s.metre * width };
   };
-  const [a, b] = [middle({ ...m, x, y, z }), middle(m)];
-  const length = Math.hypot(b.x - a.x, b.y - a.y);
-  if (!(length >= 1.5 * b.radius)) return null;
-  const top = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - Math.max(0.7 * Math.abs(b.x - a.x), 0.25 * length) };
-  const n = (v: number) => v.toFixed(1);
-  const towards = Math.atan2(top.y - a.y, top.x - a.x);
-  const ray = (turn: number) =>
-    [0.9, 1.9].map((r) => `${n(a.x + r * b.radius * Math.cos(towards + turn))} ${n(a.y + r * b.radius * Math.sin(towards + turn))}`).join('L');
-  return {
-    curve: `M${n(a.x)} ${n(a.y)}Q${n(top.x)} ${n(top.y)} ${n(b.x)} ${n(b.y)}`,
-    strokes: [1.2, 2, -1.2, -2, Math.PI].map((turn) => `M${ray(turn)}`).join(''),
+  const hit = m.bounce ? { ...m, x: m.bounce[0], y: m.bounce[1], z: m.bounce[2] } : m;
+  const at = foot(hit);
+  const radius = (at.metre * sizes(m)) / 2;
+  const middle = { x: at.x, y: at.y - radius };
+  const arrows: string[] = [];
+  if (sender) {
+    const from = foot(sender);
+    const start = { x: from.x, y: from.y - 0.75 * from.metre * sizes(sender) };
+    arrows.push(arrow(start, middle, 0.25, [from.metre * 0.3, 2.2 * radius], width));
+  }
+  if (!m.bounce) return { arrows: arrows.filter(Boolean), burst: null, at };
+  const end = foot(m);
+  arrows.push(arrow(middle, { x: end.x, y: end.y - (end.metre * sizes(m)) / 2 }, 0.15, [2.2 * radius, 0], width));
+  const star = Array.from({ length: 20 }, (_, i) => {
+    const r = radius * (i % 2 ? 1.3 : i % 4 ? 2.3 : 1.9);
+    return { x: middle.x + r * Math.cos((Math.PI * i) / 10), y: middle.y + r * Math.sin((Math.PI * i) / 10) };
+  });
+  return { arrows: arrows.filter(Boolean), burst: outline(star), at };
+}
+
+interface Point {
+  x: number;
+  y: number;
+}
+
+const outline = (points: Point[]): string => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}Z`;
+const apart = (a: Point, b: Point): number => Math.hypot(a.x - b.x, a.y - b.y);
+
+/** A curved arrow, thin where it starts; `gaps`: left free at both ends. Empty: too short. */
+function arrow(a: Point, b: Point, rise: number, gaps: [number, number], width: number): string {
+  const length = apart(a, b);
+  const wide = Math.min(width / 190, length / 9);
+  if (!(length - gaps[0] - gaps[1] >= 4 * wide) || wide < 0.5) return '';
+  const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - rise * length };
+  const line = Array.from({ length: 101 }, (_, i) => {
+    const t = i / 100;
+    const mix = (p: number, q: number, r: number) => (1 - t) ** 2 * p + 2 * t * (1 - t) * q + t * t * r;
+    return { x: mix(a.x, c.x, b.x), y: mix(a.y, c.y, b.y) };
+  }).filter((p) => apart(p, a) >= gaps[0] && apart(p, b) >= gaps[1]);
+  const tip = line[line.length - 1];
+  const shaft = line.filter((p) => apart(p, tip) >= 2.6 * wide);
+  if (shaft.length < 3) return '';
+  const beside = (p: Point, q: Point, half: number): [Point, Point] => {
+    const turn = Math.atan2(q.y - p.y, q.x - p.x);
+    const [nx, ny] = [-Math.sin(turn) * half, Math.cos(turn) * half];
+    return [{ x: p.x + nx, y: p.y + ny }, { x: p.x - nx, y: p.y - ny }];
   };
+  const sides = shaft.slice(0, -1).map((p, i) => beside(p, shaft[i + 1], wide * (0.15 + (0.35 * i) / (shaft.length - 2))));
+  const neck = shaft[shaft.length - 1];
+  const [left, right] = beside(neck, tip, 1.25 * wide);
+  return outline([...sides.map((s) => s[0]), left, tip, right, ...sides.map((s) => s[1]).reverse()]);
 }
 
 export function inRange(size: number | null): number | null {
