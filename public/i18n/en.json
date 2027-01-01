@@ -661,6 +661,9 @@
     "use": "Use as it is"
   },
   "markers": {
+    "picture_view": "Decor view",
+    "top_view": "Top view",
+    "top_hint": "The distances are the real ones. Drag a marker: it also moves in the decor view. The camera is at the bottom; the darkened part is not in the picture.",
     "list_hide": "Hide the list ({{n}})",
     "list_show": "Show the list ({{n}})",
     "list_hidden": "Click a marker on the picture to see and change it.",

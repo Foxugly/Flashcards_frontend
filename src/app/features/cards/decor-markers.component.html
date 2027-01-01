@@ -14,7 +14,20 @@
   }
 </div>
 
-<div class="mk-stage">
+<!-- A flat picture is already seen from above. -->
+@if (!flat()) {
+  <p-tabs class="mk-views" [value]="above() ? 'above' : 'picture'" (valueChange)="above.set($event === 'above')">
+    <p-tablist>
+      <p-tab value="picture">{{ 'markers.picture_view' | transloco }}</p-tab>
+      <p-tab value="above">{{ 'markers.top_view' | transloco }}</p-tab>
+    </p-tablist>
+  </p-tabs>
+}
+@if (above() && !flat()) {
+  <app-markers-plan [view]="view()" [aspect]="aspect()" [land]="land()" [markers]="markers()" [elements]="elements()" [selected]="selected()"
+    (picked)="selected.set($event)" (moved)="change($event.ref, { x: $event.x, y: $event.y })" (removed)="remove($event)" />
+}
+<div class="mk-stage" [hidden]="above() && !flat()">
   <img class="image-prompt-decor" [src]="url()" alt="" draggable="false" (load)="loaded($event)" />
   <svg #board class="mk-board" [attr.viewBox]="'0 0 ' + width + ' ' + width / aspect()" role="group" [attr.aria-label]="'markers.title' | transloco"
     (pointermove)="drag($event)" (pointerup)="release()" (pointercancel)="release()">
@@ -36,7 +49,7 @@
     }
   </svg>
 </div>
-<small class="meta-hint">{{ 'markers.hint' | transloco }}</small>
+<small class="meta-hint">{{ (above() && !flat() ? 'markers.top_hint' : 'markers.hint') | transloco }}</small>
 
 @if (markers().length) {
   <div class="mk-list-head">

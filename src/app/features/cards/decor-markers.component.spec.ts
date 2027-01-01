@@ -6,7 +6,7 @@ import { DecorView, Marker } from '../../api';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
 import { LEVELS, SHAPES } from '../../../testing/shapes.testing';
 import { WATER_POLO } from '../../../testing/water-polo-terrain.testing';
-import { added, dragged, incomplete, isFlat, outside, project } from './decor-markers';
+import { added, dragged, framed, incomplete, isFlat, outside, project, turnOf } from './decor-markers';
 import { DecorMarkersComponent } from './decor-markers.component';
 
 const VIEW: DecorView = { x: 15.5, y: 34, z: 5.2, target_x: 19.5, target_y: 0.5, target_z: -1.1, zoom: 1.1 };
@@ -76,6 +76,41 @@ describe('decor markers maths', () => {
     }
   });
 
+  it('the plan puts the camera at the bottom: left and right are those of the picture', () => {
+    const from = (x: number, y: number, target_x: number, target_y: number): DecorView => ({ ...VIEW, x, y, target_x, target_y });
+    const views = [VIEW, from(12, -14, 12, 19), from(8, 10, 25, 10), from(17, 10, 0, 10)];
+    expect(views.map(turnOf).map((t) => (t + 360) % 360)).toEqual([0, 180, 270, 90]);
+    for (const view of views) {
+      const turn = (turnOf(view) * Math.PI) / 180;
+      const across = (m: Marker) => m.x * Math.cos(turn) - m.y * Math.sin(turn);
+      const [a, b] = [marker('A', { x: 11, y: 9 }), marker('B', { x: 14, y: 12 })];
+      const inPicture = project(view, ASPECT, a, LAND).x < project(view, ASPECT, b, LAND).x;
+      expect(across(a) < across(b)).toBe(inPicture);
+    }
+  });
+
+  it('what the plan shows as in the picture is what the picture shows', () => {
+    for (const view of [VIEW, SPLIT, { ...VIEW, x: 8, y: 10, z: 6, target_x: 25, target_y: 10 }]) {
+      const corners = framed(view, ASPECT, WATER_POLO);
+      const within = (x: number, y: number) => {
+        const turns = corners.map(([ax, ay], i) => {
+          const [bx, by] = corners[(i + 1) % corners.length];
+          return (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+        });
+        return turns.every((t) => t >= 0) || turns.every((t) => t <= 0);
+      };
+      let seen = 0;
+      for (let x = -13.3; x < 39; x += 2.1) {
+        for (let y = -11.3; y < 34; y += 2.1) {
+          const shown = !outside(view, ASPECT, marker('A', { x, y }), LAND); // on the water
+          expect(within(x, y)).toBe(shown);
+          if (shown) seen++;
+        }
+      }
+      expect(seen).toBeGreaterThan(5);
+    }
+  });
+
   it('knows what the server refuses', () => {
     expect(incomplete(VIEW, ASPECT, [marker()], LAND)).toBe(false);
     expect(incomplete(VIEW, ASPECT, [marker('A', { text: ' ' })], LAND)).toBe(true);
@@ -139,6 +174,46 @@ describe('DecorMarkersComponent', () => {
     fixture.debugElement.query(By.directive(ColorPicker)).triggerEventHandler('ngModelChange', '#00ff00');
     fixture.detectChanges();
     expect(fills()).toMatchObject({ C: 'rgb(0, 255, 0)' });
+  });
+
+  it('seen from above, a marker moves in metres, and the picture follows', () => {
+    const { fixture, state } = setup([marker('A'), marker('B', { x: -12, y: 33 })]);
+    const tab = (value: string) => {
+      (all(fixture, `.mk-views p-tab[value="${value}"]`)[0] as HTMLElement).click();
+      fixture.detectChanges();
+    };
+    const line = () => all(fixture, '.mk-figure[data-ref="A"] line')[0].getAttribute('x2');
+    const before = line();
+    expect(all(fixture, '.mp-plan').length).toBe(0);
+    tab('above');
+    expect((all(fixture, '.mk-stage')[0] as HTMLElement).hidden).toBe(true);
+    const spot = (ref: string) => all(fixture, `.mp-marker[data-ref="${ref}"]`)[0];
+    expect(spot('A').getAttribute('transform')).toContain('translate(24.3 10)');
+    expect([spot('A'), spot('B')].map((m) => m.classList.contains('is-outside'))).toEqual([false, true]);
+    spot('A').dispatchEvent(new Event('focus'));
+    spot('A').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+    fixture.detectChanges();
+    expect(state.markers[0]).toMatchObject({ x: 24.05, y: 10, z: 0 });
+    expect(all(fixture, '.mk-list li.is-selected')[0].getAttribute('data-ref')).toBe('A');
+    // The plan as on a screen of 10 pixels a metre.
+    const ground = all(fixture, '.mp-plan > g')[0] as SVGGElement;
+    ground.getScreenCTM = () => ({ inverse: () => 0.1 }) as unknown as DOMMatrix;
+    vi.stubGlobal('DOMPoint', class {
+      constructor(private x: number, private y: number) {}
+      matrixTransform(k: number) { return { x: this.x * k, y: this.y * k }; }
+    });
+    const point = (type: string, clientX: number, clientY: number) => Object.assign(new Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX, clientY });
+    spot('A').dispatchEvent(point('pointerdown', 242, 101));
+    spot('A').dispatchEvent(point('pointermove', 192, 121));
+    fixture.detectChanges();
+    expect(state.markers[0]).toMatchObject({ x: 19.05, y: 12 });
+    all(fixture, '.mp-plan')[0].dispatchEvent(new Event('pointerup'));
+    spot('A').dispatchEvent(point('pointermove', 100, 100));
+    expect(state.markers[0].x).toBe(19.05);
+    vi.unstubAllGlobals();
+    tab('picture');
+    expect(all(fixture, '.mp-plan').length).toBe(0);
+    expect(line()).not.toBe(before);
   });
 
   it('the list can be hidden: the marker in hand and the faulty ones stay', () => {
