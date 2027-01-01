@@ -119,7 +119,7 @@ describe('CardIllustrationsComponent', () => {
   it('shows why the last attempt failed until a newer one is ready', () => {
     const failed = row(4, { state: 'failed', url: null, error: 'image_ai_refused' });
     const { fixture, http } = setup([failed, SVG]);
-    expect(root(fixture).querySelector('.illus-error')!.textContent).toContain('Gemini');
+    expect(root(fixture).querySelector('.illus-error')!.textContent).toContain("générateur d'images");
     expect(thumbs(fixture).length).toBe(0); // one image: shown large, no strip
     fixture.componentRef.setInput('imageUrl', 'x');
     fixture.detectChanges();
