@@ -125,6 +125,22 @@ describe('DecorMarkersComponent', () => {
     expect(all(fixture, '.mk-unexplained').length).toBe(0);
   });
 
+  it('has the colour of its element, even when placed before there were colours', () => {
+    const blue = { ...SWIMMER, color: '#1565c0' };
+    const { fixture, state } = setup([marker('A', { text: 'joueur, bonnet bleu, n° 2' }), marker('B', { text: 'autre' })]);
+    fixture.componentRef.setInput('elements', [blue, PANEL]);
+    fixture.detectChanges();
+    const fills = () => Object.fromEntries(all(fixture, '.mk-figure').map((g) => [g.getAttribute('data-ref'), (g.querySelector('.mk-body') as SVGElement).style.fill]));
+    expect(fills()).toEqual({ A: 'rgb(21, 101, 192)', B: 'rgb(255, 47, 208)' });
+    press(fixture, '.mk-add[data-kind="water"]');
+    expect(state.markers[2].color).toBe('#1565c0'); // a copy: the element may change
+    const input = all(fixture, '.mk-color input')[0] as HTMLInputElement;
+    input.value = '#00ff00';
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(fills()).toMatchObject({ C: 'rgb(0, 255, 0)' });
+  });
+
   it('starts with the text of its element; height and size follow for the selected one', () => {
     const { fixture, state } = setup();
     press(fixture, '.mk-add[data-kind="water"]');

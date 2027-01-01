@@ -242,13 +242,14 @@ describe('CardEditorComponent', () => {
     expect(el(fixture).textContent).toContain('au moins une bonne réponse');
   });
 
-  it('follows the card: a Recto section (question, answers) then a Verso section (explanation only)', async () => {
+  it('follows the card: recto (question, answers), illustration, verso (explanation only)', async () => {
     const { fixture } = await loaded();
     const recto = el(fixture).querySelector('.card-recto') as HTMLElement;
     const verso = el(fixture).querySelector('.card-verso') as HTMLElement;
     expect(recto.querySelector('#card-title-fr')).not.toBeNull();
     expect(recto.querySelector('#answer-0-fr')).not.toBeNull();
-    expect(recto.querySelector('.card-image')).not.toBeNull();
+    expect(recto.querySelector('app-card-scene')).toBeNull();
+    expect(el(fixture).querySelector('.card-illustration app-card-scene')).not.toBeNull();
     expect(verso.querySelector('#card-explanation-fr')).not.toBeNull();
     expect(verso.querySelectorAll('textarea, input').length).toBe(1);
     expect(recto.compareDocumentPosition(verso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -372,16 +373,25 @@ describe('CardEditorComponent — the drawing', () => {
     http.expectNone((r) => r.url.includes('/image-scene/') || r.url.endsWith('/generate/'));
   });
 
-  it('folds the steps, and remembers it', async () => {
-    localStorage.removeItem('flashcards.editor.illustration.folded');
+  it('has three tabs; what is typed in one stays when another is on screen', async () => {
     const { fixture } = await loaded();
-    const steps = () => el(fixture).querySelector('#card-illustration') as HTMLElement;
-    expect(steps().hidden).toBe(false);
-    (el(fixture).querySelector('.card-image__fold') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(steps().hidden).toBe(true);
-    expect(localStorage.getItem('flashcards.editor.illustration.folded')).toBe('1');
-    localStorage.removeItem('flashcards.editor.illustration.folded');
+    const shown = () =>
+      ['.card-recto', '.card-illustration', '.card-verso'].filter((css) => !(el(fixture).querySelector(css) as HTMLElement).hidden);
+    const open = async (side: string) => {
+      (el(fixture).querySelector(`.side-pick p-tab[value="${side}"]`) as HTMLElement).click();
+      await settle(fixture);
+    };
+    const languages = () => !(el(fixture).querySelector('.lang-bar') as HTMLElement).hidden;
+    expect([shown(), languages()]).toEqual([['.card-recto'], true]);
+    const title = el(fixture).querySelector('#card-title-fr') as HTMLInputElement;
+    title.value = 'Autre titre';
+    title.dispatchEvent(new Event('input'));
+    await open('illustration');
+    expect([shown(), languages()]).toEqual([['.card-illustration'], false]);
+    await open('back');
+    expect([shown(), languages()]).toEqual([['.card-verso'], true]);
+    await open('front');
+    expect((el(fixture).querySelector('#card-title-fr') as HTMLInputElement).value).toBe('Autre titre');
   });
 });
 
@@ -554,6 +564,7 @@ describe('CardEditorComponent — illustrations', () => {
     await settle(fixture);
     http.expectNone(`${IMAGES}generate/`);
     expect(el(fixture).querySelector('.scene-conflict')!.textContent).toContain('La table est au premier plan.');
+    expect(el(fixture).querySelector('.scene-conflict')!.textContent).toContain("Aucune image n'a été demandée");
     button(fixture, '.take-correction').click();
     await settle(fixture);
     button(fixture, '.illus-generate').click();

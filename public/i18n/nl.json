@@ -353,6 +353,8 @@
     "decor_none": "Zonder decor",
     "conflict_title": "De scène spreekt haar context tegen:",
     "conflict_take": "Deze correctie overnemen",
+    "conflict_unsent": "Er is geen afbeelding aan Gemini gevraagd. Verbeter de scène, of klik op « Zo genereren » om ze toch te tekenen.",
+    "tab_illustration": "Illustratie",
     "conflict_generate": "Zo genereren",
     "step_place": "Spelers en voorwerpen plaatsen",
     "step_result": "Resultaat",

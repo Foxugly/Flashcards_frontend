@@ -405,7 +405,7 @@ describe('ElementsSettingsComponent', () => {
     kind.value = 'object';
     kind.dispatchEvent(new Event('change'));
     click(fixture, '.element-add');
-    const clock = { name: 'Chrono', kind: 'object', size: 0.22, text: '' };
+    const clock = { name: 'Chrono', kind: 'object', size: 0.22, text: '', color: '#ff2fd0' };
     await sent([player, clock]);
     const change = (css: string, value: string) => {
       const input = el(fixture).querySelector(css) as HTMLInputElement;
@@ -418,6 +418,8 @@ describe('ElementsSettingsComponent', () => {
     expect((el(fixture).querySelector('.element-name') as HTMLInputElement).value).toBe('Joueur');
     change('.element-text', 'joueur blanc');
     await sent([{ ...player, text: 'joueur blanc' }, clock]);
+    change('.element-color', '#1565c0');
+    await sent([{ ...player, text: 'joueur blanc', color: '#1565c0' }, clock]);
     click(fixture, '.element-delete');
     await sent([clock]);
     expect(el(fixture).querySelectorAll('.element-row').length).toBe(1);

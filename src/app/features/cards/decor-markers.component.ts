@@ -5,7 +5,7 @@ import { ButtonModule } from '@openng/optimus-ui/button';
 import { InputTextModule } from '@openng/optimus-ui/inputtext';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
-import { HEIGHT, Land, SIZE, TEXT_MAX, added, dragged, isFlat, isSplit, outside, project, sizeOf } from './decor-markers';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sizeOf } from './decor-markers';
 import { levelOf, paths, shapeOf } from './shapes';
 
 const CLIPBOARD = 'flashcards.markers';
@@ -111,6 +111,10 @@ export class DecorMarkersComponent {
 
   protected sizeOf(m: Marker): number {
     return sizeOf(m, this.shapes());
+  }
+
+  protected colorOf(m: Marker): string {
+    return colorOf(m, this.elements());
   }
 
   /** A slider that stays precise: up to 3 m, or twice the usual height of a tall shape. */

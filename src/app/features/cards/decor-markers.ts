@@ -9,6 +9,8 @@ export const HEIGHT = [-1.8, 3] as const;
 export const SIZE = [0.05, 20] as const;
 export const NAME_MAX = 60;
 export const ELEMENTS_MAX = 40;
+/** A figure without a colour of its own, like those Gemini receives. */
+export const PINK = '#ff2fd0';
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** Below this height above its plane, up and down in the picture say too little about the distance. */
 const FLAT = 1;
@@ -90,7 +92,7 @@ export function added(view: DecorView, aspect: number, markers: readonly Marker[
   const n = markers.length;
   const x = 0.5 + (((n * 3) % 7) - 3) * 0.08;
   const y = 0.6 + ((n % 3) - 1) * 0.08;
-  const start: Marker = { ref, kind: element.kind, x: view.target_x, y: view.target_y, z: 0, size: element.size, text: element.text };
+  const start: Marker = { ref, kind: element.kind, x: view.target_x, y: view.target_y, z: 0, size: element.size, text: element.text, ...(element.color ? { color: element.color } : {}) };
   const from = project(view, aspect, start, land);
   const flat = Math.abs(plane(start, land) - view.z) < FLAT;
   return dragged(view, aspect, start, x - from.x, flat ? 0 : y - from.y, land);
@@ -98,6 +100,13 @@ export function added(view: DecorView, aspect: number, markers: readonly Marker[
 
 export function sizeOf(m: Marker, shapes: Shapes): number {
   return m.size ?? shapeOf(shapes, m.kind).size;
+}
+
+/** On the screen only. A marker placed before there were colours takes that of the element its text comes from. */
+export function colorOf(m: Marker, elements: readonly MarkerElement[]): string {
+  if (m.color) return m.color;
+  const from = elements.filter((e) => e.color && e.text && e.kind === m.kind && m.text.startsWith(e.text));
+  return from.sort((a, b) => b.text.length - a.text.length)[0]?.color ?? PINK;
 }
 
 export function inRange(size: number | null): number | null {

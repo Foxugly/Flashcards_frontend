@@ -17,5 +17,6 @@ export interface MarkerElement {
     kind: string;
     size: number;
     text: string;
+    color?: string;
 }
 
