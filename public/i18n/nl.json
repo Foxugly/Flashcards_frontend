@@ -565,13 +565,23 @@
     "moved_to_draft": "De kaart is teruggezet naar de beginstatus.",
     "failed": "De controle kon niet worden voltooid. Probeer later opnieuw."
   },
+  "legend": {
+    "title": "In de afbeelding, berekend vanuit de camera",
+    "rule": "Links en rechts zijn altijd die van de afbeelding, voor wie ernaar kijkt. Voor het lichaam van een speler schrijf je « zijn rechterhand ».",
+    "left": "links",
+    "centre": "in het midden",
+    "right": "rechts",
+    "top": "bovenaan",
+    "middle": "halverwege de hoogte",
+    "bottom": "onderaan"
+  },
   "decors": {
     "intro": "Een decor is een leeg beeld van het zwembad. De scènes van de kaarten worden getekend op de afbeelding die je hebt goedgekeurd.",
     "add": "Decor toevoegen",
     "new_name": "Naam van het nieuwe decor",
     "name": "Naam",
     "prompt": "Prompt van het decor",
-    "prompt_hint": "Alleen de plaats en het beeld: de algemene stijl staat in Opties, de spelers op elke kaart.",
+    "prompt_hint": "Alleen de plaats en het beeld: de algemene stijl staat in Opties, de spelers op elke kaart. Je hoeft er de objecten niet te situeren: hun plaats wordt vanuit de camera berekend.",
     "copy": "Kopiëren",
     "copied": "Gekopieerd",
     "clean": "Clean",

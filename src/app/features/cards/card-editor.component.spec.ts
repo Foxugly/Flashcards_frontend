@@ -359,6 +359,25 @@ describe('CardEditorComponent — the drawing', () => {
     expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('Un arbitre lève le bras.');
   });
 
+  it('the scene is written next to where the objects of the decor are, and the copied prompt says it', async () => {
+    const { fixture, http } = await loaded();
+    http.expectOne(`${API}/api/v1/collections/wp/decors/`).flush([
+      { id: 5, name: 'Attaque', prompt: 'Le bassin.', view: null, base_url: null, image_url: 'http://api.test/media/b.jpg', outdated: false, cards: 0, images: [],
+        image_places: [{ name: 'But', count: 1, side: 'right', height: 'middle', left: 81 }, { name: 'Personne', count: 4, side: 'left', height: 'middle', left: 28 }] },
+    ]);
+    await settle(fixture);
+    expect(el(fixture).querySelector('.image-legend')).toBeNull(); // no decor: only the rule
+    expect(el(fixture).querySelector('.image-legend__rule')!.textContent).toContain("celles de l'image");
+    (el(fixture).querySelector('[data-decor="5"]') as HTMLButtonElement).click();
+    await settle(fixture);
+    const rows = [...el(fixture).querySelectorAll('.image-legend li')].map((li) => li.textContent!.replace(/\s+/g, ' ').trim());
+    expect(rows).toEqual(['But : à droite, à mi-hauteur', 'Personne × 4 : à gauche, à mi-hauteur']);
+    const copied = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: copied }, configurable: true });
+    button(fixture, '.copy-image-prompt').click();
+    expect(copied.mock.calls[0][0]).toContain('- But : à droite, à mi-hauteur\n- Personne × 4 : à gauche');
+  });
+
   it('the main « Enregistrer » saves the scene with the rest, and draws nothing', async () => {
     const { fixture, editor, http } = await loaded();
     type(fixture, '#card-title-fr', 'Faute modifiée');

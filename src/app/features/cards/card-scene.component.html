@@ -48,6 +48,7 @@
     @if (!archived()) { <span class="step-number" aria-hidden="true">{{ chosen() ? 3 : 2 }}</span> }
     <label for="card-scene">{{ 'cards.image_prompt' | transloco }}</label>
   </h3>
+  @if (!archived()) { <app-image-legend [places]="chosen()?.image_places ?? []" /> }
   @if (opinion(); as o) {
     @if (o.problems.length) {
       <p-message class="scene-advice" severity="warn" role="status">

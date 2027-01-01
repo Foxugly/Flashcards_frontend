@@ -565,13 +565,23 @@
     "moved_to_draft": "La carte est repassée au statut initial.",
     "failed": "Le contrôle n'a pas pu aboutir. Réessayez plus tard."
   },
+  "legend": {
+    "title": "Dans l'image, calculé depuis la caméra",
+    "rule": "Gauche et droite sont toujours celles de l'image, pour celui qui la regarde. Pour le corps d'un joueur, écris « sa main droite ».",
+    "left": "à gauche",
+    "centre": "au centre",
+    "right": "à droite",
+    "top": "en haut",
+    "middle": "à mi-hauteur",
+    "bottom": "en bas"
+  },
   "decors": {
     "intro": "Un décor est une vue vide du bassin. Les scènes des cartes sont dessinées sur l'image que tu as validée.",
     "add": "Ajouter un décor",
     "new_name": "Nom du nouveau décor",
     "name": "Nom",
     "prompt": "Prompt du décor",
-    "prompt_hint": "Le lieu et la vue seulement : le style général est dans Options, les joueurs dans chaque carte.",
+    "prompt_hint": "Le lieu et la vue seulement : le style général est dans Options, les joueurs dans chaque carte. Inutile d'y situer les objets : leur place dans l'image est calculée depuis la caméra.",
     "copy": "Copier",
     "copied": "Copié",
     "clean": "Clean",

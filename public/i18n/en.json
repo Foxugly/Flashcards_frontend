@@ -565,13 +565,23 @@
     "moved_to_draft": "The card went back to the initial status.",
     "failed": "The check could not finish. Try again later."
   },
+  "legend": {
+    "title": "In the picture, computed from the camera",
+    "rule": "Left and right are always those of the picture, for somebody looking at it. For a player's body, write “his right hand”.",
+    "left": "on the left",
+    "centre": "in the centre",
+    "right": "on the right",
+    "top": "at the top",
+    "middle": "halfway up",
+    "bottom": "at the bottom"
+  },
   "decors": {
     "intro": "A decor is an empty view of the pool. The cards' scenes are drawn on the image you validated.",
     "add": "Add a decor",
     "new_name": "Name of the new decor",
     "name": "Name",
     "prompt": "Decor prompt",
-    "prompt_hint": "The place and the view only: the general style is in Options, the players in each card.",
+    "prompt_hint": "The place and the view only: the general style is in Options, the players in each card. No need to say where the objects are: their place is computed from the camera.",
     "copy": "Copy",
     "copied": "Copied",
     "clean": "Clean",
