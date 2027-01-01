@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, effect, inject, input, output, signal, untracked, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ButtonModule } from '@openng/optimus-ui/button';
@@ -7,7 +7,8 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
-import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sizeOf } from './decor-markers';
+import { History } from '../settings/history';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf } from './decor-markers';
 import { MarkersPlanComponent } from './markers-plan.component';
 import { levelOf, paths, shapeOf } from './shapes';
 
@@ -47,6 +48,7 @@ interface Figure {
   imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MarkersPlanComponent, TabsModule],
   templateUrl: './decor-markers.component.html',
   styleUrl: './decor-markers.component.scss',
+  host: { '(document:keydown)': 'shortcut($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DecorMarkersComponent {
@@ -59,7 +61,14 @@ export class DecorMarkersComponent {
   readonly levels = input<MarkerLevel[]>([]);
   /** The terrain the picture shows. */
   readonly terrain = input.required<Terrain>();
+  /** The card they are on: nothing is undone across two cards. */
+  readonly card = input<string | null>(null);
   readonly markersChange = output<Marker[]>();
+
+  protected readonly history = new History<Marker[]>([]);
+  /** The markers the history is about: others come from elsewhere (loaded, cancelled). */
+  private known: Marker[] = [];
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly height = HEIGHT;
   protected readonly sizes = SIZE;
@@ -111,6 +120,47 @@ export class DecorMarkersComponent {
   private readonly board = viewChild.required<ElementRef<SVGSVGElement>>('board');
   private grabbed: { marker: Marker; x: number; y: number } | null = null;
 
+  constructor() {
+    effect(() => {
+      this.card();
+      untracked(() => this.forget());
+    });
+    effect(() => {
+      const markers = this.markers();
+      if (!sameMarkers(markers, this.known)) untracked(() => this.forget());
+    });
+  }
+
+  private forget(): void {
+    this.known = this.markers();
+    this.history.clear(this.known);
+  }
+
+  /** Changes in a row with the same `field` are undone together. */
+  private emit(markers: Marker[], field = ''): void {
+    this.history.record(markers, field);
+    this.known = markers;
+    this.markersChange.emit(markers);
+  }
+
+  protected step(way: 'undo' | 'redo'): void {
+    this.grabbed = null;
+    const markers = this.history[way]();
+    if (!markers) return;
+    this.known = markers;
+    this.markersChange.emit(markers);
+  }
+
+  /** Ctrl+Z, Ctrl+Y: while this is on screen, and never in place of those of a text being typed. */
+  protected shortcut(event: KeyboardEvent): void {
+    const key = event.key.toLowerCase();
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || (key !== 'z' && key !== 'y') || this.host.closest('[hidden]')) return;
+    const typed = (event.target as Element | null)?.closest?.('textarea, select, [contenteditable], [role="dialog"], input:not([type="range"])');
+    if (typed) return;
+    event.preventDefault();
+    this.step(key === 'y' || event.shiftKey ? 'redo' : 'undo');
+  }
+
   protected loaded(event: Event): void {
     const img = event.target as HTMLImageElement;
     if (img.naturalWidth && img.naturalHeight) this.aspect.set(img.naturalWidth / img.naturalHeight);
@@ -136,12 +186,12 @@ export class DecorMarkersComponent {
   protected add(element: MarkerElement): void {
     const marker = added(this.view(), this.aspect(), this.markers(), element, this.land());
     if (!marker) return;
-    this.markersChange.emit([...this.markers(), marker]);
+    this.emit([...this.markers(), marker]);
     this.selected.set(marker.ref);
   }
 
   protected change(ref: string, over: Partial<Marker>): void {
-    this.markersChange.emit(this.markers().map((m) => (m.ref === ref ? { ...m, ...over } : m)));
+    this.emit(this.markers().map((m) => (m.ref === ref ? { ...m, ...over } : m)), `${ref} ${Object.keys(over).join()}`);
   }
 
   /** Another shape starts at its usual size. */
@@ -150,7 +200,7 @@ export class DecorMarkersComponent {
   }
 
   protected remove(ref: string): void {
-    this.markersChange.emit(this.markers().filter((m) => m.ref !== ref));
+    this.emit(this.markers().filter((m) => m.ref !== ref));
   }
 
   /** Back into the picture (another decor, another viewpoint). */
@@ -185,12 +235,13 @@ export class DecorMarkersComponent {
     if (!markers) return;
     // From another collection: a shape it does not have becomes its first one.
     const known = this.shapes();
-    this.markersChange.emit(markers.map((m) => (known.length && !known.some((s) => s.key === m.kind) ? { ...m, kind: known[0].key } : m)));
+    this.emit(markers.map((m) => (known.length && !known.some((s) => s.key === m.kind) ? { ...m, kind: known[0].key } : m)));
   }
 
   protected grab(event: PointerEvent, marker: Marker): void {
     if (event.button !== 0) return;
     this.selected.set(marker.ref);
+    this.history.seal();
     this.board().nativeElement.setPointerCapture?.(event.pointerId);
     this.grabbed = { marker, x: event.clientX, y: event.clientY };
   }
@@ -203,6 +254,7 @@ export class DecorMarkersComponent {
   }
 
   protected release(): void {
+    if (this.grabbed) this.history.seal();
     this.grabbed = null;
   }
 

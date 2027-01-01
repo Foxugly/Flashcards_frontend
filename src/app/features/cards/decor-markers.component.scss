@@ -38,3 +38,5 @@
   .mk-text { grid-column: 1 / -1; grid-row: 2; }
   .mk-sliders, .mk-warn { grid-column: 1 / -1; }
 }
+
+.mk-history { display: inline-flex; white-space: nowrap; }

@@ -32,7 +32,7 @@
     <section class="step">
       <h3 class="step-title"><span class="step-number" aria-hidden="true">2</span> {{ 'cards.step_place' | transloco }}</h3>
       @if (d.image_url && d.image_view) {
-        <app-decor-markers [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? c.terrain" [markers]="markers()" [elements]="c.marker_elements ?? []" [shapes]="c.marker_shapes ?? []" [levels]="c.marker_levels ?? []" (markersChange)="markersChange.emit($event)" />
+        <app-decor-markers [card]="code()" [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? c.terrain" [markers]="markers()" [elements]="c.marker_elements ?? []" [shapes]="c.marker_shapes ?? []" [levels]="c.marker_levels ?? []" (markersChange)="markersChange.emit($event)" />
       } @else if (d.image_url) {
         <img class="sc-plain" [src]="d.image_url" [alt]="d.name" />
         <small class="meta-hint">{{ 'cards.place_no_view' | transloco }}</small>

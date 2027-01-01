@@ -109,6 +109,12 @@ export function colorOf(m: Marker, elements: readonly MarkerElement[]): string {
   return from.sort((a, b) => b.text.length - a.text.length)[0]?.color ?? PINK;
 }
 
+/** The same once saved: the server writes the keys in its own order. */
+export function sameMarkers(a: readonly Marker[], b: readonly Marker[]): boolean {
+  const written = (all: readonly Marker[]): string => JSON.stringify(all.map((m) => [m.ref, m.kind, m.x, m.y, m.z, m.size ?? null, m.text, m.color?.toLowerCase() ?? null]));
+  return a === b || written(a) === written(b);
+}
+
 export function inRange(size: number | null): number | null {
   return size !== null && size >= SIZE[0] && size <= SIZE[1] ? size : null;
 }

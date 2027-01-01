@@ -661,6 +661,13 @@
     "use": "Utiliser telle quelle"
   },
   "markers": {
+    "undo": "Annuler le dernier changement des repères",
+    "redo": "Rétablir",
+    "ruler": "Règle",
+    "ruler_clear": "Effacer la mesure",
+    "ruler_hint": "Glisse d'un point à l'autre ; la règle s'accroche aux repères.",
+    "edges": "{{ref}} : {{end}} du bout du terrain, {{side}} du bord de côté (les plus proches).",
+    "edges_hint": "Choisis un repère pour voir ses distances.",
     "picture_view": "Vue du décor",
     "top_view": "Vue du dessus",
     "top_hint": "Les distances sont les vraies. Glisse un repère : il change aussi de place dans la vue du décor. La caméra est en bas ; la zone assombrie n'est pas dans l'image.",

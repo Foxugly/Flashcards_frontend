@@ -216,6 +216,109 @@ describe('DecorMarkersComponent', () => {
     expect(line()).not.toBe(before);
   });
 
+  it('undoes and redoes; a drag or a text being typed is one step', () => {
+    const { fixture, state } = setup([marker('A')]);
+    const key = (target: EventTarget, k: string, over: KeyboardEventInit = {}) => {
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: k, ctrlKey: true, bubbles: true, cancelable: true, ...over }));
+      fixture.detectChanges();
+    };
+    const off = (css: string) => (all(fixture, `${css} button`)[0] as HTMLButtonElement).disabled;
+    expect([off('.mk-undo'), off('.mk-redo')]).toEqual([true, true]);
+    const board = all(fixture, '.mk-board')[0];
+    board.getBoundingClientRect = () => ({ width: 1000, height: 558 }) as DOMRect;
+    const point = (type: string, clientX: number) => Object.assign(new Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX, clientY: 300 });
+    const drag = (...xs: number[]) => {
+      all(fixture, '.mk-figure')[0].dispatchEvent(point('pointerdown', 500));
+      for (const x of xs) board.dispatchEvent(point('pointermove', x));
+      board.dispatchEvent(point('pointerup', 0));
+      fixture.detectChanges();
+    };
+    drag(480, 460);
+    const once = state.markers[0].x;
+    drag(490, 470);
+    const twice = state.markers[0].x;
+    expect(twice).toBeLessThan(once);
+    const text = all(fixture, '.mk-text')[0] as HTMLInputElement;
+    for (const value of ['G', 'Ga']) {
+      text.value = value;
+      text.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+    key(text, 'z'); // the text field's own undo
+    expect(state.markers[0].text).toBe('Ga');
+    key(document.body, 'z');
+    expect(state.markers[0]).toMatchObject({ text: 'Gardien', x: twice });
+    press(fixture, '.mk-undo button');
+    expect(state.markers[0].x).toBe(once);
+    key(document.body, 'z');
+    expect(state.markers[0].x).toBe(24.3);
+    expect(off('.mk-undo')).toBe(true);
+    key(document.body, 'y');
+    key(document.body, 'z', { shiftKey: true });
+    expect(state.markers[0].x).toBe(twice);
+    all(fixture, '.mk-figure')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Delete' }));
+    fixture.detectChanges();
+    expect(state.markers).toEqual([]);
+    key(document.body, 'z');
+    expect(state.markers[0].ref).toBe('A');
+  });
+
+  it('a save keeps the history; another card or markers from elsewhere start a new one', () => {
+    const { fixture, state } = setup([]);
+    const canUndo = () => !(all(fixture, '.mk-undo button')[0] as HTMLButtonElement).disabled;
+    const give = (name: string, value: unknown) => {
+      fixture.componentRef.setInput(name, value);
+      fixture.detectChanges();
+    };
+    press(fixture, '.mk-add[data-kind="water"]');
+    const { ref, kind, ...rest } = state.markers[0];
+    give('markers', [{ ...rest, kind, ref }]); // as the server answers
+    expect(canUndo()).toBe(true);
+    give('card', 'WP-002');
+    expect(canUndo()).toBe(false);
+    press(fixture, '.mk-add[data-kind="water"]');
+    expect(canUndo()).toBe(true);
+    give('markers', []); // « Annuler »
+    expect(canUndo()).toBe(false);
+  });
+
+  it('measures: from the marker in hand to the edges, and between two markers', () => {
+    const { fixture, state } = setup([marker('A', { x: 18.79, y: 12 }), marker('B', { x: 15.79, y: 16 })]);
+    (all(fixture, '.mk-views p-tab[value="above"]')[0] as HTMLElement).click();
+    fixture.detectChanges();
+    const numbers = () => all(fixture, '.mp-number').map((n) => n.textContent!.trim());
+    expect(numbers()).toEqual([]);
+    all(fixture, '.mp-marker[data-ref="A"]')[0].dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(numbers()).toEqual(['6,2 m', '8 m']);
+    expect(all(fixture, '.mp-edges')[0].textContent).toContain('A : 6,2 m du bout du terrain, 8 m du bord');
+    press(fixture, '.mp-ruler button');
+    expect(numbers()).toEqual([]);
+    (all(fixture, '.mp-plan > g')[0] as SVGGElement).getScreenCTM = () => ({ inverse: () => 1 }) as unknown as DOMMatrix;
+    vi.stubGlobal('DOMPoint', class {
+      constructor(private x: number, private y: number) {}
+      matrixTransform() { return { x: this.x, y: this.y }; }
+    });
+    const plan = all(fixture, '.mp-plan')[0];
+    const point = (type: string, clientX: number, clientY: number) => Object.assign(new Event(type, { bubbles: true }), { button: 0, pointerId: 1, clientX, clientY });
+    all(fixture, '.mp-marker[data-ref="A"]')[0].dispatchEvent(point('pointerdown', 18.6, 12.2)); // near A: snaps
+    plan.dispatchEvent(point('pointermove', 18.79, 2));
+    fixture.detectChanges();
+    expect(numbers()).toEqual(['10 m']);
+    plan.dispatchEvent(point('pointermove', 15.9, 15.8));
+    plan.dispatchEvent(point('pointerup', 0, 0));
+    fixture.detectChanges();
+    expect(all(fixture, '.mp-measured')[0].textContent).toBe('A – B : 5 m');
+    expect(state.markers[0]).toMatchObject({ x: 18.79, y: 12 }); // measured, not moved
+    press(fixture, '.mp-ruler button');
+    all(fixture, '.mp-marker[data-ref="A"]')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    fixture.detectChanges();
+    expect(all(fixture, '.mp-measured')[0].textContent).toBe('A – B : 5,2 m'); // it follows
+    press(fixture, '.mp-ruler-clear button');
+    expect(all(fixture, '.mp-rule').length).toBe(0);
+    vi.unstubAllGlobals();
+  });
+
   it('the list can be hidden: the marker in hand and the faulty ones stay', () => {
     const markers = [marker('A'), marker('B'), marker('C', { text: '' }), marker('D', { x: -12, y: 33 })];
     const { fixture } = setup(markers);

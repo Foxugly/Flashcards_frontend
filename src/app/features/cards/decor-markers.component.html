@@ -6,6 +6,10 @@
     <small class="meta-hint">{{ 'markers.no_element' | transloco }}</small>
   }
   <span class="mk-space"></span>
+  <span class="mk-history">
+    <p-button class="mk-undo" icon="pi pi-undo" severity="secondary" [text]="true" size="small" [ariaLabel]="'markers.undo' | transloco" [title]="('markers.undo' | transloco) + ' (Ctrl+Z)'" [disabled]="!history.canUndo()" (onClick)="step('undo')" />
+    <p-button class="mk-redo" icon="pi pi-refresh" severity="secondary" [text]="true" size="small" [ariaLabel]="'markers.redo' | transloco" [title]="('markers.redo' | transloco) + ' (Ctrl+Y)'" [disabled]="!history.canRedo()" (onClick)="step('redo')" />
+  </span>
   @if (markers().length) {
     <p-button class="mk-copy" icon="pi pi-copy" severity="secondary" [text]="true" size="small" [label]="'markers.copy' | transloco" (onClick)="copy()" />
   }
@@ -25,7 +29,7 @@
 }
 @if (above() && !flat()) {
   <app-markers-plan [view]="view()" [aspect]="aspect()" [land]="land()" [markers]="markers()" [elements]="elements()" [selected]="selected()"
-    (picked)="selected.set($event)" (moved)="change($event.ref, { x: $event.x, y: $event.y })" (removed)="remove($event)" />
+    (picked)="selected.set($event)" (moved)="change($event.ref, { x: $event.x, y: $event.y })" (removed)="remove($event)" (released)="history.seal()" />
 }
 <div class="mk-stage" [hidden]="above() && !flat()">
   <img class="image-prompt-decor" [src]="url()" alt="" draggable="false" (load)="loaded($event)" />
