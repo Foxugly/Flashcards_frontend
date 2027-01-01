@@ -1,5 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { By } from '@angular/platform-browser';
+import { ColorPicker } from '@openng/optimus-ui/colorpicker';
 import { DecorView, Marker } from '../../api';
 import { featureTestProviders } from '../../../testing/feature-test.testing';
 import { LEVELS, SHAPES } from '../../../testing/shapes.testing';
@@ -134,9 +136,7 @@ describe('DecorMarkersComponent', () => {
     expect(fills()).toEqual({ A: 'rgb(21, 101, 192)', B: 'rgb(255, 47, 208)' });
     press(fixture, '.mk-add[data-kind="water"]');
     expect(state.markers[2].color).toBe('#1565c0'); // a copy: the element may change
-    const input = all(fixture, '.mk-color input')[0] as HTMLInputElement;
-    input.value = '#00ff00';
-    input.dispatchEvent(new Event('change'));
+    fixture.debugElement.query(By.directive(ColorPicker)).triggerEventHandler('ngModelChange', '#00ff00');
     fixture.detectChanges();
     expect(fills()).toMatchObject({ C: 'rgb(0, 255, 0)' });
   });

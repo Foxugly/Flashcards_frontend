@@ -29,7 +29,7 @@
 .mk-sliders, .mk-warn { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; font-size: .85rem; }
 .mk-sliders label { flex: 1 1 14rem; display: flex; gap: .5rem; align-items: center; }
 .mk-sliders input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
-.mk-sliders .mk-color { flex: 0 0 auto; }
+.mk-color { display: flex; gap: .5rem; align-items: center; }
 .mk-sliders output { min-width: 3.5rem; }
 .mk-warn { color: var(--p-orange-600, #c2570c); }
 @media (max-width: 40rem) {

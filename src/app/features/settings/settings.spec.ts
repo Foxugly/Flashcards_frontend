@@ -1,6 +1,8 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ColorPicker } from '@openng/optimus-ui/colorpicker';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 import { Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -418,7 +420,10 @@ describe('ElementsSettingsComponent', () => {
     expect((el(fixture).querySelector('.element-name') as HTMLInputElement).value).toBe('Joueur');
     change('.element-text', 'joueur blanc');
     await sent([{ ...player, text: 'joueur blanc' }, clock]);
-    change('.element-color', '#1565c0');
+    const picker = fixture.debugElement.query(By.directive(ColorPicker));
+    for (const value of ['#111111', '#1565c0']) picker.triggerEventHandler('onChange', { value });
+    http.expectNone(`${BASE}/`); // still choosing: saved once, when it closes
+    picker.triggerEventHandler('onHide', {});
     await sent([{ ...player, text: 'joueur blanc', color: '#1565c0' }, clock]);
     click(fixture, '.element-delete');
     await sent([clock]);
