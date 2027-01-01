@@ -110,7 +110,7 @@ const press = (f: ComponentFixture<unknown>, css: string) => {
 };
 
 describe('DecorMarkersComponent', () => {
-  beforeEach(() => localStorage.removeItem('flashcards.markers'));
+  beforeEach(() => ['', '.list-hidden'].forEach((k) => localStorage.removeItem(`flashcards.markers${k}`)));
 
   it('adds a letter that waits for its explanation', async () => {
     const { fixture, state } = setup();
@@ -139,6 +139,27 @@ describe('DecorMarkersComponent', () => {
     fixture.debugElement.query(By.directive(ColorPicker)).triggerEventHandler('ngModelChange', '#00ff00');
     fixture.detectChanges();
     expect(fills()).toMatchObject({ C: 'rgb(0, 255, 0)' });
+  });
+
+  it('the list can be hidden: the marker in hand and the faulty ones stay', () => {
+    const markers = [marker('A'), marker('B'), marker('C', { text: '' }), marker('D', { x: -12, y: 33 })];
+    const { fixture } = setup(markers);
+    const rows = () => all(fixture, '.mk-list li').map((li) => li.getAttribute('data-ref')).join('');
+    (all(fixture, '.mk-figure')[0] as SVGElement).dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(rows()).toBe('ABCD');
+    expect(all(fixture, '.mk-list-toggle')[0].textContent).toContain('Masquer la liste (4)');
+    press(fixture, '.mk-list-toggle button');
+    expect(rows()).toBe('CD');
+    expect(all(fixture, '.mk-label').length).toBe(3); // the picture keeps them
+    (all(fixture, '.mk-figure[data-ref="B"]')[0] as SVGElement).dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    expect(rows()).toBe('BCD');
+    TestBed.resetTestingModule();
+    const again = setup(markers).fixture; // remembered
+    expect(all(again, '.mk-list-toggle')[0].textContent).toContain('Afficher la liste (4)');
+    press(again, '.mk-list-toggle button');
+    expect(all(again, '.mk-list li').length).toBe(4);
   });
 
   it('starts with the text of its element; height and size follow for the selected one', () => {

@@ -661,6 +661,9 @@
     "use": "Use as it is"
   },
   "markers": {
+    "list_hide": "Hide the list ({{n}})",
+    "list_show": "Show the list ({{n}})",
+    "list_hidden": "Click a marker on the picture to see and change it.",
     "title": "Markers on the decor",
     "add": "Add a marker:",
     "kind": "Shape",

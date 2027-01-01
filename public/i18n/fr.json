@@ -661,6 +661,9 @@
     "use": "Utiliser telle quelle"
   },
   "markers": {
+    "list_hide": "Masquer la liste ({{n}})",
+    "list_show": "Afficher la liste ({{n}})",
+    "list_hidden": "Clique sur un repère de l'image pour le voir ici et le modifier.",
     "title": "Repères sur le décor",
     "add": "Ajouter un repère :",
     "kind": "Forme",

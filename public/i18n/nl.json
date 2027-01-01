@@ -661,6 +661,9 @@
     "use": "Ongewijzigd gebruiken"
   },
   "markers": {
+    "list_hide": "Lijst verbergen ({{n}})",
+    "list_show": "Lijst tonen ({{n}})",
+    "list_hidden": "Klik op een markering in de afbeelding om ze te zien en te wijzigen.",
     "title": "Markeringen op het decor",
     "add": "Markering toevoegen:",
     "kind": "Vorm",
