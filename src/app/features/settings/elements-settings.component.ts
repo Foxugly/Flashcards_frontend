@@ -6,7 +6,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { MarkerElement } from '../../api';
-import { ELEMENTS_MAX, NAME_MAX, SIZE, TEXT_MAX, inRange } from '../cards/decor-markers';
+import { ELEMENTS_MAX, NAME_MAX, PINK, SIZE, TEXT_MAX, inRange } from '../cards/decor-markers';
 import { shapeOf } from '../cards/shapes';
 import { SettingsTab } from './settings-base';
 
@@ -21,7 +21,7 @@ import { SettingsTab } from './settings-base';
     <table class="settings-table">
       <thead>
         <tr>
-          <th>{{ 'settings.name' | transloco }}</th><th>{{ 'markers.kind' | transloco }}</th><th>{{ 'elements.size' | transloco }}</th><th>{{ 'elements.text' | transloco }}</th><th></th>
+          <th>{{ 'settings.name' | transloco }}</th><th>{{ 'markers.kind' | transloco }}</th><th>{{ 'elements.size' | transloco }}</th><th>{{ 'settings.color' | transloco }}</th><th>{{ 'elements.text' | transloco }}</th><th></th>
         </tr>
       </thead>
       <tbody>
@@ -34,6 +34,7 @@ import { SettingsTab } from './settings-base';
               </select>
             </td>
             <td><input pInputText class="element-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [ngModel]="e.size" (change)="resize(i, $any($event.target))" /></td>
+            <td><input type="color" class="element-color" [attr.aria-label]="('settings.color' | transloco) + ' ' + e.name" [value]="e.color ?? pink" (change)="update(i, { color: $any($event.target).value })" /></td>
             <td><input pInputText class="element-text" [attr.maxlength]="textMax" [attr.aria-label]="'elements.text' | transloco" [ngModel]="e.text" (change)="update(i, { text: $any($event.target).value })" /></td>
             <td class="settings-row-actions">
               <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first || busy()" (onClick)="move(i, -1)" />
@@ -53,6 +54,7 @@ import { SettingsTab } from './settings-base';
               </select>
             </td>
             <td><input pInputText id="element-new-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [(ngModel)]="draft.size" /></td>
+            <td><input type="color" id="element-new-color" [attr.aria-label]="'settings.color' | transloco" [value]="draft.color" (change)="draft.color = $any($event.target).value" /></td>
             <td><input pInputText id="element-new-text" [attr.maxlength]="textMax" [attr.aria-label]="'elements.text' | transloco" [placeholder]="'elements.text_hint' | transloco" [(ngModel)]="draft.text" (keydown.enter)="add()" /></td>
             <td class="settings-row-actions">
               <p-button class="element-add" severity="success" icon="pi pi-plus" [label]="'common.add' | transloco" [loading]="busy()" (onClick)="add()" />
@@ -65,12 +67,13 @@ import { SettingsTab } from './settings-base';
   styles: `
     .element-kind { padding: .5rem; font: inherit; color: inherit; background: var(--p-content-background); border: 1px solid var(--p-content-border-color); border-radius: .4rem; }
     td:nth-child(3) { width: 7rem; }
-    td:nth-child(4) { width: 40%; min-width: 14rem; }
+    td:nth-child(5) { width: 40%; min-width: 14rem; }
   `,
   changeDetection: ChangeDetectionStrategy.Default,
 })
 export class ElementsSettingsComponent extends SettingsTab {
   protected readonly sizes = SIZE;
+  protected readonly pink = PINK;
   protected readonly nameMax = NAME_MAX;
   protected readonly textMax = TEXT_MAX;
   protected readonly max = ELEMENTS_MAX;
@@ -127,7 +130,7 @@ export class ElementsSettingsComponent extends SettingsTab {
 
   private blank(): MarkerElement {
     const shape = this.shapes()[0];
-    return { name: '', kind: shape?.key ?? '', size: shape?.size ?? 1, text: '' };
+    return { name: '', kind: shape?.key ?? '', size: shape?.size ?? 1, text: '', color: PINK };
   }
 
   /** The list goes as a whole; the answer replaces it at once, so that quick edits follow each other. */

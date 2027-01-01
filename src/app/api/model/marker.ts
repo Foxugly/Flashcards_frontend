@@ -20,5 +20,6 @@ export interface Marker {
     z: number;
     size?: number;
     text: string;
+    color?: string;
 }
 

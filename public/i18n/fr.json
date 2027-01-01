@@ -353,6 +353,8 @@
     "decor_none": "Sans décor",
     "conflict_title": "La scène contredit son contexte :",
     "conflict_take": "Prendre cette correction",
+    "conflict_unsent": "Aucune image n'a été demandée à Gemini. Corrige la scène, ou clique sur « Générer ainsi » pour la dessiner quand même.",
+    "tab_illustration": "Illustration",
     "conflict_generate": "Générer ainsi",
     "step_place": "Placer les joueurs et les objets",
     "step_result": "Résultat",

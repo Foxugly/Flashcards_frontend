@@ -1,7 +1,7 @@
 <div class="mk-tools" role="group" [attr.aria-label]="'markers.add' | transloco">
   <span>{{ 'markers.add' | transloco }}</span>
   @for (e of elements(); track $index) {
-    <button type="button" class="mk-add" [attr.data-kind]="e.kind" (click)="add(e)">+ {{ e.name }}</button>
+    <button type="button" class="mk-add" [attr.data-kind]="e.kind" (click)="add(e)">@if (e.color) { <span class="mk-dot" [style.background]="e.color" aria-hidden="true"></span> }+ {{ e.name }}</button>
   } @empty {
     <small class="meta-hint">{{ 'markers.no_element' | transloco }}</small>
   }
@@ -23,7 +23,7 @@
         [attr.aria-label]="f.marker.ref + ' ' + f.marker.text" (pointerdown)="grab($event, f.marker)" (focus)="selected.set(f.marker.ref)" (keydown)="key($event, f.marker)">
         <line [attr.x1]="f.labelX" [attr.y1]="f.labelY" [attr.x2]="f.x" [attr.y2]="f.top" />
         <!-- One unit = its height, from the foot up (same drawing as `markers.py`). -->
-        <g class="mk-body" [attr.transform]="'translate(' + f.x + ' ' + f.y + ') scale(' + f.scale + ')'" [attr.stroke-width]="f.stroke">
+        <g class="mk-body" [style.fill]="colorOf(f.marker)" [attr.transform]="'translate(' + f.x + ' ' + f.y + ') scale(' + f.scale + ')'" [attr.stroke-width]="f.stroke">
           @for (d of f.parts; track $index) { <path [attr.d]="d" /> }
         </g>
       </g>
@@ -60,6 +60,9 @@
             <label class="mk-size">{{ 'markers.size' | transloco }}
               <input type="range" [min]="sizes[0]" [max]="sizeMax(m)" step="0.01" [value]="sizeOf(m)" (input)="change(m.ref, { size: +$any($event.target).value })" />
               <output>{{ sizeOf(m) }} m</output>
+            </label>
+            <label class="mk-color">{{ 'settings.color' | transloco }}
+              <input type="color" [value]="colorOf(m)" (change)="change(m.ref, { color: $any($event.target).value })" />
             </label>
           </div>
         }

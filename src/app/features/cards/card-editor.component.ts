@@ -33,7 +33,6 @@ import { filtersFromQuery, filtersToQuery, filtersToRequest } from './card-filte
 import { CardModel, Drawing, cardPatch, cloneModel, drawingOf, drawingPatch, emptyAnswer, emptyModel, fullImagePrompt, modelFromDetail, newCardPayload } from './card-editor.model';
 
 const LIVE_KEY = 'flashcards.editor.live';
-const FOLD_KEY = 'flashcards.editor.illustration.folded';
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 const CHECK_POLL_MS = 3000;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
@@ -90,8 +89,8 @@ export class CardEditorComponent {
   protected readonly translating = signal(false);
   protected readonly decors = signal<DecorOut[]>([]);
   protected readonly decorsFailed = signal(false);
-  /** The illustration's steps are folded; remembered per browser, from card to card. */
-  protected readonly folded = signal(readFlag(FOLD_KEY));
+  /** The tab on screen; kept from card to card. */
+  protected readonly side = signal<'front' | 'illustration' | 'back'>('front');
   /** Claude's objections to the scene, and its correction. */
   protected readonly conflict = signal<SceneCheckResponse | null>(null);
   protected readonly gallery = viewChild(CardIllustrationsComponent);
@@ -182,11 +181,6 @@ export class CardEditorComponent {
     const on = !this.live();
     this.live.set(on);
     writeFlag(LIVE_KEY, on);
-  }
-
-  protected toggleFold(): void {
-    this.folded.update((folded) => !folded);
-    writeFlag(FOLD_KEY, this.folded());
   }
 
   /** Rating change; clicking the current star would clear it: the level stays (minimum 1). */

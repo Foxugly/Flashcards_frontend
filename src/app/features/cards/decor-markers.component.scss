@@ -2,6 +2,7 @@
 .mk-tools { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
 .mk-space { flex: 1; }
 .mk-add { padding: .3rem .75rem; font: inherit; font-size: .85rem; color: inherit; background: transparent; border: 1px solid var(--p-content-border-color); border-radius: 1rem; cursor: pointer; }
+.mk-dot { display: inline-block; width: .8em; height: .8em; margin-right: .35em; border: 1px solid #400030; border-radius: 50%; vertical-align: -.05em; }
 .mk-add:hover { background: var(--p-content-hover-background); }
 .mk-add:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
@@ -9,11 +10,11 @@
 .mk-stage { position: relative; width: 100%; max-width: calc(70vh * 1.79); border-radius: .5rem; overflow: hidden; }
 .mk-stage img { display: block; width: 100%; height: auto; user-select: none; }
 .mk-board { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; }
-/* Same colours as the picture sent to Gemini, in dark mode too. */
+/* Same in dark mode. The colour of a figure only serves here: Gemini's picture stays pink. */
 .mk-figure, .mk-label { cursor: grab; outline: none; touch-action: none; }
 .mk-figure:active, .mk-label:active { cursor: grabbing; }
 .mk-figure line { stroke: #400030; stroke-width: 2; }
-.mk-body { fill: #ff2fd0; stroke: #400030; }
+.mk-body { stroke: #400030; }
 .mk-touch { fill: transparent; }
 .mk-disc { fill: #fff; stroke: #400030; stroke-width: 2.5; }
 .mk-label text { font: 700 26px sans-serif; text-anchor: middle; fill: #400030; }
@@ -27,7 +28,8 @@
 .mk-text { width: 100%; min-width: 0; }
 .mk-sliders, .mk-warn { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: center; font-size: .85rem; }
 .mk-sliders label { flex: 1 1 14rem; display: flex; gap: .5rem; align-items: center; }
-.mk-sliders input { flex: 1; min-width: 0; accent-color: var(--accent); }
+.mk-sliders input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.mk-sliders .mk-color { flex: 0 0 auto; }
 .mk-sliders output { min-width: 3.5rem; }
 .mk-warn { color: var(--p-orange-600, #c2570c); }
 @media (max-width: 40rem) {

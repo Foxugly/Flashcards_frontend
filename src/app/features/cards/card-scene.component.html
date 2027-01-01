@@ -52,6 +52,7 @@
     <p-message class="scene-conflict" severity="warn">
       <strong>{{ 'cards.conflict_title' | transloco }}</strong>
       <ul>@for (p of k.problems; track $index) { <li>{{ p }}</li> }</ul>
+      <p class="scene-conflict__unsent">{{ 'cards.conflict_unsent' | transloco }}</p>
       <p class="scene-conflict__fix">{{ k.scene }}</p>
       <p-button class="take-correction" icon="pi pi-pencil" size="small" [outlined]="true" [label]="'cards.conflict_take' | transloco" [disabled]="scene() === k.scene" (onClick)="replace(k.scene)" />
     </p-message>

@@ -113,7 +113,18 @@
     <form class="card-form" (ngSubmit)="save()">
       <!-- Locked while a call is in flight: the answer replaces the form. -->
       <fieldset class="card-lock" [disabled]="busy()">
-      <div class="lang-bar">
+      <!-- The three stay in the page: what is typed or being drawn goes on behind another tab. -->
+      <p-tabs class="side-pick" [value]="side()" (valueChange)="side.set($any($event))">
+        <p-tablist>
+          <p-tab value="front">{{ 'cards.preview_front' | transloco }}</p-tab>
+          <p-tab value="illustration">{{ 'cards.tab_illustration' | transloco }}
+            @if (conflict()) { <span class="lang-missing" [attr.title]="'cards.conflict_title' | transloco">•</span> }
+          </p-tab>
+          <p-tab value="back">{{ 'cards.preview_back' | transloco }}</p-tab>
+        </p-tablist>
+      </p-tabs>
+      <!-- The illustration is the same in every language. -->
+      <div class="lang-bar" [hidden]="side() === 'illustration'">
         <p-tabs class="lang-pick" [value]="targetLang()" (valueChange)="lang.set($any($event))">
           <p-tablist>
             @for (l of languages(); track l) {
@@ -128,13 +139,12 @@
         </p-tabs>
         <p-button class="ai-translate" icon="pi pi-sparkles" severity="help" [outlined]="true" size="small" [label]="'cards.ai_translate' | transloco: { from: reference().toUpperCase() }" [loading]="translating()" [disabled]="busy() || translating() || targetLang() === reference()" (onClick)="translate()" />
       </div>
-      @if (targetLang() !== reference()) {
+      @if (targetLang() !== reference() && side() !== 'illustration') {
         <small class="meta-hint lang-hint">{{ 'cards.ref_hint_explained' | transloco: { lang: reference().toUpperCase() } }}</small>
       }
 
       @if (model.texts[targetLang()]; as t) {
-      <section class="card-section card-recto">
-        <h2 class="card-section__title">{{ 'cards.preview_front' | transloco }}</h2>
+      <section class="card-section card-recto" role="tabpanel" [attr.aria-label]="'cards.preview_front' | transloco" [hidden]="side() !== 'front'">
         <div class="card-meta">
           <div class="form-field">
             <label for="card-category">{{ 'cards.category' | transloco }}</label>
@@ -146,35 +156,6 @@
             <p-rating #levelRating class="card-level-rating" name="level" [stars]="maxLevel()" [ngModel]="model.level" (ngModelChange)="setLevel($event, levelRating)" [attr.aria-labelledby]="'card-level-label'" />
           </div>
         </div>
-
-        <section class="card-image" [class.is-folded]="folded()">
-          <button type="button" class="card-image__fold" [attr.aria-expanded]="!folded()" aria-controls="card-illustration" (click)="toggleFold()">
-            <i class="pi" [class.pi-chevron-down]="!folded()" [class.pi-chevron-right]="folded()" aria-hidden="true"></i> {{ 'cards.illus_title' | transloco }}
-            @if (folded() && card()?.image_url; as url) { <img [src]="url" alt="" /> }
-          </button>
-          <div id="card-illustration" class="card-image__steps" [hidden]="folded()">
-            @if (ctx.collection(); as col) {
-              <app-card-scene [collection]="col" [code]="card()?.code ?? null" [decors]="decors()" [decorsFailed]="decorsFailed()" [decor]="model.decor" [markers]="model.markers" [scene]="model.image_prompt"
-                [archived]="!!card()?.archived" [working]="busy() || !!gallery()?.working()" [conflict]="conflict()"
-                (decorChange)="draw({ decor: $event })" (markersChange)="draw({ markers: $event })" (sceneChange)="draw({ image_prompt: $event })" (generate)="generate()" (copy)="copyImagePrompt()" />
-            }
-            @if (card(); as c) {
-              <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [decor]="c.decor" [archived]="c.archived" [step]="c.archived ? 0 : hasDecor() ? 4 : 3" [disabled]="busy()" (used)="imageChosen($event)" (conflict)="showConflict($event, c.code)" />
-              @if (!c.archived) {
-                <div class="card-image__actions">
-                  <label class="p-button p-button-outlined p-button-secondary p-button-sm image-upload" [class.p-disabled]="busy()">
-                    <i class="pi pi-upload"></i> {{ 'cards.upload_own' | transloco }}
-                    <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" hidden (change)="uploadImage($event)" [disabled]="busy()" />
-                  </label>
-                  @if (c.image_url) {
-                    <p-button class="image-remove" icon="pi pi-times" severity="secondary" [text]="true" size="small" [label]="'cards.image_none' | transloco" (onClick)="removeImage()" [disabled]="busy()" />
-                  }
-                  <small class="meta-hint">{{ 'cards.image_hint' | transloco }}</small>
-                </div>
-              }
-            }
-          </div>
-        </section>
 
         <div class="form-field">
           <label [for]="'card-title-' + targetLang()">{{ 'cards.title' | transloco }} ({{ targetLang().toUpperCase() }})</label>
@@ -210,8 +191,32 @@
         </fieldset>
       </section>
 
-      <section class="card-section card-verso">
-        <h2 class="card-section__title">{{ 'cards.preview_back' | transloco }}</h2>
+      <section class="card-section card-illustration" role="tabpanel" [attr.aria-label]="'cards.tab_illustration' | transloco" [hidden]="side() !== 'illustration'">
+        <div class="card-image__steps">
+          @if (ctx.collection(); as col) {
+            <app-card-scene [collection]="col" [code]="card()?.code ?? null" [decors]="decors()" [decorsFailed]="decorsFailed()" [decor]="model.decor" [markers]="model.markers" [scene]="model.image_prompt"
+              [archived]="!!card()?.archived" [working]="busy() || !!gallery()?.working()" [conflict]="conflict()"
+              (decorChange)="draw({ decor: $event })" (markersChange)="draw({ markers: $event })" (sceneChange)="draw({ image_prompt: $event })" (generate)="generate()" (copy)="copyImagePrompt()" />
+          }
+          @if (card(); as c) {
+            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [decor]="c.decor" [archived]="c.archived" [step]="c.archived ? 0 : hasDecor() ? 4 : 3" [disabled]="busy()" (used)="imageChosen($event)" (conflict)="showConflict($event, c.code)" />
+            @if (!c.archived) {
+              <div class="card-image__actions">
+                <label class="p-button p-button-outlined p-button-secondary p-button-sm image-upload" [class.p-disabled]="busy()">
+                  <i class="pi pi-upload"></i> {{ 'cards.upload_own' | transloco }}
+                  <input type="file" accept="image/jpeg,image/png,image/webp,image/svg+xml" hidden (change)="uploadImage($event)" [disabled]="busy()" />
+                </label>
+                @if (c.image_url) {
+                  <p-button class="image-remove" icon="pi pi-times" severity="secondary" [text]="true" size="small" [label]="'cards.image_none' | transloco" (onClick)="removeImage()" [disabled]="busy()" />
+                }
+                <small class="meta-hint">{{ 'cards.image_hint' | transloco }}</small>
+              </div>
+            }
+          }
+        </div>
+      </section>
+
+      <section class="card-section card-verso" role="tabpanel" [attr.aria-label]="'cards.preview_back' | transloco" [hidden]="side() !== 'back'">
         <div class="form-field">
           <label [for]="'card-explanation-' + targetLang()">{{ 'cards.explanation' | transloco }}</label>
           <textarea pTextarea [id]="'card-explanation-' + targetLang()" [name]="'explanation-' + targetLang()" rows="3" [(ngModel)]="t.explanation" (ngModelChange)="touched()"></textarea>

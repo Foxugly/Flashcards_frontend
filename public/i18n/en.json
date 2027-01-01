@@ -353,6 +353,8 @@
     "decor_none": "No decor",
     "conflict_title": "The scene contradicts its context:",
     "conflict_take": "Take this correction",
+    "conflict_unsent": "No image was requested from Gemini. Correct the scene, or click “Generate as it is” to draw it anyway.",
+    "tab_illustration": "Illustration",
     "conflict_generate": "Generate as it is",
     "step_place": "Place the players and objects",
     "step_result": "Result",

@@ -28,14 +28,15 @@
 .editor-main { min-width: 0; }
 .card-live { position: sticky; top: var(--space-4, 1rem); }
 
-/* Recto / Verso, in the order of the card. */
+/* Recto, illustration, verso: one tab each. */
 .card-section {
   display: grid; gap: var(--space-3, .75rem); padding: var(--space-4, 1rem);
   border: 1px solid var(--p-content-border-color); border-radius: .75rem;
   border-top: 4px solid var(--p-primary-color);
 }
+[hidden].card-section, [hidden].lang-bar { display: none; }
+.card-illustration { border-top-color: var(--accent); }
 .card-verso { border-top-color: var(--p-text-muted-color); }
-.card-section__title { margin: 0; font-size: .8rem; text-transform: uppercase; color: var(--p-text-muted-color); }
 .ref-hint { color: var(--p-text-muted-color); font-style: italic; white-space: pre-wrap; }
 
 /* Status + actions: one line. */
