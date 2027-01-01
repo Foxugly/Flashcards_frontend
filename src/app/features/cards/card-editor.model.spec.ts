@@ -78,15 +78,21 @@ describe('card editor model', () => {
 });
 
 describe('fullImagePrompt', () => {
-  const labels = { scene: 'Scène à illustrer', avoid: 'À éviter' };
+  const labels = { scene: 'Scène à illustrer', avoid: 'À éviter', sides: 'Côtés de l’image.', places: 'Dans l’image' };
 
   it('joins the guidelines, the scene and what to avoid', () => {
     expect(fullImagePrompt(' Deux joueurs. ', 'Style BD.', 'Pas de texte.', labels)).toBe(
-      'Style BD.\n\n**Scène à illustrer**\n\nDeux joueurs.\n\n**À éviter**\n\nPas de texte.',
+      'Style BD.\n\nCôtés de l’image.\n\n**Scène à illustrer**\n\nDeux joueurs.\n\n**À éviter**\n\nPas de texte.',
     );
   });
 
   it('skips empty parts', () => {
-    expect(fullImagePrompt('Scène', '', '  ', labels)).toBe('**Scène à illustrer**\n\nScène');
+    expect(fullImagePrompt('Scène', '', '  ', labels)).toBe('Côtés de l’image.\n\n**Scène à illustrer**\n\nScène');
+  });
+
+  it('says where the objects of the decor are, after its text', () => {
+    expect(fullImagePrompt('Scène', '', '', labels, 'Le bassin.', ['But : à droite', 'Table : à gauche'])).toBe(
+      'Le bassin.\n\nCôtés de l’image.\n\n**Dans l’image**\n\n- But : à droite\n- Table : à gauche\n\n**Scène à illustrer**\n\nScène',
+    );
   });
 });

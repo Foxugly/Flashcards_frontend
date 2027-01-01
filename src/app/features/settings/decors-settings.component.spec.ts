@@ -13,7 +13,7 @@ const version = (id: number, over: Record<string, unknown> = {}) => ({
 });
 const decor = (over: Record<string, unknown> = {}) => ({
   id: 5, name: 'Banc', prompt: 'Le banc.', view: VIEW, base_url: null, landmarks: null, image_url: 'http://api.test/media/1.jpg', outdated: false, cards: 3,
-  images: [version(1, { current: true })], ...over,
+  image_places: [{ name: 'But', count: 1, side: 'right', height: 'middle', left: 81 }], images: [version(1, { current: true })], ...over,
 });
 
 function setup(rows: unknown[] = [decor()]) {
@@ -53,6 +53,18 @@ describe('DecorsSettingsComponent', () => {
   afterEach(() => {
     TestBed.inject(HttpTestingController).verify();
     vi.useRealTimers();
+  });
+
+  it('shows where the objects are, under the image in service only', async () => {
+    const { fixture } = setup([decor({ images: [version(2), version(1, { current: true })] })]);
+    await open(fixture);
+    const legend = () => root(fixture).querySelector('.image-legend')?.textContent ?? '';
+    for (const v of root(fixture).querySelectorAll('.decor-version')) {
+      (v as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const inService = !root(fixture).querySelector('.decor-validate');
+      expect(legend().includes('à droite')).toBe(inService);
+    }
   });
 
   it('copies the text, and « Clean » empties it without saving', async () => {

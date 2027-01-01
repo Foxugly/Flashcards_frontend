@@ -61,11 +61,13 @@ model/document-out.ts
 model/document-state-enum.ts
 model/email-in.ts
 model/email.ts
+model/height-enum.ts
 model/illustration-counts.ts
 model/illustration-enum.ts
 model/illustrations.ts
 model/image-batch-state-enum.ts
 model/image-batch.ts
+model/image-place.ts
 model/image-problem.ts
 model/kind-enum.ts
 model/label-text.ts
@@ -123,6 +125,7 @@ model/scene-adapt-request.ts
 model/scene-adapt-response.ts
 model/scene-check-request.ts
 model/scene-check-response.ts
+model/side-enum.ts
 model/status-brief.ts
 model/status-in.ts
 model/status-name.ts

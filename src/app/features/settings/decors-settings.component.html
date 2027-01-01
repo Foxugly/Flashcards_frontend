@@ -103,6 +103,7 @@
               {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}
             </figcaption>
           </figure>
+          @if (s.current) { <app-image-legend [places]="d.image_places" /> }
           @if (s.problems.length) {
             <p-message severity="warn" class="decor-problems">
               <ul>@for (p of s.problems; track $index) { <li>{{ p.detail }}</li> }</ul>

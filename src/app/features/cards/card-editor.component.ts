@@ -22,6 +22,7 @@ import { Observable } from 'rxjs';
 import { CardDetail, CollectionsService, DecorOut } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
+import { legendLines } from '../../shared/cards/image-legend';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { StatusTagComponent } from '../../shared/cards/card-badges';
 import { CardPreviewComponent, previewOf } from '../../shared/cards/card-preview';
@@ -266,7 +267,9 @@ export class CardEditorComponent {
     const text = fullImagePrompt(this.model.image_prompt, c?.image_guidelines ?? '', c?.image_avoid ?? '', {
       scene: this.i18n.translate('cards.image_prompt'),
       avoid: this.i18n.translate('settings.image_avoid'),
-    }, decor?.prompt ?? '');
+      sides: this.i18n.translate('legend.rule'),
+      places: this.i18n.translate('legend.title'),
+    }, decor?.prompt ?? '', legendLines(decor?.image_places ?? [], (key) => this.i18n.translate(key)));
     navigator.clipboard?.writeText(text).then(
       () => this.notify('cards.image_prompt_copied'),
       () => this.errorKey.set('cards.image_prompt_copy_failed'),

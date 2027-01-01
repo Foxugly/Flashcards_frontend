@@ -12,6 +12,7 @@ import { DecorOut, DecorView, Landmarks } from '../../api';
 import { errorCodeKey } from '../../shared/cards/api-errors';
 import { asDataUrl } from '../../shared/cards/data-url';
 import { sameView } from './decor-viewpoint';
+import { ImageLegendComponent } from '../../shared/cards/image-legend';
 import { DecorViewpointComponent } from './decor-viewpoint.component';
 import { PhotoMarksComponent } from './photo-marks.component';
 import { SettingsTab } from './settings-base';
@@ -29,7 +30,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'app-decors-settings',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent, PhotoMarksComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent, ImageLegendComponent, PhotoMarksComponent],
   templateUrl: './decors-settings.component.html',
   styleUrl: './decors-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

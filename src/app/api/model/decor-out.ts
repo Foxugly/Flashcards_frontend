@@ -8,6 +8,7 @@
  * Do not edit the class manually.
  */
 import { Terrain } from './terrain';
+import { ImagePlace } from './image-place';
 import { Landmarks } from './landmarks';
 import { DecorImage } from './decor-image';
 import { DecorView } from './decor-view';
@@ -23,6 +24,7 @@ export interface DecorOut {
     readonly image_url: string | null;
     image_view?: DecorView | null;
     readonly image_terrain: Terrain | null;
+    readonly image_places: Array<ImagePlace>;
     readonly outdated: boolean;
     readonly cards: number;
     readonly images: Array<DecorImage>;
