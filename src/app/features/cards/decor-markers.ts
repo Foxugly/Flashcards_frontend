@@ -118,6 +118,35 @@ export function outside(view: DecorView, aspect: number, m: Marker, land: Land):
   return !(s.depth > NEAR && s.x >= 0 && s.x < 1 && s.y >= 0 && s.y < 1);
 }
 
+/** The part of the hall's floor (at the height of the water) the picture shows, as corners on the plan. */
+export function framed(view: DecorView, aspect: number, { hall: { low, high } }: Terrain): [number, number][] {
+  const { forward, right, up } = axes(view);
+  // Each edge of the picture is a plane through the camera: what is kept is on its side.
+  const edge = (axis: Vec, side: number, half: number): Vec => [0, 1, 2].map((i) => forward[i] * half + side * axis[i] * view.zoom) as unknown as Vec;
+  const sides = [edge(right, 1, 0.5), edge(right, -1, 0.5), edge(up, 1, 0.5 / aspect), edge(up, -1, 0.5 / aspect)];
+  let shown: [number, number][] = [[low[0], low[1]], [high[0], low[1]], [high[0], high[1]], [low[0], high[1]]];
+  for (const [side, least] of [...sides.map((s) => [s, 0] as const), [forward, NEAR] as const]) {
+    const inner = ([x, y]: [number, number]): number => dot(side, [x - view.x, y - view.y, -view.z]) - least;
+    shown = shown.flatMap((a, i) => {
+      const b = shown[(i + 1) % shown.length];
+      const [from, to] = [inner(a), inner(b)];
+      const kept: [number, number][] = from >= 0 ? [a] : [];
+      if (from >= 0 !== to >= 0) {
+        const t = from / (from - to);
+        kept.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+      return kept;
+    });
+  }
+  return shown;
+}
+
+/** Quarter turns (degrees) that put the camera at the bottom of the plan, looking up. */
+export function turnOf(view: DecorView): number {
+  const looks = (Math.atan2(view.target_y - view.y, view.target_x - view.x) * 180) / Math.PI;
+  return ((Math.round((-90 - looks) / 90) * 90) % 360) + 0;
+}
+
 /** What the server would refuse to draw. */
 export function incomplete(view: DecorView, aspect: number, markers: readonly Marker[], land: Land): boolean {
   return markers.some((m) => !m.text.trim() || outside(view, aspect, m, land));
