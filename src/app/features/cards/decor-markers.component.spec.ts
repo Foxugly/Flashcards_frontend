@@ -216,6 +216,32 @@ describe('DecorMarkersComponent', () => {
     expect(line()).not.toBe(before);
   });
 
+  it('marks where a ball bounced, then shows an arc to where it is dragged', () => {
+    const ball = marker('A', { kind: 'object', x: 20, y: 14, z: 0.5, size: 0.22 });
+    const { fixture, state } = setup([ball, marker('B', { kind: 'standing', size: 1.8 })]);
+    const pick = (ref: string) => {
+      all(fixture, `.mk-figure[data-ref="${ref}"]`)[0].dispatchEvent(new Event('focus'));
+      fixture.detectChanges();
+    };
+    pick('B');
+    expect(all(fixture, '.mk-bounce').length).toBe(0); // somebody standing
+    pick('A');
+    press(fixture, '.mk-bounce button');
+    expect(state.markers[0].bounce).toEqual([20, 14, 0.5]);
+    expect(all(fixture, '.mk-arc').length).toBe(0); // still where it hit
+    for (let i = 0; i < 6; i++) {
+      all(fixture, '.mk-figure[data-ref="A"]')[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft' }));
+      fixture.detectChanges();
+    }
+    expect(state.markers[0].bounce).toEqual([20, 14, 0.5]);
+    expect(all(fixture, '.mk-arc[data-ref="A"] path')[0].getAttribute('d')).toMatch(/^M[\d.]+ [\d.]+Q/);
+    press(fixture, '.mk-bounce button');
+    expect(state.markers[0].bounce).toBeUndefined();
+    expect(all(fixture, '.mk-arc').length).toBe(0);
+    press(fixture, '.mk-undo button');
+    expect(all(fixture, '.mk-arc').length).toBe(1);
+  });
+
   it('undoes and redoes; a drag or a text being typed is one step', () => {
     const { fixture, state } = setup([marker('A')]);
     const key = (target: EventTarget, k: string, over: KeyboardEventInit = {}) => {

@@ -45,6 +45,11 @@
         </g>
       </g>
     }
+    @for (a of arcs(); track a.ref) {
+      <g class="mk-arc" [attr.data-ref]="a.ref" aria-hidden="true">
+        <path class="mk-arc-edge" [attr.d]="a.curve + a.strokes" /><path [attr.d]="a.curve + a.strokes" />
+      </g>
+    }
     <!-- The letters last: no figure may hide one. -->
     @for (f of figures(); track f.marker.ref) {
       <g class="mk-label" [class.is-selected]="selected() === f.marker.ref" [attr.transform]="'translate(' + f.labelX + ' ' + f.labelY + ')'" (pointerdown)="grab($event, f.marker)">
@@ -86,6 +91,12 @@
               <input type="range" [min]="sizes[0]" [max]="sizeMax(m)" step="0.01" [value]="sizeOf(m)" (input)="change(m.ref, { size: +$any($event.target).value })" />
               <output>{{ sizeOf(m) }} m</output>
             </label>
+            @if (canBounce(m)) {
+              <span class="mk-bounce">
+                <p-button [icon]="m.bounce ? 'pi pi-times' : 'pi pi-directions-alt'" severity="secondary" [outlined]="true" size="small" [label]="(m.bounce ? 'markers.bounce_remove' : 'markers.bounce') | transloco" (onClick)="toggleBounce(m)" />
+                <small class="meta-hint">{{ (m.bounce ? 'markers.bounce_set' : 'markers.bounce_hint') | transloco }}</small>
+              </span>
+            }
           </div>
         }
         @if (isOutside(m)) {

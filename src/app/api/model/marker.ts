@@ -21,5 +21,6 @@ export interface Marker {
     size?: number;
     text: string;
     color?: string;
+    bounce?: Array<number>;
 }
 
