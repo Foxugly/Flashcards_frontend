@@ -19,7 +19,7 @@ import { TooltipModule } from '@openng/optimus-ui/tooltip';
 import { ToggleSwitchModule } from '@openng/optimus-ui/toggleswitch';
 import { Observable } from 'rxjs';
 
-import { CardDetail, CollectionsService, DecorOut, SceneCheckResponse } from '../../api';
+import { CardDetail, CollectionsService, DecorOut } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { PageHeaderComponent } from '../../shared/components/page-header/page-header.component';
 import { apiErrorKey } from '../../shared/cards/api-errors';
@@ -91,9 +91,8 @@ export class CardEditorComponent {
   protected readonly decorsFailed = signal(false);
   /** The tab on screen; kept from card to card. */
   protected readonly side = signal<'front' | 'illustration' | 'back'>('front');
-  /** Claude's objections to the scene, and its correction. */
-  protected readonly conflict = signal<SceneCheckResponse | null>(null);
   protected readonly gallery = viewChild(CardIllustrationsComponent);
+  private readonly scenes = viewChild(CardSceneComponent);
   /** The codes of the list this card was opened from (its filters are in the URL), in order. They stay
    * as they were: a card that no longer matches once saved does not shift the others. */
   protected readonly siblings = signal<string[]>([]);
@@ -160,7 +159,6 @@ export class CardEditorComponent {
       // Only the code and the languages drive a (re)load: the rest is untracked.
       untracked(() => {
         if (!this.lang()) this.lang.set(langs[0]);
-        this.conflict.set(null); // it was about the card we leave
         if (code) this.load(code);
         else this.reset(emptyModel(langs));
       });
@@ -214,11 +212,6 @@ export class CardEditorComponent {
     return this.decors().some((d) => d.id === this.model.decor);
   }
 
-  /** The saved scene contradicts its context: shown above it, with the correction. */
-  protected showConflict(conflict: SceneCheckResponse, code: string): void {
-    if (code === this.code()) this.conflict.set(conflict);
-  }
-
   /** Only the image changed: what was typed meanwhile stays. */
   protected imageChosen(card: CardDetail): void {
     if (card.code === this.code()) this.card.set(card);
@@ -229,32 +222,35 @@ export class CardEditorComponent {
     if (card.code === this.code()) this.card.set(card);
   }
 
-  /** Saves the decor, the markers and the scene if needed (nothing else: the other edits stay as typed), then draws. */
   protected generate(): void {
+    this.saveDrawing(() => this.gallery()?.generate());
+  }
+
+  /** Claude's opinion on the scene: it never holds the image. */
+  protected askAdvice(): void {
+    this.saveDrawing(() => this.scenes()?.advise());
+  }
+
+  /** Saves the decor, the markers and the scene if needed (nothing else: the other edits stay as typed), then goes on. */
+  private saveDrawing(then: () => void): void {
     const code = this.code();
     if (!code || this.busy()) return;
-    const conflict = this.conflict();
     const patch = drawingPatch(this.base, this.model);
-    // The objections were read: as it was, or with Claude's own correction, it goes.
-    const same = !('decor' in patch) && !('markers' in patch);
-    const force = !!conflict && same && (!('image_prompt' in patch) || patch.image_prompt === conflict.scene);
     if (!Object.keys(patch).length) {
-      this.conflict.set(null);
-      this.gallery()?.generate(force);
+      then();
       return;
     }
     const sent = JSON.stringify(this.drawing());
     this.run(this.api.cardsUpdate({ slug: this.ctx.slug(), code, patchedCardIn: patch }), (card) => {
       if (card.code !== this.code()) return; // saved, but another card is on screen
       this.card.set(card);
-      this.conflict.set(null);
       const saved = drawingOf(card);
       Object.assign(this.base, structuredClone(saved));
       // Changed while it was being saved: kept, to save later.
       if (JSON.stringify(this.drawing()) === sent) Object.assign(this.model, structuredClone(saved));
       this.touched();
-      // The gallery reads the saved scene from its inputs: let them follow first.
-      afterNextRender(() => { if (this.code() === card.code) this.gallery()?.generate(force); }, { injector: this.injector });
+      // The children read the saved drawing from their inputs: let them follow first.
+      afterNextRender(() => { if (this.code() === card.code) then(); }, { injector: this.injector });
     });
   }
 
@@ -401,7 +397,6 @@ export class CardEditorComponent {
     const patch = cardPatch(this.base, this.model);
     if (!Object.keys(patch).length) return;
     this.run(this.api.cardsUpdate({ slug, code: this.code()!, patchedCardIn: patch }), (card) => {
-      this.conflict.set(null); // it judged the previous scene
       this.show(card);
       this.notify('cards.saved');
       if (next) this.openCard(next);

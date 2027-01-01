@@ -34,15 +34,17 @@ export class CardSceneComponent {
   readonly markers = input<Marker[]>([]);
   readonly scene = input('');
   readonly archived = input(false);
-  /** An image is being checked or drawn, or the card is being saved. */
+  /** An image is being drawn, or the card is being saved. */
   readonly working = input(false);
-  /** Claude's objections to the saved scene, and its correction. */
-  readonly conflict = input<SceneCheckResponse | null>(null);
+  /** The card is being saved. */
+  readonly saving = input(false);
 
   readonly decorChange = output<number | null>();
   readonly markersChange = output<Marker[]>();
   readonly sceneChange = output<string>();
   readonly generate = output<void>();
+  /** Claude's opinion is wanted: the editor saves, then calls `advise`. */
+  readonly advice = output<void>();
   readonly copy = output<void>();
 
   protected readonly chosen = computed(() => this.decors().find((d) => d.id === this.decor()) ?? null);
@@ -51,6 +53,9 @@ export class CardSceneComponent {
   protected readonly asking = signal(false);
   protected readonly instruction = signal('');
   protected readonly adapting = signal(false);
+  protected readonly advising = signal(false);
+  /** What Claude thinks of the scene; it never holds the image. */
+  protected readonly opinion = signal<SceneCheckResponse | null>(null);
   protected readonly errorKey = signal<string | null>(null);
   /** The text Claude replaced, to go back to it. */
   protected readonly before = signal<string | null>(null);
@@ -66,10 +71,47 @@ export class CardSceneComponent {
         this.asking.set(false);
         this.instruction.set('');
         this.adapting.set(false);
+        this.advising.set(false);
+        this.opinion.set(null);
         this.errorKey.set(null);
         this.before.set(null);
       });
     });
+    effect(() => {
+      // « Nothing to say » is no longer true of another drawing; objections stay, to be worked on.
+      this.scene();
+      this.decor();
+      this.markers();
+      untracked(() => this.opinion.update((o) => (o?.problems.length ? o : null)));
+    });
+  }
+
+  /** Called by the editor, once the drawing is saved: the server reads the saved markers. */
+  advise(): void {
+    const code = this.code();
+    if (!code || this.advising()) return;
+    this.advising.set(true);
+    this.opinion.set(null);
+    this.errorKey.set(null);
+    const sceneCheckRequest = { scene: this.scene(), decor: this.decor() };
+    this.api
+      .cardsSceneCheck({ slug: this.collection().slug, code, sceneCheckRequest })
+      .pipe(takeUntil(this.left$))
+      .subscribe({
+        next: (res) => {
+          this.advising.set(false);
+          this.opinion.set(res);
+        },
+        error: (err: unknown) => {
+          this.advising.set(false);
+          this.errorKey.set(apiErrorKey(err));
+        },
+      });
+  }
+
+  protected takeCorrection(scene: string): void {
+    this.opinion.set(null);
+    this.replace(scene);
   }
 
   protected typed(scene: string): void {

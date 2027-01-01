@@ -3,9 +3,6 @@
   @if (step(); as n) { <span class="step-number" aria-hidden="true">{{ n }}</span> }
   {{ 'cards.step_result' | transloco }}
 </h3>
-@if (checking()) {
-  <small class="meta-hint" role="status">{{ 'cards.illus_checking' | transloco }}</small>
-}
 @if (errorKey(); as key) {
   <p-message class="illus-error" severity="error" [text]="key | transloco" role="alert" />
 }

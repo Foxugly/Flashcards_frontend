@@ -48,14 +48,21 @@
     @if (!archived()) { <span class="step-number" aria-hidden="true">{{ chosen() ? 3 : 2 }}</span> }
     <label for="card-scene">{{ 'cards.image_prompt' | transloco }}</label>
   </h3>
-  @if (conflict(); as k) {
-    <p-message class="scene-conflict" severity="warn">
-      <strong>{{ 'cards.conflict_title' | transloco }}</strong>
-      <ul>@for (p of k.problems; track $index) { <li>{{ p }}</li> }</ul>
-      <p class="scene-conflict__unsent">{{ 'cards.conflict_unsent' | transloco }}</p>
-      <p class="scene-conflict__fix">{{ k.scene }}</p>
-      <p-button class="take-correction" icon="pi pi-pencil" size="small" [outlined]="true" [label]="'cards.conflict_take' | transloco" [disabled]="scene() === k.scene" (onClick)="replace(k.scene)" />
-    </p-message>
+  @if (opinion(); as o) {
+    @if (o.problems.length) {
+      <p-message class="scene-advice" severity="warn" role="status">
+        <strong>{{ 'cards.advice_title' | transloco }}</strong>
+        <ul>@for (p of o.problems; track $index) { <li>{{ p }}</li> }</ul>
+        <strong>{{ 'cards.advice_correction' | transloco }}</strong>
+        <p class="scene-advice__fix">{{ o.scene }}</p>
+        <div class="sc-actions">
+          <p-button class="take-correction" icon="pi pi-pencil" size="small" [outlined]="true" [label]="'cards.advice_take' | transloco" [disabled]="adapting()" (onClick)="takeCorrection(o.scene)" />
+          <p-button class="advice-close" severity="secondary" [text]="true" size="small" [label]="'cards.advice_ignore' | transloco" (onClick)="opinion.set(null)" />
+        </div>
+      </p-message>
+    } @else {
+      <p-message class="scene-advice" severity="success" role="status" [text]="'cards.advice_ok' | transloco" />
+    }
   }
   <textarea pTextarea id="card-scene" class="sc-scene" rows="6" maxlength="4000" [readonly]="archived() || adapting()" [ngModel]="scene()" [ngModelOptions]="{ standalone: true }" (ngModelChange)="typed($event)"></textarea>
   @if (before() !== null) {
@@ -77,7 +84,8 @@
   }
   <div class="sc-actions">
     @if (code() && !archived()) {
-      <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" [label]="(conflict() ? 'cards.conflict_generate' : 'cards.illus_generate') | transloco" [loading]="working()" [disabled]="working() || adapting() || !canDraw()" (onClick)="generate.emit()" />
+      <p-button class="illus-generate" icon="pi pi-sparkles" severity="help" [label]="'cards.illus_generate' | transloco" [loading]="working()" [disabled]="working() || adapting() || !canDraw()" (onClick)="generate.emit()" />
+      <p-button class="ask-advice" icon="pi pi-comment" severity="help" [outlined]="true" size="small" [label]="'cards.advice_ask' | transloco" [loading]="advising()" [disabled]="advising() || saving() || adapting() || !scene().trim()" (onClick)="advice.emit()" />
       @if (!asking()) {
         <p-button class="sc-ask-open" icon="pi pi-pencil" severity="help" [outlined]="true" size="small" [label]="'cards.adapt_open' | transloco" (onClick)="asking.set(true)" />
       }

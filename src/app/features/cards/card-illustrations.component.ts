@@ -9,7 +9,7 @@ import { MessageModule } from '@openng/optimus-ui/message';
 import { TextareaModule } from '@openng/optimus-ui/textarea';
 import { Observable, Subject, Subscription, takeUntil } from 'rxjs';
 
-import { CardDetail, CardImageOut, CollectionsService, SceneCheckResponse } from '../../api';
+import { CardDetail, CardImageOut, CollectionsService } from '../../api';
 import { apiErrorKey, errorCodeKey } from '../../shared/cards/api-errors';
 
 const POLL_MS = 3000;
@@ -36,10 +36,6 @@ export class CardIllustrationsComponent {
   readonly code = input.required<string>();
   /** The card's current image: a change (upload, removal, choice) reloads the gallery. */
   readonly imageUrl = input<string | null>(null);
-  /** The saved scene. */
-  readonly scene = input('');
-  /** The saved decor. */
-  readonly decor = input<number | null>(null);
   readonly archived = input(false);
   /** Its number among the steps of the illustration (0: not shown). */
   readonly step = input(0);
@@ -48,8 +44,6 @@ export class CardIllustrationsComponent {
 
   /** The card after « Utiliser cette image » or a deletion. */
   readonly used = output<CardDetail>();
-  /** The scene contradicts its context: nothing was generated. */
-  readonly conflict = output<SceneCheckResponse>();
 
   protected readonly rows = signal<CardImageOut[]>([]);
   protected readonly selectedId = signal<number | null>(null);
@@ -57,8 +51,6 @@ export class CardIllustrationsComponent {
   protected readonly busy = signal(false);
   /** The box of the retouch is open. */
   protected readonly retouching = signal(false);
-  /** Claude compares the scene with its context, before anything is drawn. */
-  protected readonly checking = signal(false);
   protected readonly zoomed = signal(false);
   private readonly actionError = signal<string | null>(null);
 
@@ -75,9 +67,9 @@ export class CardIllustrationsComponent {
     const waiting = !used || used.origin === 'deck' ? images.find((r) => r.origin === 'generated' || r.origin === 'retouched') : undefined;
     return images.find((r) => r.id === this.selectedId()) ?? waiting ?? used ?? images[0] ?? null;
   });
-  protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy() || this.checking());
+  protected readonly locked = computed(() => this.disabled() || this.archived() || this.busy());
   /** Read by the editor: no second image meanwhile. */
-  readonly working = computed(() => this.busy() || this.checking() || this.running());
+  readonly working = computed(() => this.busy() || this.running());
   protected readonly canRetouch = computed(
     () => !this.locked() && !this.running() && !!this.selected()?.can_retouch && !!this.instruction().trim(),
   );
@@ -108,7 +100,6 @@ export class CardIllustrationsComponent {
           this.instruction.set('');
           this.busy.set(false);
           this.retouching.set(false);
-          this.checking.set(false);
           this.zoomed.set(false);
           this.actionError.set(null);
         }
@@ -122,33 +113,9 @@ export class CardIllustrationsComponent {
     this.selectedId.set(id);
   }
 
-  /**
-   * Called by the editor, once the scene is saved. A contradiction stops
-   * it; a check that could not run does not. `force`: the editor has seen the problems.
-   */
-  generate(force = false): void {
-    const draw = (): void => this.start(this.api.cardsImagesGenerate(this.target()));
-    if (force || !this.scene().trim()) {
-      draw();
-      return;
-    }
-    this.checking.set(true);
-    this.actionError.set(null);
-    const sceneCheckRequest = { scene: this.scene(), decor: this.decor() };
-    this.api
-      .cardsSceneCheck({ ...this.target(), sceneCheckRequest })
-      .pipe(takeUntil(this.left$))
-      .subscribe({
-        next: (res) => {
-          this.checking.set(false);
-          if (res.problems.length) this.conflict.emit(res);
-          else draw();
-        },
-        error: () => {
-          this.checking.set(false);
-          draw();
-        },
-      });
+  /** Called by the editor, once the scene is saved. */
+  generate(): void {
+    this.start(this.api.cardsImagesGenerate(this.target()));
   }
 
   protected retouch(): void {

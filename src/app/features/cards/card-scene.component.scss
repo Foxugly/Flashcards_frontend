@@ -12,5 +12,5 @@
 .sc-ask { display: grid; gap: .35rem; padding: .75rem; border: 1px solid var(--p-content-border-color); border-radius: .5rem; }
 .sc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .sc-undo { padding: 0; font: inherit; color: var(--p-primary-color); background: none; border: 0; text-decoration: underline; cursor: pointer; }
-.scene-conflict ul { margin: .25rem 0; padding-left: 1.2rem; }
-.scene-conflict__fix { white-space: pre-line; }
+.scene-advice ul { margin: .25rem 0; padding-left: 1.2rem; }
+.scene-advice__fix { white-space: pre-line; }
