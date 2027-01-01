@@ -118,7 +118,6 @@
         <p-tablist>
           <p-tab value="front">{{ 'cards.preview_front' | transloco }}</p-tab>
           <p-tab value="illustration">{{ 'cards.tab_illustration' | transloco }}
-            @if (conflict()) { <span class="lang-missing" [attr.title]="'cards.conflict_title' | transloco">•</span> }
           </p-tab>
           <p-tab value="back">{{ 'cards.preview_back' | transloco }}</p-tab>
         </p-tablist>
@@ -195,11 +194,11 @@
         <div class="card-image__steps">
           @if (ctx.collection(); as col) {
             <app-card-scene [collection]="col" [code]="card()?.code ?? null" [decors]="decors()" [decorsFailed]="decorsFailed()" [decor]="model.decor" [markers]="model.markers" [scene]="model.image_prompt"
-              [archived]="!!card()?.archived" [working]="busy() || !!gallery()?.working()" [conflict]="conflict()"
-              (decorChange)="draw({ decor: $event })" (markersChange)="draw({ markers: $event })" (sceneChange)="draw({ image_prompt: $event })" (generate)="generate()" (copy)="copyImagePrompt()" />
+              [archived]="!!card()?.archived" [working]="busy() || !!gallery()?.working()" [saving]="busy()"
+              (decorChange)="draw({ decor: $event })" (markersChange)="draw({ markers: $event })" (sceneChange)="draw({ image_prompt: $event })" (generate)="generate()" (advice)="askAdvice()" (copy)="copyImagePrompt()" />
           }
           @if (card(); as c) {
-            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [scene]="c.image_prompt" [decor]="c.decor" [archived]="c.archived" [step]="c.archived ? 0 : hasDecor() ? 4 : 3" [disabled]="busy()" (used)="imageChosen($event)" (conflict)="showConflict($event, c.code)" />
+            <app-card-illustrations [slug]="ctx.slug()" [code]="c.code" [imageUrl]="c.image_url" [archived]="c.archived" [step]="c.archived ? 0 : hasDecor() ? 4 : 3" [disabled]="busy()" (used)="imageChosen($event)" />
             @if (!c.archived) {
               <div class="card-image__actions">
                 <label class="p-button p-button-outlined p-button-secondary p-button-sm image-upload" [class.p-disabled]="busy()">

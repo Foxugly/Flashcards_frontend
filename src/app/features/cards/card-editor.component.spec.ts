@@ -537,62 +537,73 @@ describe('CardEditorComponent — illustrations', () => {
     http.expectNone(`${IMAGES}generate/`);
     req.flush({ ...CARD, image_prompt: 'Scène adaptée' });
     await settle(fixture);
-    const check = http.expectOne(`${CARD_URL}image-scene/check/`);
-    expect(check.request.body).toEqual({ scene: 'Scène adaptée', decor: null }); // the scene just saved
-    check.flush({ problems: [], scene: 'Scène adaptée' });
+    http.expectNone(`${CARD_URL}image-scene/check/`); // drawn at once
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
     await settle(fixture);
     expect(el(fixture).querySelector('.illus-running')).not.toBeNull();
     expect(button(fixture, '.illus-generate').disabled).toBe(true);
   });
 
-  it('a contradiction is shown above the scene; its correction and a decor are saved, then drawn', async () => {
+  it('Claude gives an opinion on request: the drawing is saved first, and the image never waits', async () => {
     const { fixture, http } = await loaded();
     http.expectOne(IMAGES).flush([]);
     http.expectOne(DECORS).flush([decor()]);
     await settle(fixture);
+    expect(button(fixture, '.ask-advice').disabled).toBe(true); // no scene yet
     (el(fixture).querySelector('[data-decor="5"]') as HTMLButtonElement).click();
     await write(fixture, 'Table au loin.');
-    button(fixture, '.illus-generate').click();
+    button(fixture, '.ask-advice').click();
     const saved = http.expectOne(CARD_URL);
     expect(saved.request.body).toEqual({ image_prompt: 'Table au loin.', decor: 5 });
     saved.flush({ ...CARD, image_prompt: 'Table au loin.', decor: 5 });
     await settle(fixture);
     const check = http.expectOne(`${CARD_URL}image-scene/check/`);
     expect(check.request.body).toEqual({ scene: 'Table au loin.', decor: 5 });
+    http.expectNone(`${IMAGES}generate/`); // an opinion draws nothing
+    button(fixture, '.illus-generate').click(); // while Claude still reads
+    http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
     check.flush({ problems: ['La table est au premier plan.'], scene: 'Table devant.' });
     await settle(fixture);
-    http.expectNone(`${IMAGES}generate/`);
-    expect(el(fixture).querySelector('.scene-conflict')!.textContent).toContain('La table est au premier plan.');
-    expect(el(fixture).querySelector('.scene-conflict')!.textContent).toContain("Aucune image n'a été demandée");
+    expect(el(fixture).querySelector('.scene-advice')!.textContent).toContain('La table est au premier plan.');
     button(fixture, '.take-correction').click();
     await settle(fixture);
-    button(fixture, '.illus-generate').click();
-    const again = http.expectOne(CARD_URL);
-    expect(again.request.body).toEqual({ image_prompt: 'Table devant.' });
-    again.flush({ ...CARD, image_prompt: 'Table devant.', decor: 5 });
-    await settle(fixture);
-    http.expectNone(`${CARD_URL}image-scene/check/`); // its own correction is not judged again
-    http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
-    await settle(fixture);
-    expect(el(fixture).querySelector('.scene-conflict')).toBeNull();
+    expect((el(fixture).querySelector('#card-scene') as HTMLTextAreaElement).value).toBe('Table devant.');
+    expect(el(fixture).querySelector('.scene-advice')).toBeNull();
+    http.expectNone(CARD_URL); // nothing saved by itself
   });
 
-  it('a scene written after a contradiction is judged again, even saved by the main button', async () => {
+  it('« nothing to say » goes with the next edit; objections stay until ignored', async () => {
     const { fixture, http } = await loaded();
-    http.expectOne(IMAGES).flush([]);
+    const ask = async (problems: string[]) => {
+      button(fixture, '.ask-advice').click();
+      http.match(CARD_URL).forEach((r) => r.flush({ ...CARD, ...(r.request.body as object) }));
+      await settle(fixture);
+      http.expectOne(`${CARD_URL}image-scene/check/`).flush({ problems, scene: 'Deux.' });
+      await settle(fixture);
+    };
     await write(fixture, 'Un.');
-    button(fixture, '.illus-generate').click();
+    await ask([]);
+    expect(el(fixture).querySelector('.scene-advice')!.textContent).toContain("Claude n'a rien à redire");
+    await write(fixture, 'Trois.');
+    expect(el(fixture).querySelector('.scene-advice')).toBeNull();
+    await ask(['Non.']);
+    await write(fixture, 'Quatre.');
+    expect(el(fixture).querySelector('.scene-advice')!.textContent).toContain('Non.');
+    button(fixture, '.advice-close').click();
+    await settle(fixture);
+    expect(el(fixture).querySelector('.scene-advice')).toBeNull();
+  });
+
+  it('an opinion that cannot be given says so', async () => {
+    const { fixture, http } = await loaded();
+    await write(fixture, 'Un.');
+    button(fixture, '.ask-advice').click();
     http.expectOne(CARD_URL).flush({ ...CARD, image_prompt: 'Un.' });
     await settle(fixture);
-    http.expectOne(`${CARD_URL}image-scene/check/`).flush({ problems: ['Non.'], scene: 'Deux.' });
+    http.expectOne(`${CARD_URL}image-scene/check/`).flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
     await settle(fixture);
-    await write(fixture, 'Trois.');
-    button(fixture, '.card-save').click();
-    http.expectOne(CARD_URL).flush({ ...CARD, image_prompt: 'Trois.' });
-    await settle(fixture);
-    button(fixture, '.illus-generate').click();
-    http.expectOne(`${CARD_URL}image-scene/check/`);
+    expect(el(fixture).querySelector('.sc-error')).not.toBeNull();
+    expect(button(fixture, '.ask-advice').disabled).toBe(false);
   });
 
   it('markers placed on the decor are saved, then drawn without a scene', async () => {
@@ -614,7 +625,6 @@ describe('CardEditorComponent — illustrations', () => {
     expect(markers).toMatchObject([{ ref: 'A', kind: 'water', text: '' }]);
     saved.flush({ ...CARD, decor: 5, markers });
     await settle(fixture);
-    http.expectNone(`${CARD_URL}image-scene/check/`); // no scene to read
     http.expectOne(`${IMAGES}generate/`).flush(image({ state: 'running', url: null }));
   });
 

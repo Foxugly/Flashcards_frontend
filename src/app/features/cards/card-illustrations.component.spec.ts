@@ -22,7 +22,7 @@ function setup(rows: unknown[], inputs: Record<string, unknown> = {}) {
   localStorage.setItem('lang', 'fr');
   TestBed.configureTestingModule({ providers: featureTestProviders() });
   const fixture = TestBed.createComponent(CardIllustrationsComponent);
-  const all = { slug: 'wp', code: 'WP-001', scene: 'Une scène', imageUrl: null, archived: false, disabled: false, ...inputs };
+  const all = { slug: 'wp', code: 'WP-001', imageUrl: null, archived: false, disabled: false, ...inputs };
   for (const [k, v] of Object.entries(all)) fixture.componentRef.setInput(k, v);
   fixture.detectChanges();
   const http = TestBed.inject(HttpTestingController);
@@ -35,11 +35,6 @@ const root = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement;
 const btn = (f: ComponentFixture<unknown>, cls: string) => root(f).querySelector(`${cls} button`) as HTMLButtonElement;
 const thumbs = (f: ComponentFixture<unknown>) => [...root(f).querySelectorAll('button.illus-thumb')] as HTMLButtonElement[];
 const pressed = (f: ComponentFixture<unknown>) => thumbs(f).map((t) => t.getAttribute('aria-pressed'));
-
-/** Claude finds nothing against the scene. */
-function checked(http: HttpTestingController) {
-  http.expectOne(`${BASE}image-scene/check/`).flush({ problems: [], scene: 'Une scène' });
-}
 
 async function instruct(f: ComponentFixture<unknown>, text: string) {
   btn(f, '.illus-retouch-open')?.click();
@@ -93,7 +88,6 @@ describe('CardIllustrationsComponent', () => {
   it('generates, polls every 3 s, then selects the new image without using it', () => {
     const { fixture, http } = setup([SVG]);
     fixture.componentInstance.generate();
-    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING, { status: 202, statusText: 'Accepted' });
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-running')).not.toBeNull();
@@ -134,27 +128,10 @@ describe('CardIllustrationsComponent', () => {
     expect(root(fixture).querySelector('.illus-error')).toBeNull();
   });
 
-  it('a scene that contradicts its context stops before anything is drawn', () => {
-    const { fixture, http } = setup([SVG], { decor: 7 });
-    const conflict = vi.fn();
-    fixture.componentInstance.conflict.subscribe(conflict);
-    fixture.componentInstance.generate();
-    fixture.detectChanges();
-    expect(fixture.componentInstance.working()).toBe(true);
-    const req = http.expectOne(`${BASE}image-scene/check/`);
-    expect(req.request.body).toEqual({ scene: 'Une scène', decor: 7 });
-    const answer = { problems: ['La table est loin.'], scene: 'Corrigée' };
-    req.flush(answer);
-    expect(conflict).toHaveBeenCalledWith(answer);
-    http.expectNone(`${BASE}images/generate/`);
-    fixture.componentInstance.generate(true); // seen by the editor: no second check
-    http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
-  });
-
-  it('a check that cannot run does not block the generation', () => {
+  it('draws at once: Claude is not asked first', () => {
     const { fixture, http } = setup([SVG]);
     fixture.componentInstance.generate();
-    http.expectOne(`${BASE}image-scene/check/`).flush({ code: 'ai_unavailable' }, { status: 502, statusText: 'x' });
+    http.expectNone(`${BASE}image-scene/check/`);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
   });
 
@@ -223,7 +200,6 @@ describe('CardIllustrationsComponent', () => {
   it('an API refusal is shown', () => {
     const { fixture, http } = setup([SVG]);
     fixture.componentInstance.generate();
-    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush({ code: 'image_ai_not_configured' }, { status: 503, statusText: 'x' });
     fixture.detectChanges();
     expect(root(fixture).querySelector('.illus-error')!.textContent).toContain('configur');
@@ -259,7 +235,6 @@ describe('CardIllustrationsComponent', () => {
     await Promise.resolve();
     expect(text()).toBe('Plus loin');
     fixture.componentInstance.generate();
-    checked(http);
     http.expectOne(`${BASE}images/generate/`).flush(RUNNING);
     vi.advanceTimersByTime(3000);
     http.expectOne(LIST).flush([row(3), row(2, { in_use: true })]);
