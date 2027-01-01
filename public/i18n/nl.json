@@ -661,6 +661,13 @@
     "use": "Ongewijzigd gebruiken"
   },
   "markers": {
+    "undo": "Laatste wijziging van de markeringen ongedaan maken",
+    "redo": "Opnieuw",
+    "ruler": "Meetlat",
+    "ruler_clear": "Meting wissen",
+    "ruler_hint": "Sleep van het ene punt naar het andere; de meetlat klikt vast op de markeringen.",
+    "edges": "{{ref}}: {{end}} van het uiteinde van het veld, {{side}} van de zijkant (de dichtstbijzijnde).",
+    "edges_hint": "Kies een markering om haar afstanden te zien.",
     "picture_view": "Decorbeeld",
     "top_view": "Bovenaanzicht",
     "top_hint": "De afstanden zijn de echte. Versleep een markering: ze verandert ook van plaats in het decorbeeld. De camera staat onderaan; het donkere deel staat niet in de afbeelding.",
