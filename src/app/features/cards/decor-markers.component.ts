@@ -179,7 +179,8 @@ export class DecorMarkersComponent {
   }
 
   protected isOutside(m: Marker): boolean {
-    return outside(this.view(), this.aspect(), m, this.land());
+    const [x, y, z] = m.bounce ?? [m.x, m.y, m.z];
+    return outside(this.view(), this.aspect(), m, this.land()) || outside(this.view(), this.aspect(), { ...m, x, y, z }, this.land());
   }
 
   protected sizeOf(m: Marker): number {
@@ -232,7 +233,7 @@ export class DecorMarkersComponent {
   protected bringBack(m: Marker): void {
     const others = this.markers().filter((o) => o.ref !== m.ref);
     const spot = added(this.view(), this.aspect(), others, { kind: m.kind, size: this.sizeOf(m), text: m.text }, this.land());
-    if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0 });
+    if (spot) this.change(m.ref, { x: spot.x, y: spot.y, z: 0, bounce: undefined });
   }
 
   protected toggleList(): void {

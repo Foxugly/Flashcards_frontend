@@ -253,6 +253,14 @@ describe('DecorMarkersComponent', () => {
     expect(all(fixture, '.mk-trail').length).toBe(0);
   });
 
+  it('says when the place of a bounce is out of the picture, and brings it back', () => {
+    const { fixture, state } = setup([marker('A', { kind: 'object', x: 20, y: 14, z: 0.5, size: 0.22, bounce: [-12, 33, 0] })]);
+    expect(all(fixture, '.mk-outside').length).toBe(1);
+    press(fixture, '.mk-back button');
+    expect(state.markers[0].bounce).toBeUndefined();
+    expect(all(fixture, '.mk-outside').length).toBe(0);
+  });
+
   it('undoes and redoes; a drag or a text being typed is one step', () => {
     const { fixture, state } = setup([marker('A')]);
     const key = (target: EventTarget, k: string, over: KeyboardEventInit = {}) => {
