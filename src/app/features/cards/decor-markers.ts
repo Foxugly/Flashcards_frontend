@@ -111,8 +111,32 @@ export function colorOf(m: Marker, elements: readonly MarkerElement[]): string {
 
 /** The same once saved: the server writes the keys in its own order. */
 export function sameMarkers(a: readonly Marker[], b: readonly Marker[]): boolean {
-  const written = (all: readonly Marker[]): string => JSON.stringify(all.map((m) => [m.ref, m.kind, m.x, m.y, m.z, m.size ?? null, m.text, m.color?.toLowerCase() ?? null]));
+  const written = (all: readonly Marker[]): string => JSON.stringify(all.map((m) => [m.ref, m.kind, m.x, m.y, m.z, m.size ?? null, m.text, m.color?.toLowerCase() ?? null, m.bounce ?? null]));
   return a === b || written(a) === written(b);
+}
+
+/** Where something bounced and where it is now: the curve between the two, and the
+ * strokes of the impact (same drawing as the server's `resize.py`), or null when too near. */
+export function bounceArc(view: DecorView, aspect: number, m: Marker, size: number, land: Land, width: number): { curve: string; strokes: string } | null {
+  if (!m.bounce) return null;
+  const [x, y, z] = m.bounce;
+  const middle = (at: Marker) => {
+    const s = project(view, aspect, at, land);
+    const radius = (s.metre * width * size) / 2;
+    return { x: s.x * width, y: (s.y * width) / aspect - radius, radius };
+  };
+  const [a, b] = [middle({ ...m, x, y, z }), middle(m)];
+  const length = Math.hypot(b.x - a.x, b.y - a.y);
+  if (!(length >= 1.5 * b.radius)) return null;
+  const top = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - Math.max(0.7 * Math.abs(b.x - a.x), 0.25 * length) };
+  const n = (v: number) => v.toFixed(1);
+  const towards = Math.atan2(top.y - a.y, top.x - a.x);
+  const ray = (turn: number) =>
+    [0.9, 1.9].map((r) => `${n(a.x + r * b.radius * Math.cos(towards + turn))} ${n(a.y + r * b.radius * Math.sin(towards + turn))}`).join('L');
+  return {
+    curve: `M${n(a.x)} ${n(a.y)}Q${n(top.x)} ${n(top.y)} ${n(b.x)} ${n(b.y)}`,
+    strokes: [1.2, 2, -1.2, -2, Math.PI].map((turn) => `M${ray(turn)}`).join(''),
+  };
 }
 
 export function inRange(size: number | null): number | null {

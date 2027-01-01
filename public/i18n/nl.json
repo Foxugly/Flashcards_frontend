@@ -687,6 +687,10 @@
     "copy": "Markeringen kopiëren",
     "paste": "Markeringen plakken",
     "size": "Grootte",
+    "bounce": "Stuitert hier",
+    "bounce_remove": "Stuit verwijderen",
+    "bounce_hint": "Zet het eerst waar het iets raakt (een paal bijvoorbeeld) en klik dan.",
+    "bounce_set": "Sleep het nu naar waar het heen gaat: een boog toont de stuit in de afbeelding.",
     "no_element": "Geen elementen om te plaatsen: maak ze in Configuratie → Elementen."
   },
   "elements": {

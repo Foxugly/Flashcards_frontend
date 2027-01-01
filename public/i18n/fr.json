@@ -687,6 +687,10 @@
     "copy": "Copier les repères",
     "paste": "Coller les repères",
     "size": "Taille",
+    "bounce": "Rebond ici",
+    "bounce_remove": "Retirer le rebond",
+    "bounce_hint": "Place-le d'abord là où il touche (un poteau, par exemple), puis clique.",
+    "bounce_set": "Glisse-le maintenant là où il repart : un arc montre le rebond dans l'image.",
     "no_element": "Aucun élément à placer : crée-les dans Configuration → Éléments."
   },
   "elements": {

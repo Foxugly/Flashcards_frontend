@@ -687,6 +687,10 @@
     "copy": "Copy the markers",
     "paste": "Paste the markers",
     "size": "Size",
+    "bounce": "Bounces here",
+    "bounce_remove": "Remove the bounce",
+    "bounce_hint": "First put it where it hits something (a post, for instance), then click.",
+    "bounce_set": "Now drag it to where it goes: an arc shows the bounce in the image.",
     "no_element": "Nothing to place: create elements in Settings → Elements."
   },
   "elements": {

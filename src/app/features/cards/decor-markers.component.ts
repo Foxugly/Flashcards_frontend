@@ -8,7 +8,7 @@ import { TabsModule } from '@openng/optimus-ui/tabs';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
 import { History } from '../settings/history';
-import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf } from './decor-markers';
+import { HEIGHT, Land, SIZE, TEXT_MAX, added, bounceArc, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf } from './decor-markers';
 import { MarkersPlanComponent } from './markers-plan.component';
 import { levelOf, paths, shapeOf } from './shapes';
 
@@ -117,6 +117,13 @@ export class DecorMarkersComponent {
     }
     return figures.sort((a, b) => b.depth - a.depth);
   });
+  /** From where each thing bounced to where it is now. */
+  protected readonly arcs = computed(() =>
+    this.markers().flatMap((m) => {
+      const arc = this.canBounce(m) && !this.isOutside(m) ? bounceArc(this.view(), this.aspect(), m, this.sizeOf(m), this.land(), WIDTH) : null;
+      return arc ? [{ ref: m.ref, ...arc }] : [];
+    }),
+  );
   private readonly board = viewChild.required<ElementRef<SVGSVGElement>>('board');
   private grabbed: { marker: Marker; x: number; y: number } | null = null;
 
@@ -197,6 +204,18 @@ export class DecorMarkersComponent {
   /** Another shape starts at its usual size. */
   protected setKind(ref: string, kind: string): void {
     this.change(ref, { kind, size: shapeOf(this.shapes(), kind).size });
+  }
+
+  /** What the server brings back to its true size: small, seen from above the water. */
+  protected canBounce(m: Marker): boolean {
+    return !this.flat() && !this.split() && this.sizeOf(m) < 1 && levelOf(this.levels(), shapeOf(this.shapes(), m.kind)).hides;
+  }
+
+  /** It hit something where it is now: dragged away, an arc shows the way. */
+  protected toggleBounce(m: Marker): void {
+    this.history.seal();
+    this.change(m.ref, { bounce: m.bounce ? undefined : [m.x, m.y, m.z] });
+    this.history.seal();
   }
 
   protected remove(ref: string): void {
