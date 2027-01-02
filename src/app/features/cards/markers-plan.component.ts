@@ -11,11 +11,19 @@ const MARGIN = 3.5;
 /** Units of a marker, like those of the picture. */
 const DISC = 20;
 const STEP = 0.25;
+const ZOOM_MAX = 8;
+const ZOOM_STEP = 1.5;
 const ARROWS: Record<string, readonly [number, number]> = { ArrowLeft: [-STEP, 0], ArrowRight: [STEP, 0], ArrowUp: [0, -STEP], ArrowDown: [0, STEP] };
 
 type Place = readonly [number, number];
 /** An end of the ruler: on a marker, it follows it. */
 type End = string | Place;
+
+/** How close the plan is seen, and the middle of what shows (turned metres; null: the middle of the plan). */
+interface Lens {
+  zoom: number;
+  at: Place | null;
+}
 
 /** A measured line on the plan, and where its label goes. */
 interface Measure {
@@ -53,9 +61,16 @@ interface Bounds {
       } @else {
         <small class="meta-hint">{{ 'markers.edges_hint' | transloco }}</small>
       }
+      <span class="mp-zoom" role="group" [attr.aria-label]="'markers.zoom' | transloco">
+        <p-button class="mp-zoom-out" icon="pi pi-search-minus" severity="secondary" [outlined]="true" size="small" [ariaLabel]="'markers.zoom_out' | transloco" [disabled]="lens().zoom <= 1" (onClick)="zoomBy(1 / zoomStep)" />
+        <p-button class="mp-zoom-in" icon="pi pi-search-plus" severity="secondary" [outlined]="true" size="small" [ariaLabel]="'markers.zoom_in' | transloco" [disabled]="lens().zoom >= zoomMax" (onClick)="zoomBy(zoomStep)" />
+        @if (lens().zoom > 1) {
+          <p-button class="mp-zoom-all" severity="secondary" [text]="true" size="small" [label]="'markers.zoom_all' | transloco" (onClick)="lens.set({ zoom: 1, at: null })" />
+        }
+      </span>
     </div>
-    <svg class="mp-plan" [class.mp-plan--measuring]="measuring()" [attr.viewBox]="box()" role="group" [attr.aria-label]="'markers.top_view' | transloco"
-      (pointerdown)="measure($event)" (pointermove)="drag($event)" (pointerup)="release()" (pointercancel)="release()">
+    <svg class="mp-plan" [class.mp-plan--measuring]="measuring()" [class.mp-plan--close]="lens().zoom > 1" [attr.viewBox]="box()" role="group" [attr.aria-label]="'markers.top_view' | transloco"
+      (pointerdown)="press($event)" (wheel)="wheel($event)" (pointermove)="drag($event)" (pointerup)="release()" (pointercancel)="release()">
       <g #ground [attr.transform]="'rotate(' + turn() + ')'">
         <g [appTerrain]="land().terrain"></g>
         <path class="mp-unseen" [attr.d]="unseen()" />
@@ -87,6 +102,8 @@ interface Bounds {
     /* The drawing keeps its colours in dark mode, like the picture. */
     .mp-plan { display: block; width: 100%; max-height: 70vh; border-radius: .5rem; background: #d9cfbd; user-select: none; }
     .mp-unseen { fill: #1b1a30; fill-opacity: .38; fill-rule: evenodd; pointer-events: none; }
+    .mp-zoom { display: flex; gap: .25rem; align-items: center; margin-left: auto; }
+    .mp-plan--close { cursor: move; touch-action: none; }
     .mp-plan--measuring { touch-action: none; }
     .mp-plan--measuring, .mp-plan--measuring .mp-marker { cursor: crosshair; }
     .mp-edge { stroke: #1b1a30; pointer-events: none; }
@@ -145,9 +162,21 @@ export class MarkersPlanComponent {
     const [xs, ys] = [corners.map((c) => c[0]), corners.map((c) => c[1])];
     return [Math.min(...xs), Math.min(...ys), Math.abs(xs[1] - xs[0]), Math.abs(ys[1] - ys[0])];
   });
-  protected readonly box = computed(() => this.frame().join(' '));
-  /** Letters as big on screen for a small terrain as for a large one. */
-  protected readonly scale = computed(() => Math.max(this.frame()[2] / 70, this.frame()[3] / 40) / DISC);
+  protected readonly zoomMax = ZOOM_MAX;
+  protected readonly zoomStep = ZOOM_STEP;
+  /** Everything again once the plan is turned another way. */
+  protected readonly lens = linkedSignal<number, Lens>({ source: this.turn, computation: () => ({ zoom: 1, at: null }) });
+  /** The part of the frame on screen, never beyond it: left, top, width, height. */
+  private readonly shown = computed(() => {
+    const [left, top, width, height] = this.frame();
+    const { zoom, at } = this.lens();
+    const [w, h] = [width / zoom, height / zoom];
+    const within = (middle: number, size: number, low: number, whole: number): number => Math.min(low + whole - size, Math.max(low, middle - size / 2));
+    return at ? [within(at[0], w, left, width), within(at[1], h, top, height), w, h] : [left + (width - w) / 2, top + (height - h) / 2, w, h];
+  });
+  protected readonly box = computed(() => this.shown().join(' '));
+  /** Letters as big on screen for a small terrain as for a large one, from near as from afar. */
+  protected readonly scale = computed(() => Math.max(this.shown()[2] / 70, this.shown()[3] / 40) / DISC);
   /** Everything but what the picture shows. */
   protected readonly unseen = computed(() => {
     const { low, high } = this.land().terrain.hall;
@@ -188,6 +217,8 @@ export class MarkersPlanComponent {
   });
   protected grabbed: { ref: string; dx: number; dy: number } | null = null;
   private ruling = false;
+  /** The plan being slid: from where, as it was on screen then. */
+  private slid: { from: Place; middle: Place; onPlan: (event: PointerEvent) => Place } | null = null;
   private readonly ground = viewChild.required<ElementRef<SVGGElement>>('ground');
 
   protected grab(event: PointerEvent, m: Marker): void {
@@ -200,9 +231,53 @@ export class MarkersPlanComponent {
     this.grabbed = { ref: m.ref, dx: m.x - at.x, dy: m.y - at.y };
   }
 
+  /** On the plan itself: the ruler, or what shows is slid. */
+  protected press(event: PointerEvent): void {
+    if (this.measuring()) this.measure(event);
+    else if (!this.grabbed) this.slide(event);
+  }
+
+  private slide(event: PointerEvent): void {
+    const matrix = this.ground().nativeElement.getScreenCTM?.()?.inverse();
+    if (event.button !== 0 || this.lens().zoom <= 1 || !matrix) return;
+    const onPlan = (e: PointerEvent): Place => {
+      const at = new DOMPoint(e.clientX, e.clientY).matrixTransform(matrix);
+      return this.turned(at.x, at.y, this.turn());
+    };
+    this.ground().nativeElement.ownerSVGElement?.setPointerCapture?.(event.pointerId);
+    this.slid = { from: onPlan(event), middle: this.middle(), onPlan };
+  }
+
+  private middle(): Place {
+    const [left, top, width, height] = this.shown();
+    return [left + width / 2, top + height / 2];
+  }
+
+  /** Ctrl + wheel, or a pinch on a touchpad: the wheel alone scrolls the page. */
+  protected wheel(event: WheelEvent): void {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    const at = this.metres(event);
+    const turns = Math.max(-50, Math.min(50, event.deltaY * (event.deltaMode ? 16 : 1)));
+    this.zoomBy(Math.exp(-turns * 0.006), at ? this.turned(at.x, at.y, this.turn()) : undefined);
+  }
+
+  /** What is at `fixed` stays there; without it, the first step goes to the marker in hand. */
+  protected zoomBy(factor: number, fixed?: Place): void {
+    const before = this.lens().zoom;
+    const zoom = Math.min(ZOOM_MAX, Math.max(1, before * factor));
+    const m = this.markers().find((one) => one.ref === this.selected());
+    // Near an edge, what was asked and not what shows: the next step still goes there.
+    let at = (!fixed && this.lens().at) || this.middle();
+    if (fixed) at = [fixed[0] + ((at[0] - fixed[0]) * before) / zoom, fixed[1] + ((at[1] - fixed[1]) * before) / zoom];
+    else if (m && before === 1) at = this.turned(m.x, m.y, this.turn());
+    // Back at the whole plan, whatever the rounding.
+    this.lens.set(zoom < 1.01 ? { zoom: 1, at: null } : { zoom, at });
+  }
+
   /** Starts the ruler, from anywhere. */
-  protected measure(event: PointerEvent): void {
-    if (!this.measuring() || event.button !== 0) return;
+  private measure(event: PointerEvent): void {
+    if (event.button !== 0) return;
     const end = this.endAt(event);
     if (!end) return;
     event.preventDefault();
@@ -214,6 +289,7 @@ export class MarkersPlanComponent {
   protected release(): void {
     if (this.grabbed) this.released.emit();
     this.grabbed = null;
+    this.slid = null;
     this.ruling = false;
   }
 
@@ -226,6 +302,17 @@ export class MarkersPlanComponent {
     if (this.ruling) {
       const end = this.endAt(event);
       if (end) this.ends.update((ends) => ends && [ends[0], end]);
+      return;
+    }
+    if (this.slid) {
+      const { from, middle, onPlan } = this.slid;
+      const to = onPlan(event);
+      const at: Place = [middle[0] + from[0] - to[0], middle[1] + from[1] - to[1]];
+      this.lens.update((lens) => ({ ...lens, at }));
+      // Held at the edge: coming back moves it at once.
+      const shown = this.middle();
+      this.lens.update((lens) => ({ ...lens, at: shown }));
+      this.slid = { from: to, middle: shown, onPlan };
       return;
     }
     const from = this.grabbed;
@@ -276,7 +363,7 @@ export class MarkersPlanComponent {
   }
 
   /** Where the pointer is on the terrain. */
-  private metres(event: PointerEvent): { x: number; y: number } | null {
+  private metres(event: MouseEvent): { x: number; y: number } | null {
     const matrix = this.ground().nativeElement.getScreenCTM?.();
     return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
   }
