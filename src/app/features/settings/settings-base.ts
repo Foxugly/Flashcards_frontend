@@ -8,6 +8,7 @@ import { CollectionsService } from '../../api';
 import { CollectionContext } from '../../core/api/collection-context';
 import { AVAILABLE_LANGUAGES } from '../../core/i18n/available-languages';
 import { apiErrorKey } from '../../shared/cards/api-errors';
+import { Named, nameIn, renamed } from '../../shared/i18n/own-name';
 import { UnsavedSettings } from './unsaved-settings';
 
 /** Shared plumbing of the settings tabs: one call at a time, errors as messages. */
@@ -33,6 +34,16 @@ export abstract class SettingsTab {
   /** Something was typed or moved here, and leaving would lose it. */
   unsaved(): boolean {
     return false;
+  }
+
+  /** An owner's name, in the language of the screen. */
+  protected nameOf(item: Named): string {
+    return nameIn(item, this.ctx.uiLang());
+  }
+
+  /** What changes when it is typed in that language. */
+  protected renamed(item: Named, text: string, lang: string = this.ctx.uiLang()): Partial<Named> {
+    return renamed(item, lang, this.ctx.referenceLanguage(), text);
   }
 
   protected run<T>(call: Observable<T>, done?: (value: T) => void, reload = true): void {

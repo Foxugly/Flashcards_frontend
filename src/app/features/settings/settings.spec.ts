@@ -1,6 +1,7 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { Type } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/i18n/language.service';
 import { By } from '@angular/platform-browser';
 import { ColorPicker } from '@openng/optimus-ui/colorpicker';
 import { ConfirmationService } from '@openng/optimus-ui/api';
@@ -390,6 +391,19 @@ describe('CategoriesSettingsComponent', () => {
 });
 
 describe('ElementsSettingsComponent', () => {
+  it('shows and changes the name in the language of the site', async () => {
+    const { fixture, http } = await setup(ElementsSettingsComponent);
+    const ball = { name: 'Ballon', names: { nl: 'Bal' }, kind: 'object', size: 0.22, text: 'le ballon' };
+    TestBed.inject(CollectionContext).collection.update((c) => ({ ...c!, languages: ['fr', 'nl', 'en'], marker_elements: [ball], marker_shapes: SHAPES }));
+    TestBed.inject(LanguageService).switchLanguage('nl');
+    await settle(fixture);
+    const input = el(fixture).querySelector('.element-name') as HTMLInputElement;
+    expect(input.value).toBe('Bal');
+    input.value = 'De bal';
+    input.dispatchEvent(new Event('change'));
+    expect(http.expectOne(`${BASE}/`).request.body).toEqual({ marker_elements: [{ ...ball, names: { nl: 'De bal' } }] });
+  });
+
   it('adds, changes and deletes what can be placed', async () => {
     const { fixture, http } = await setup(ElementsSettingsComponent);
     const ctx = TestBed.inject(CollectionContext);

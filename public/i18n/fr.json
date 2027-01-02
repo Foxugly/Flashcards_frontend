@@ -700,7 +700,7 @@
     "no_element": "Aucun élément à placer : crée-les dans Configuration → Éléments."
   },
   "elements": {
-    "hint": "Ce que tu peux placer sur un décor dans l'éditeur de carte. Un changement ici sert aux prochains placements ; les cartes déjà faites ne changent pas.",
+    "hint": "Ce que tu peux placer sur un décor dans l'éditeur de carte. Un changement ici sert aux prochains placements ; les cartes déjà faites ne changent pas. Les noms se traduisent : change la langue du site, puis le nom.",
     "size": "Taille (m)",
     "text": "Texte prérempli",
     "name_hint": "Ex. : Chrono",
@@ -709,7 +709,7 @@
   },
   "shapes": {
     "title": "Formes",
-    "hint": "Les silhouettes que le générateur d'images reçoit. Redessiner une forme sert aussi aux cartes déjà faites, à leur prochaine image ; leurs repères gardent leur taille.",
+    "hint": "Les silhouettes que le générateur d'images reçoit. Redessiner une forme sert aussi aux cartes déjà faites, à leur prochaine image ; leurs repères gardent leur taille. Les noms se traduisent : change la langue du site, puis le nom.",
     "add": "Nouvelle forme",
     "edit": "Modifier la forme",
     "duplicate": "Dupliquer",
@@ -732,7 +732,7 @@
   },
   "levels": {
     "title": "Niveaux",
-    "hint": "Les hauteurs où les formes se posent. Sans hauteur : au niveau du sol du terrain (le bord du bassin).",
+    "hint": "Les hauteurs où les formes se posent. Sans hauteur : au niveau du sol du terrain (le bord du bassin). Les noms se traduisent : change la langue du site, puis le nom.",
     "height": "Hauteur (m)",
     "hides": "Cache ce qui est dessous",
     "name_hint": "Ex. : Podium",

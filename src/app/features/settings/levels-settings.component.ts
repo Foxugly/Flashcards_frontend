@@ -5,6 +5,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { MarkerLevel } from '../../api';
+import { OwnNamePipe } from '../../shared/i18n/own-name';
 import { NAME_MAX } from '../cards/decor-markers';
 import { SettingsTab } from './settings-base';
 import { newKey } from './shapes-settings.component';
@@ -17,7 +18,7 @@ const Z = [-10, 20] as const;
 @Component({
   selector: 'app-levels-settings',
   standalone: true,
-  imports: [TranslocoPipe, ButtonModule, InputTextModule, MessageModule],
+  imports: [TranslocoPipe, ButtonModule, InputTextModule, MessageModule, OwnNamePipe],
   template: `
     @if (errorKey(); as key) { <p-message class="level-error" severity="error" role="alert">{{ key | transloco }} {{ usedBy() }}</p-message> }
     <p>{{ 'levels.hint' | transloco }}</p>
@@ -26,11 +27,11 @@ const Z = [-10, 20] as const;
       <tbody>
         @for (l of levels(); track l.key) {
           <tr class="level-row" [attr.data-key]="l.key">
-            <td><input pInputText class="level-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [value]="l.name" (change)="rename(l, $any($event.target))" /></td>
+            <td><input pInputText class="level-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [value]="l | ownName" (change)="rename(l, $any($event.target))" /></td>
             <td><input pInputText class="level-z" type="number" [min]="z[0]" [max]="z[1]" step="0.05" [attr.aria-label]="'levels.height' | transloco" [placeholder]="ground()" [value]="l.z ?? ''" (change)="raise(l, $any($event.target))" /></td>
             <td><input class="level-hides" type="checkbox" [attr.aria-label]="'levels.hides' | transloco" [checked]="l.hides" (change)="update(l, { hides: $any($event.target).checked })" /></td>
             <td class="settings-row-actions">
-              <p-button class="level-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('common.delete' | transloco) + ' ' + l.name" [disabled]="busy() || levels().length < 2" (onClick)="remove(l)" />
+              <p-button class="level-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('common.delete' | transloco) + ' ' + (l | ownName)" [disabled]="busy() || levels().length < 2" (onClick)="remove(l)" />
             </td>
           </tr>
         }
@@ -65,8 +66,8 @@ export class LevelsSettingsComponent extends SettingsTab {
 
   protected rename(level: MarkerLevel, input: HTMLInputElement): void {
     const name = input.value.trim();
-    if (name) this.update(level, { name });
-    else input.value = level.name;
+    if (name) this.update(level, this.renamed(level, name));
+    else input.value = this.nameOf(level);
   }
 
   /** Empty: at the ground of the terrain. */

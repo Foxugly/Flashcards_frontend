@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 
 import { MarkerShape } from '../../api';
@@ -66,6 +67,21 @@ async function setup() {
 }
 
 describe('ShapesSettingsComponent', () => {
+  it('a name typed in another language is a translation', async () => {
+    const t = await setup();
+    const ctx = TestBed.inject(CollectionContext);
+    ctx.collection.update((c) => ({ ...c!, languages: ['fr', 'nl', 'en'] }));
+    TestBed.inject(LanguageService).switchLanguage('en');
+    await t.click('[data-key=standing] .shape-edit');
+    expect(t.one<HTMLInputElement>('#shape-name').value).toBe('Debout');
+    expect(t.unsaved()).toBe(false);
+    await t.type('#shape-name', 'Standing');
+    expect(t.unsaved()).toBe(true);
+    await t.click('.shape-save');
+    expect((await t.saved())[1]).toMatchObject({ key: 'standing', name: 'Debout', names: { en: 'Standing' } });
+    expect(t.one('[data-key=standing] strong').textContent).toBe('Standing');
+  });
+
   it('draws a new shape: by hand, with an oval, then saves it', async () => {
     const t = await setup();
     expect(document.querySelectorAll('.shape-card').length).toBe(3);

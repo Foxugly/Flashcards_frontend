@@ -9,6 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
 import { CollectionOut, CollectionsService, DecorOut, Marker, SceneCheckResponse } from '../../api';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { ImageLegendComponent } from '../../shared/cards/image-legend';
+import { OwnNamePipe } from '../../shared/i18n/own-name';
 import { DecorMarkersComponent } from './decor-markers.component';
 
 /**
@@ -18,7 +19,7 @@ import { DecorMarkersComponent } from './decor-markers.component';
 @Component({
   selector: 'app-card-scene',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DecorMarkersComponent, ImageLegendComponent, MessageModule, TextareaModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, DecorMarkersComponent, ImageLegendComponent, MessageModule, OwnNamePipe, TextareaModule],
   templateUrl: './card-scene.component.html',
   styleUrl: './card-scene.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

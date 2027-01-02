@@ -13,7 +13,7 @@
           } @else {
             <span class="decor-tile__empty"><i class="pi pi-image" aria-hidden="true"></i></span>
           }
-          <span>{{ d.name }}</span>
+          <span>{{ d | ownName }}</span>
           <small [class.decor-todo]="!d.image_url || d.outdated">
             {{ (!d.image_url ? 'decors.to_validate' : d.outdated ? 'decors.outdated' : 'decors.validated') | transloco }} · {{ 'decors.cards' | transloco: { n: d.cards } }}
           </small>
@@ -30,7 +30,7 @@
 }
 
 @if (decor(); as d) {
-  <section class="decor-editor" [attr.aria-label]="d.name">
+  <section class="decor-editor" [attr.aria-label]="d | ownName">
     <div class="decor-head">
       <div class="form-field">
         <label for="decor-name">{{ 'decors.name' | transloco }}</label>
@@ -97,7 +97,7 @@
         <h3 class="step-title"><span class="step-number" aria-hidden="true">3</span> {{ 'decors.step_validate' | transloco }}</h3>
         @if (shown(); as s) {
           <figure>
-            <a [href]="s.url" target="_blank" rel="noopener"><img class="decor-main" [src]="s.url" [alt]="d.name" /></a>
+            <a [href]="s.url" target="_blank" rel="noopener"><img class="decor-main" [src]="s.url" [alt]="d | ownName" /></a>
             <figcaption>
               {{ 'decors.version' | transloco: { n: s.number } }} · {{ s.created_at | date: 'short' }} ·
               {{ (s.current ? 'decors.in_service' : 'decors.not_in_service') | transloco }}

@@ -1,5 +1,6 @@
 import { HttpTestingController } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/i18n/language.service';
 import { ConfirmationService } from '@openng/optimus-ui/api';
 
 import { API, featureTestProviders } from '../../../testing/feature-test.testing';
@@ -67,6 +68,24 @@ describe('DecorsSettingsComponent', () => {
     }
   });
 
+  it('a name belongs to the language it was opened in', async () => {
+    const { fixture, http } = setup([decor({ names: { nl: 'Bank' } })]);
+    TestBed.inject(LanguageService).switchLanguage('nl');
+    fixture.detectChanges();
+    await open(fixture);
+    const name = root(fixture).querySelector('#decor-name') as HTMLInputElement;
+    expect(name.value).toBe('Bank');
+    expect(btn(fixture, '.decor-save').disabled).toBe(true);
+    TestBed.inject(LanguageService).switchLanguage('en'); // changed while it is open
+    name.value = 'De bank';
+    name.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    press(fixture, '.decor-save');
+    const req = http.expectOne((r) => r.method === 'PATCH');
+    expect(req.request.body.names).toEqual({ nl: 'De bank' });
+    expect('name' in req.request.body).toBe(false);
+  });
+
   it('copies the text, and « Clean » empties it without saving', async () => {
     const { fixture } = setup();
     await open(fixture);
@@ -89,7 +108,7 @@ describe('DecorsSettingsComponent', () => {
     await write(fixture, 'Plus près.');
     press(fixture, '.decor-generate');
     const save = http.expectOne(`${LIST}5/`);
-    expect(save.request.body).toEqual({ name: 'Banc', prompt: 'Plus près.', view: VIEW });
+    expect(save.request.body).toEqual({ prompt: 'Plus près.', view: VIEW });
     const edited = { prompt: 'Plus près.', outdated: true };
     save.flush(decor(edited));
     const old = version(1, { current: true });

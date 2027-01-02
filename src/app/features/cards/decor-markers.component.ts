@@ -7,6 +7,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { TabsModule } from '@openng/optimus-ui/tabs';
 
 import { DecorView, Marker, MarkerElement, MarkerLevel, MarkerShape, Terrain } from '../../api';
+import { OwnNamePipe } from '../../shared/i18n/own-name';
 import { History } from '../settings/history';
 import { HEIGHT, Land, SIZE, TEXT_MAX, added, colorOf, dragged, isFlat, isSplit, outside, project, sameMarkers, sizeOf, trail } from './decor-markers';
 import { MarkersPlanComponent } from './markers-plan.component';
@@ -45,7 +46,7 @@ interface Figure {
 @Component({
   selector: 'app-decor-markers',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MarkersPlanComponent, TabsModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MarkersPlanComponent, OwnNamePipe, TabsModule],
   templateUrl: './decor-markers.component.html',
   styleUrl: './decor-markers.component.scss',
   host: { '(document:keydown)': 'shortcut($event)' },

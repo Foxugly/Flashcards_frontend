@@ -3896,6 +3896,10 @@ components:
           type: integer
         name:
           type: string
+        names:
+          type: object
+          additionalProperties:
+            type: string
         prompt:
           type: string
         view:
@@ -3949,6 +3953,7 @@ components:
       - images
       - landmarks
       - name
+      - names
       - outdated
       - prompt
       - view
@@ -4395,6 +4400,11 @@ components:
         name:
           type: string
           maxLength: 60
+        names:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
         kind:
           type: string
           maxLength: 40
@@ -4422,6 +4432,11 @@ components:
         name:
           type: string
           maxLength: 60
+        names:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
         z:
           type: number
           format: double
@@ -4443,6 +4458,11 @@ components:
         name:
           type: string
           maxLength: 60
+        names:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 60
         level:
           type: string
           maxLength: 40
@@ -4784,6 +4804,11 @@ components:
           allOf:
           - $ref: '#/components/schemas/Landmarks'
           nullable: true
+        names:
+          type: object
+          additionalProperties:
+            type: string
+            maxLength: 80
     PatchedDocumentPatch:
       type: object
       properties:

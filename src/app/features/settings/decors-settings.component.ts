@@ -12,6 +12,7 @@ import { DecorOut, DecorView, Landmarks } from '../../api';
 import { errorCodeKey } from '../../shared/cards/api-errors';
 import { asDataUrl } from '../../shared/cards/data-url';
 import { sameView } from './decor-viewpoint';
+import { OwnNamePipe, nameIn } from '../../shared/i18n/own-name';
 import { ImageLegendComponent } from '../../shared/cards/image-legend';
 import { DecorViewpointComponent } from './decor-viewpoint.component';
 import { PhotoMarksComponent } from './photo-marks.component';
@@ -30,7 +31,7 @@ const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 @Component({
   selector: 'app-decors-settings',
   standalone: true,
-  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, TextareaModule, DecorViewpointComponent, ImageLegendComponent, PhotoMarksComponent],
+  imports: [DatePipe, FormsModule, TranslocoPipe, ButtonModule, InputTextModule, MessageModule, OwnNamePipe, TextareaModule, DecorViewpointComponent, ImageLegendComponent, PhotoMarksComponent],
   templateUrl: './decors-settings.component.html',
   styleUrl: './decors-settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -41,7 +42,9 @@ export class DecorsSettingsComponent extends SettingsTab {
   protected readonly decors = signal<DecorOut[] | null>(null);
   protected readonly openId = signal<number | null>(null);
   protected readonly imageId = signal<number | null>(null);
+  /** As shown in `lang`. */
   protected readonly name = signal('');
+  private lang = '';
   protected readonly prompt = signal('');
   protected readonly view = signal<DecorView | null>(null);
   /** How the owner's picture is measured. */
@@ -68,7 +71,7 @@ export class DecorsSettingsComponent extends SettingsTab {
   protected readonly dirty = computed(() => {
     const d = this.decor();
     if (!d) return false;
-    return this.name().trim() !== d.name || this.prompt() !== d.prompt || !sameView(this.view(), d.view) || this.marksDirty(d);
+    return this.name().trim() !== nameIn(d, this.lang) || this.prompt() !== d.prompt || !sameView(this.view(), d.view) || this.marksDirty(d);
   });
 
   private timer: ReturnType<typeof setTimeout> | null = null;
@@ -257,7 +260,7 @@ export class DecorsSettingsComponent extends SettingsTab {
 
   private saveThen(done: (id: number) => void): void {
     const view = this.view();
-    const patchedDecorPatch = { name: this.name().trim(), prompt: this.prompt(), ...(view ? { view } : {}), ...(this.marksDirty(this.decor()!) ? { landmarks: this.marks() } : {}) };
+    const patchedDecorPatch = { ...this.renamed(this.decor()!, this.name().trim(), this.lang), prompt: this.prompt(), ...(view ? { view } : {}), ...(this.marksDirty(this.decor()!) ? { landmarks: this.marks() } : {}) };
     this.run(
       this.api.decorsUpdate({ slug: this.ctx.slug(), decorId: this.openId()!, patchedDecorPatch }),
       (d) => {
@@ -271,7 +274,8 @@ export class DecorsSettingsComponent extends SettingsTab {
   private show(d: DecorOut): void {
     this.openId.set(d.id);
     this.imageId.set(null);
-    this.name.set(d.name);
+    this.lang = this.ctx.uiLang();
+    this.name.set(this.nameOf(d));
     this.prompt.set(d.prompt);
     this.view.set(d.view);
     this.marks.set(d.landmarks);
