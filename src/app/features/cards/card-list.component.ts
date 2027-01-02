@@ -17,7 +17,8 @@ import { TableModule } from '@openng/optimus-ui/table';
 import { EMPTY, Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, expand, map, of, reduce, skip, startWith, switchMap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { CardListItem, CheckRun, CollectionsService, IllustrationEnum } from '../../api';
+import { CardListItem, CheckRun, CollectionsService, DecorOut, IllustrationEnum } from '../../api';
+import { nameIn } from '../../shared/i18n/own-name';
 import { apiErrorKey } from '../../shared/cards/api-errors';
 import { CollectionContext } from '../../core/api/collection-context';
 import { EmptyStateComponent } from '../../shared/components/empty-state/empty-state.component';
@@ -163,10 +164,11 @@ export class CardListComponent {
   });
   protected readonly pageSelected = computed(() => this.items().length > 0 && this.items().every((c) => this.selected().has(c.code)));
   private readonly criteria = computed(() => JSON.stringify({ ...this.filters(), page: 1 }));
-  private readonly decorNames = signal<ReadonlyMap<number, string>>(new Map());
+  private readonly decorNames = signal<ReadonlyMap<number, DecorOut>>(new Map());
 
   protected decorName(id: number | null): string {
-    return id === null ? '' : (this.decorNames().get(id) ?? '');
+    const decor = id === null ? undefined : this.decorNames().get(id);
+    return decor ? nameIn(decor, this.ctx.uiLang()) : '';
   }
 
   protected pickCards(cards: CardListItem[], on: boolean): void {
@@ -248,7 +250,7 @@ export class CardListComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(() => (this.requested = null));
     toObservable(this.criteria).pipe(skip(1), takeUntilDestroyed()).subscribe(() => this.clearSelection());
     this.api.decorsList({ slug: this.ctx.slug() }).pipe(takeUntilDestroyed()).subscribe({
-      next: (decors) => this.decorNames.set(new Map(decors.map((d) => [d.id, d.name]))),
+      next: (decors) => this.decorNames.set(new Map(decors.map((d) => [d.id, d]))),
       error: () => undefined, // the list is readable without them
     });
     this.search$

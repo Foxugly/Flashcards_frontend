@@ -20,7 +20,7 @@
             } @else {
               <span class="sc-empty"><i class="pi pi-image" aria-hidden="true"></i></span>
             }
-            <span>{{ d.name }}</span>
+            <span>{{ d | ownName }}</span>
             @if (!d.image_url) { <small class="sc-todo">{{ 'decors.to_validate' | transloco }}</small> }
           </button>
         </li>
@@ -34,7 +34,7 @@
       @if (d.image_url && d.image_view) {
         <app-decor-markers [card]="code()" [url]="d.image_url" [view]="d.image_view" [terrain]="d.image_terrain ?? c.terrain" [markers]="markers()" [elements]="c.marker_elements ?? []" [shapes]="c.marker_shapes ?? []" [levels]="c.marker_levels ?? []" (markersChange)="markersChange.emit($event)" />
       } @else if (d.image_url) {
-        <img class="sc-plain" [src]="d.image_url" [alt]="d.name" />
+        <img class="sc-plain" [src]="d.image_url" [alt]="d | ownName" />
         <small class="meta-hint">{{ 'cards.place_no_view' | transloco }}</small>
       } @else {
         <small class="meta-hint">{{ 'cards.place_not_ready' | transloco }}</small>

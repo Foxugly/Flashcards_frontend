@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { LanguageService } from '../../core/i18n/language.service';
 
 import { By } from '@angular/platform-browser';
 import { ColorPicker } from '@openng/optimus-ui/colorpicker';
@@ -160,6 +161,16 @@ describe('DecorMarkersComponent', () => {
     fixture.detectChanges();
     expect(state.markers[0].text).toBe('Arbitre');
     expect(all(fixture, '.mk-unexplained').length).toBe(0);
+  });
+
+  it('names what can be placed in the language of the site; the text stays as the prompt wants it', () => {
+    const { fixture, state } = setup();
+    fixture.componentRef.setInput('elements', [{ ...SWIMMER, names: { nl: 'Speler' } }]);
+    TestBed.inject(LanguageService).switchLanguage('nl');
+    fixture.detectChanges();
+    expect(all(fixture, '.mk-add')[0].textContent!.trim()).toBe('+ Speler');
+    press(fixture, '.mk-add');
+    expect(state.markers[0].text).toBe('joueur, bonnet bleu');
   });
 
   it('has the colour of its element, even when placed before there were colours', () => {

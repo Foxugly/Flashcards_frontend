@@ -15,6 +15,7 @@
 export interface MarkerLevel { 
     key: string;
     name: string;
+    names?: { [key: string]: string; };
     z: number | null;
     hides: boolean;
 }

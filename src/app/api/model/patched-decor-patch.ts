@@ -16,5 +16,6 @@ export interface PatchedDecorPatch {
     prompt?: string;
     view?: DecorView;
     landmarks?: Landmarks | null;
+    names?: { [key: string]: string; };
 }
 

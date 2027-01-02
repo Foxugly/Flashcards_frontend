@@ -14,6 +14,7 @@
  */
 export interface MarkerElement { 
     name: string;
+    names?: { [key: string]: string; };
     kind: string;
     size: number;
     text: string;

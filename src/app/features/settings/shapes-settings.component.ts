@@ -7,6 +7,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { AssistOut, MarkerElement, MarkerLevel, MarkerShape } from '../../api';
+import { OwnNamePipe, nameIn } from '../../shared/i18n/own-name';
 import { NAME_MAX, SIZE, inRange } from '../cards/decor-markers';
 import { SHAPES_MAX, boxOf, levelOf, paths } from '../cards/shapes';
 import { AssistComponent } from './assist.component';
@@ -17,7 +18,7 @@ import { ShapeEditorComponent } from './shape-editor.component';
 @Component({
   selector: 'app-shapes-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule, AssistComponent, ShapeEditorComponent],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, DialogModule, InputTextModule, MessageModule, OwnNamePipe, AssistComponent, ShapeEditorComponent],
   template: `
     @if (!open() && errorKey(); as key) { <p-message class="shape-error" severity="error" role="alert">{{ key | transloco }} {{ usedBy() }}</p-message> }
     <p>{{ 'shapes.hint' | transloco }}</p>
@@ -27,12 +28,12 @@ import { ShapeEditorComponent } from './shape-editor.component';
           <svg class="shape-preview" [attr.viewBox]="previewBox(s)" aria-hidden="true">
             @for (d of preview(s); track $index) { <path [attr.d]="d" /> }
           </svg>
-          <strong>{{ s.name }}</strong>
-          <small class="meta-hint">{{ level(s).name }} · {{ s.size }} m</small>
+          <strong>{{ s | ownName }}</strong>
+          <small class="meta-hint">{{ level(s) | ownName }} · {{ s.size }} m</small>
           <span class="shape-actions">
-            <p-button class="shape-edit" icon="pi pi-pencil" [text]="true" size="small" [ariaLabel]="('common.edit' | transloco) + ' ' + s.name" [disabled]="busy()" (onClick)="edit(s)" />
-            <p-button class="shape-copy" icon="pi pi-copy" [text]="true" size="small" [ariaLabel]="('shapes.duplicate' | transloco) + ' ' + s.name" [disabled]="busy() || shapes().length >= max" (onClick)="duplicate(s)" />
-            <p-button class="shape-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [ariaLabel]="('common.delete' | transloco) + ' ' + s.name" [disabled]="busy() || shapes().length < 2" (onClick)="remove(s)" />
+            <p-button class="shape-edit" icon="pi pi-pencil" [text]="true" size="small" [ariaLabel]="('common.edit' | transloco) + ' ' + (s | ownName)" [disabled]="busy()" (onClick)="edit(s)" />
+            <p-button class="shape-copy" icon="pi pi-copy" [text]="true" size="small" [ariaLabel]="('shapes.duplicate' | transloco) + ' ' + (s | ownName)" [disabled]="busy() || shapes().length >= max" (onClick)="duplicate(s)" />
+            <p-button class="shape-delete" icon="pi pi-trash" severity="danger" [text]="true" size="small" [ariaLabel]="('common.delete' | transloco) + ' ' + (s | ownName)" [disabled]="busy() || shapes().length < 2" (onClick)="remove(s)" />
           </span>
         </li>
       }
@@ -49,7 +50,7 @@ import { ShapeEditorComponent } from './shape-editor.component';
             <input pInputText id="shape-name" [attr.maxlength]="nameMax" [placeholder]="'shapes.name_hint' | transloco" [ngModel]="d.name" (ngModelChange)="patch({ name: $event })" /></label>
           <label>{{ 'shapes.stands' | transloco }}
             <select id="shape-level" (change)="patch({ level: $any($event.target).value })">
-              @for (l of levels(); track l.key) { <option [value]="l.key" [selected]="l.key === d.level">{{ l.name }}</option> }
+              @for (l of levels(); track l.key) { <option [value]="l.key" [selected]="l.key === d.level">{{ l | ownName }}</option> }
             </select></label>
           <label>{{ 'shapes.size' | transloco }}
             <input pInputText id="shape-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [ngModel]="d.size" (ngModelChange)="resize($event)" /></label>
@@ -85,7 +86,9 @@ export class ShapesSettingsComponent extends SettingsTab {
   protected readonly sizes = SIZE;
   protected readonly shapes = computed(() => this.ctx.collection()?.marker_shapes ?? []);
   protected readonly levels = computed(() => this.ctx.collection()?.marker_levels ?? []);
+  /** Its `name` is the one of the screen, in `lang`. */
   protected readonly draft = signal<MarkerShape | null>(null);
+  private lang = '';
   /** Metres for one unit of the drawing: an arm added above the head makes the shape taller, not its head smaller.
    * Null for a new drawing: it is as high as the size says. */
   private unit: number | null = null;
@@ -102,7 +105,7 @@ export class ShapesSettingsComponent extends SettingsTab {
     const d = this.draft();
     if (!d) return false;
     const old = this.shapes().find((s) => s.key === d.key);
-    return old ? JSON.stringify([d.name, d.level, d.size, d.parts]) !== JSON.stringify([old.name, old.level, old.size, old.parts]) : !!d.name.trim() || d.parts.length > 0;
+    return old ? JSON.stringify([d.name, d.level, d.size, d.parts]) !== JSON.stringify([nameIn(old, this.lang), old.level, old.size, old.parts]) : !!d.name.trim() || d.parts.length > 0;
   }
 
   protected level(shape: MarkerShape): MarkerLevel {
@@ -156,12 +159,13 @@ export class ShapesSettingsComponent extends SettingsTab {
   protected edit(shape: MarkerShape): void {
     this.before.set(null);
     this.errorKey.set(null);
-    this.draft.set(shape);
+    this.lang = this.ctx.uiLang();
+    this.draft.set({ ...shape, name: this.nameOf(shape) });
     this.resize(shape.size);
   }
 
   protected duplicate(shape: MarkerShape): void {
-    this.edit({ ...shape, key: newKey(), name: '' });
+    this.edit({ ...shape, key: newKey(), name: '', names: undefined });
   }
 
   protected patch(over: Partial<MarkerShape>): void {
@@ -183,8 +187,9 @@ export class ShapesSettingsComponent extends SettingsTab {
   protected save(): void {
     const d = this.draft();
     if (!d || !this.ready() || this.busy()) return;
-    const shape = { ...d, name: d.name.trim() };
-    const old = this.shapes().find((s) => s.key === shape.key);
+    const old = this.shapes().find((s) => s.key === d.key);
+    const name = d.name.trim();
+    const shape = old ? { ...d, name: old.name, names: old.names, ...this.renamed(old, name, this.lang) } : { ...d, name };
     if (!old) return this.send([...this.shapes(), shape]);
     // The elements that had its usual size follow.
     const elements = this.ctx.collection()?.marker_elements ?? [];

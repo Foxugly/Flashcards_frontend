@@ -7,6 +7,7 @@ import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { MessageModule } from '@openng/optimus-ui/message';
 
 import { MarkerElement } from '../../api';
+import { OwnNamePipe } from '../../shared/i18n/own-name';
 import { ELEMENTS_MAX, NAME_MAX, PINK, SIZE, TEXT_MAX, inRange } from '../cards/decor-markers';
 import { shapeOf } from '../cards/shapes';
 import { SettingsTab } from './settings-base';
@@ -15,7 +16,7 @@ import { SettingsTab } from './settings-base';
 @Component({
   selector: 'app-elements-settings',
   standalone: true,
-  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MessageModule],
+  imports: [FormsModule, TranslocoPipe, ButtonModule, ColorPickerModule, InputTextModule, MessageModule, OwnNamePipe],
   template: `
     @if (errorKey(); as key) { <p-message severity="error" [text]="key | transloco" role="alert" /> }
     <p>{{ 'elements.hint' | transloco }}</p>
@@ -28,19 +29,19 @@ import { SettingsTab } from './settings-base';
       <tbody>
         @for (e of elements(); track $index; let first = $first, last = $last, i = $index) {
           <tr class="element-row">
-            <td><input pInputText class="element-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [ngModel]="e.name" (change)="rename(i, $any($event.target))" /></td>
+            <td><input pInputText class="element-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [ngModel]="e | ownName" (change)="rename(i, $any($event.target))" /></td>
             <td>
               <select class="element-kind" [attr.aria-label]="'markers.kind' | transloco" (change)="setKind(i, $any($event.target).value)">
-                @for (s of shapes(); track s.key) { <option [value]="s.key" [selected]="s.key === e.kind">{{ s.name }}</option> }
+                @for (s of shapes(); track s.key) { <option [value]="s.key" [selected]="s.key === e.kind">{{ s | ownName }}</option> }
               </select>
             </td>
             <td><input pInputText class="element-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [ngModel]="e.size" (change)="resize(i, $any($event.target))" /></td>
-            <td><p-colorpicker class="element-color" appendTo="body" [pt]="{ preview: { 'aria-label': ('settings.color' | transloco) + ' ' + e.name } }" [ngModel]="e.color ?? pink" (onChange)="picked = { index: i, color: $any($event.value) }" (onHide)="recolor(i)" /></td>
+            <td><p-colorpicker class="element-color" appendTo="body" [pt]="{ preview: { 'aria-label': ('settings.color' | transloco) + ' ' + (e | ownName) } }" [ngModel]="e.color ?? pink" (onChange)="picked = { index: i, color: $any($event.value) }" (onHide)="recolor(i)" /></td>
             <td><input pInputText class="element-text" [attr.maxlength]="textMax" [attr.aria-label]="'elements.text' | transloco" [ngModel]="e.text" (change)="update(i, { text: $any($event.target).value })" /></td>
             <td class="settings-row-actions">
               <p-button icon="pi pi-arrow-up" [text]="true" [ariaLabel]="'cards.move_up' | transloco" [disabled]="first || busy()" (onClick)="move(i, -1)" />
               <p-button icon="pi pi-arrow-down" [text]="true" [ariaLabel]="'cards.move_down' | transloco" [disabled]="last || busy()" (onClick)="move(i, 1)" />
-              <p-button class="element-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('common.delete' | transloco) + ' ' + e.name" [disabled]="busy()" (onClick)="remove(i)" />
+              <p-button class="element-delete" icon="pi pi-trash" severity="danger" [text]="true" [ariaLabel]="('common.delete' | transloco) + ' ' + (e | ownName)" [disabled]="busy()" (onClick)="remove(i)" />
             </td>
           </tr>
         }
@@ -51,7 +52,7 @@ import { SettingsTab } from './settings-base';
             <td><input pInputText id="element-new-name" [attr.maxlength]="nameMax" [attr.aria-label]="'settings.name' | transloco" [placeholder]="'elements.name_hint' | transloco" [(ngModel)]="draft.name" (keydown.enter)="add()" /></td>
             <td>
               <select id="element-new-kind" class="element-kind" [attr.aria-label]="'markers.kind' | transloco" [ngModel]="draft.kind" (ngModelChange)="draft.kind = $event; draft.size = usual($event)">
-                @for (s of shapes(); track s.key) { <option [value]="s.key">{{ s.name }}</option> }
+                @for (s of shapes(); track s.key) { <option [value]="s.key">{{ s | ownName }}</option> }
               </select>
             </td>
             <td><input pInputText id="element-new-size" type="number" [min]="sizes[0]" [max]="sizes[1]" step="0.01" [attr.aria-label]="'elements.size' | transloco" [(ngModel)]="draft.size" /></td>
@@ -106,8 +107,9 @@ export class ElementsSettingsComponent extends SettingsTab {
   /** An element keeps a name: an emptied one comes back. */
   protected rename(index: number, input: HTMLInputElement): void {
     const name = input.value.trim();
-    if (name) this.update(index, { name });
-    else input.value = this.elements()[index].name;
+    const element = this.elements()[index];
+    if (name) this.update(index, this.renamed(element, name));
+    else input.value = this.nameOf(element);
   }
 
   protected resize(index: number, input: HTMLInputElement): void {

@@ -1,7 +1,7 @@
 <div class="mk-tools" role="group" [attr.aria-label]="'markers.add' | transloco">
   <span>{{ 'markers.add' | transloco }}</span>
   @for (e of elements(); track $index) {
-    <button type="button" class="mk-add" [attr.data-kind]="e.kind" (click)="add(e)">@if (e.color) { <span class="mk-dot" [style.background]="e.color" aria-hidden="true"></span> }+ {{ e.name }}</button>
+    <button type="button" class="mk-add" [attr.data-kind]="e.kind" (click)="add(e)">@if (e.color) { <span class="mk-dot" [style.background]="e.color" aria-hidden="true"></span> }+ {{ e | ownName }}</button>
   } @empty {
     <small class="meta-hint">{{ 'markers.no_element' | transloco }}</small>
   }
@@ -74,7 +74,7 @@
       <li [class.is-selected]="selected() === m.ref" [attr.data-ref]="m.ref">
         <span class="mk-ref" aria-hidden="true">{{ m.ref }}</span>
         <select class="mk-kind" [attr.aria-label]="('markers.kind' | transloco) + ' ' + m.ref" (change)="setKind(m.ref, $any($event.target).value)">
-          @for (s of shapes(); track s.key) { <option [value]="s.key" [selected]="s.key === m.kind">{{ s.name }}</option> }
+          @for (s of shapes(); track s.key) { <option [value]="s.key" [selected]="s.key === m.kind">{{ s | ownName }}</option> }
         </select>
         <input pInputText class="mk-text" [attr.maxlength]="textMax" [attr.aria-label]="('markers.text' | transloco) + ' ' + m.ref" [placeholder]="'markers.text_hint' | transloco"
           [ngModel]="m.text" [ngModelOptions]="{ standalone: true }" (ngModelChange)="change(m.ref, { text: $event })" (focus)="selected.set(m.ref)" />

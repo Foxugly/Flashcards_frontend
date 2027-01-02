@@ -700,7 +700,7 @@
     "no_element": "Nothing to place: create elements in Settings → Elements."
   },
   "elements": {
-    "hint": "What you can place on a decor in the card editor. A change here serves the next placements; existing cards do not change.",
+    "hint": "What you can place on a decor in the card editor. A change here serves the next placements; existing cards do not change. Names can be translated: change the site's language, then the name.",
     "size": "Size (m)",
     "text": "Ready-made text",
     "name_hint": "E.g. Clock",
@@ -709,7 +709,7 @@
   },
   "shapes": {
     "title": "Shapes",
-    "hint": "The outlines the image generator receives. A new drawing of a shape also serves existing cards, at their next image; their markers keep their size.",
+    "hint": "The outlines the image generator receives. A new drawing of a shape also serves existing cards, at their next image; their markers keep their size. Names can be translated: change the site's language, then the name.",
     "add": "New shape",
     "edit": "Edit the shape",
     "duplicate": "Duplicate",
@@ -732,7 +732,7 @@
   },
   "levels": {
     "title": "Levels",
-    "hint": "The heights where shapes stand. Without a height: on the ground of the terrain (the edge of the pool).",
+    "hint": "The heights where shapes stand. Without a height: on the ground of the terrain (the edge of the pool). Names can be translated: change the site's language, then the name.",
     "height": "Height (m)",
     "hides": "Hides what is below it",
     "name_hint": "E.g.: Stage",

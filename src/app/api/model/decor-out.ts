@@ -17,6 +17,7 @@ import { DecorView } from './decor-view';
 export interface DecorOut { 
     id: number;
     name: string;
+    names: { [key: string]: string; };
     prompt: string;
     view: DecorView | null;
     readonly base_url: string | null;

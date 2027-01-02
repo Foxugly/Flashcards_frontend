@@ -700,7 +700,7 @@
     "no_element": "Geen elementen om te plaatsen: maak ze in Configuratie → Elementen."
   },
   "elements": {
-    "hint": "Wat je in de kaarteditor op een decor kunt plaatsen. Een wijziging hier geldt voor nieuwe plaatsingen; bestaande kaarten veranderen niet.",
+    "hint": "Wat je in de kaarteditor op een decor kunt plaatsen. Een wijziging hier geldt voor nieuwe plaatsingen; bestaande kaarten veranderen niet. De namen zijn vertaalbaar: wijzig de taal van de site en daarna de naam.",
     "size": "Grootte (m)",
     "text": "Vooraf ingevulde tekst",
     "name_hint": "Bv.: Klok",
@@ -709,7 +709,7 @@
   },
   "shapes": {
     "title": "Vormen",
-    "hint": "De silhouetten die de beeldgenerator ontvangt. Een vorm hertekenen geldt ook voor bestaande kaarten, bij hun volgende afbeelding; hun markeringen houden hun grootte.",
+    "hint": "De silhouetten die de beeldgenerator ontvangt. Een vorm hertekenen geldt ook voor bestaande kaarten, bij hun volgende afbeelding; hun markeringen houden hun grootte. De namen zijn vertaalbaar: wijzig de taal van de site en daarna de naam.",
     "add": "Nieuwe vorm",
     "edit": "Vorm wijzigen",
     "duplicate": "Dupliceren",
@@ -732,7 +732,7 @@
   },
   "levels": {
     "title": "Niveaus",
-    "hint": "De hoogtes waarop de vormen staan. Zonder hoogte: op de grond van het terrein (de rand van het bad).",
+    "hint": "De hoogtes waarop de vormen staan. Zonder hoogte: op de grond van het terrein (de rand van het bad). De namen zijn vertaalbaar: wijzig de taal van de site en daarna de naam.",
     "height": "Hoogte (m)",
     "hides": "Verbergt wat eronder is",
     "name_hint": "Bv.: Podium",
