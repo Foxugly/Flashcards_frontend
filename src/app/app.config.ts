@@ -18,6 +18,7 @@ import * as Sentry from '@sentry/angular';
 import { provideApi } from './api';
 import { runtimeConfig } from './core/runtime-config';
 import { routes } from './app.routes';
+import { AVAILABLE_LANGUAGES } from './core/i18n/available-languages';
 import { OptimusI18n } from './core/i18n/optimus-i18n';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { mfaRequiredInterceptor } from './core/api/mfa-required.interceptor';
@@ -69,7 +70,7 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideTransloco({
       config: {
-        availableLangs: ['fr', 'en'],
+        availableLangs: AVAILABLE_LANGUAGES.map((l) => l.code),
         defaultLang: 'fr',
         reRenderOnLangChange: true,
         prodMode: !isDevMode(),
