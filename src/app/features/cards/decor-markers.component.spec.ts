@@ -327,6 +327,63 @@ describe('DecorMarkersComponent', () => {
     expect(canUndo()).toBe(false);
   });
 
+  it('the plan zooms on the marker in hand or the pointer, slides, and never leaves the plan', () => {
+    const { fixture, state } = setup([marker('A', { x: 3, y: 10 }), marker('B', { x: 4, y: 10 })]);
+    (all(fixture, '.mk-views p-tab[value="above"]')[0] as HTMLElement).click();
+    fixture.detectChanges();
+    const plan = all(fixture, '.mp-plan')[0];
+    const box = () => plan.getAttribute('viewBox')!.split(' ').map(Number);
+    const size = () => +/scale\((.+?)\)/.exec(all(fixture, '.mp-marker')[0].getAttribute('transform')!)![1];
+    const [whole, letter] = [box(), size()];
+    expect(all(fixture, '.mp-zoom-all').length).toBe(0);
+    all(fixture, '.mp-marker[data-ref="A"]')[0].dispatchEvent(new Event('focus'));
+    fixture.detectChanges();
+    press(fixture, '.mp-zoom-in button');
+    press(fixture, '.mp-zoom-in button');
+    press(fixture, '.mp-zoom-in button');
+    let [left, top, width, height] = box();
+    expect(width).toBeCloseTo(whole[2] / 1.5 ** 3);
+    expect([left + width / 2, top + height / 2]).toEqual([expect.closeTo(3), expect.closeTo(10)]);
+    expect(size()).toBeCloseTo(letter / 1.5 ** 3); // as big on screen: near markers come apart
+
+    (all(fixture, '.mp-plan > g')[0] as SVGGElement).getScreenCTM = () => ({ inverse: () => 1 }) as unknown as DOMMatrix;
+    vi.stubGlobal('DOMPoint', class {
+      constructor(private x: number, private y: number) {}
+      matrixTransform() { return { x: this.x, y: this.y }; }
+    });
+    const send = (type: string, clientX: number, clientY: number, over = {}) => {
+      const event = Object.assign(new Event(type, { bubbles: true, cancelable: true }), { button: 0, pointerId: 1, clientX, clientY, ...over });
+      plan.dispatchEvent(event);
+      fixture.detectChanges();
+      return event;
+    };
+    send('pointerdown', 12, 10);
+    send('pointermove', 11, 11);
+    expect(box()).toEqual([expect.closeTo(left + 1), expect.closeTo(top - 1), width, height]);
+    send('pointermove', 999, 999);
+    expect(box().slice(0, 2)).toEqual(whole.slice(0, 2));
+    send('pointerup', 0, 0);
+    send('pointermove', 5, 5);
+    expect(box().slice(0, 2)).toEqual(whole.slice(0, 2));
+    expect(state.markers[0]).toMatchObject({ x: 3, y: 10 });
+
+    [left, top, width, height] = box();
+    expect(send('wheel', 8, 9, { deltaY: -100, deltaMode: 0 }).defaultPrevented).toBe(false); // scrolls the page
+    expect(box()[2]).toBe(width);
+    expect(send('wheel', 8, 9, { deltaY: -100, deltaMode: 0, ctrlKey: true }).defaultPrevented).toBe(true);
+    const near = box();
+    expect(near[2]).toBeLessThan(width);
+    expect((8 - near[0]) / near[2]).toBeCloseTo((8 - left) / width); // still under the pointer
+    expect((9 - near[1]) / near[3]).toBeCloseTo((9 - top) / height);
+    for (let i = 0; i < 12; i++) send('wheel', 8, 9, { deltaY: -100, deltaMode: 0, ctrlKey: true });
+    expect(box()[2]).toBeCloseTo(whole[2] / 8);
+    expect((all(fixture, '.mp-zoom-in button')[0] as HTMLButtonElement).disabled).toBe(true);
+    press(fixture, '.mp-zoom-all button');
+    expect(box()).toEqual(whole);
+    expect((all(fixture, '.mp-zoom-out button')[0] as HTMLButtonElement).disabled).toBe(true);
+    vi.unstubAllGlobals();
+  });
+
   it('measures: from the marker in hand to the edges, and between two markers', () => {
     const { fixture, state } = setup([marker('A', { x: 18.79, y: 12 }), marker('B', { x: 15.79, y: 16 })]);
     (all(fixture, '.mk-views p-tab[value="above"]')[0] as HTMLElement).click();
